@@ -1,0 +1,7 @@
+StylesPath = .github/styles
+MinAlertLevel = suggestion
+Packages = Google, write-good
+Vocab = NOAA-EMC
+
+[*.md]
+BasedOnStyles = Vale, Google, write-good

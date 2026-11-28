@@ -74,8 +74,8 @@ jobs:
         with:
           go-version: stable
 
-      - name: Install pre-commit
-        run: python3 -m pip install pre-commit ruff
+      - name: Install test and lint dependencies
+        run: python3 -m pip install pre-commit ruff defusedxml
 
       - name: Install shellcheck
         run: sudo apt-get update && sudo apt-get install -y shellcheck

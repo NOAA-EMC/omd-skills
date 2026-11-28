@@ -136,6 +136,7 @@ omd-skills/
 │   └── scripts/skill_search.py
 ├── skills/
 │   ├── doc-maintenance/SKILL.md
+│   ├── documentation-skills/  # diataxis-docs, doxygen-zensical, mermaid-diagrams, sphinx-to-zensical, zensical, zensical-ci-pages (6)
 │   ├── git-commit/SKILL.md
 │   ├── git-flow-branch-creator/SKILL.md
 │   ├── github-actions-efficiency/SKILL.md

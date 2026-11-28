@@ -1,0 +1,37 @@
+# Doxyfile template tuned for Zensical XML-to-Markdown pipelines (Fortran / C / C++)
+
+PROJECT_NAME           = "{{ PROJECT_NAME }}"
+PROJECT_BRIEF          = "{{ PROJECT_BRIEF }}"
+OUTPUT_DIRECTORY       = build/doxygen
+
+# Source discovery
+INPUT                  = src include
+RECURSIVE              = YES
+FILE_PATTERNS          = *.f90 *.F90 *.f *.F *.c *.h *.cpp *.hpp *.cc *.hh
+EXCLUDE_PATTERNS       = */build/* */.git/* */tests/*
+
+# Language optimization (set OPTIMIZE_FOR_FORTRAN = YES for Fortran projects)
+OPTIMIZE_FOR_FORTRAN   = YES
+OPTIMIZE_OUTPUT_FOR_C  = NO
+EXTRACT_ALL            = YES
+EXTRACT_PRIVATE        = NO
+EXTRACT_STATIC         = YES
+
+# Preprocessing (important for .F90 and C/C++ macros)
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+EXPAND_ONLY_PREDEF     = NO
+PREDEFINED             =
+
+# Output formats: XML only for Zensical conversion
+GENERATE_XML           = YES
+XML_OUTPUT             = xml
+XML_PROGRAMLISTING     = NO
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+
+# Warnings & CI hygiene
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_IF_DOC_ERROR      = YES
+WARN_AS_ERROR          = NO

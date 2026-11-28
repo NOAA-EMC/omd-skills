@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "writing_rules": {
+    "max_sentence_words_practical": 35,
+    "max_table_rows_in_tutorial": 15,
+    "banned_words": [
+      "simply",
+      "obviously",
+      "easily",
+      "trivial",
+      "trivially",
+      "of course",
+      "basically"
+    ]
+  },
+  "docs": [
+    {
+      "path": "docs/tutorials/getting-started.md",
+      "quadrant": "tutorial",
+      "last_verified": "2026-01-01",
+      "code_refs": [
+        {
+          "path": "pyproject.toml",
+          "git_oid": "REPLACE_WITH_INIT_INDEX_OR_REBASELINE"
+        }
+      ]
+    },
+    {
+      "path": "docs/reference/configuration.md",
+      "quadrant": "reference",
+      "last_verified": "2026-01-01",
+      "code_refs": [
+        {
+          "path": "src/config.py",
+          "git_oid": "REPLACE_WITH_INIT_INDEX_OR_REBASELINE"
+        }
+      ]
+    }
+  ]
+}

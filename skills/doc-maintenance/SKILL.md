@@ -27,6 +27,8 @@ Do not use this skill for a code-only change with no documentation impact, or to
 5. **Check the reader path.** Verify links, commands, options, units, formats, prerequisites, and expected results against the project. Do not invent a default when evidence is missing.
 6. **Report the result.** Use the structure in [`references/report-format.md`](references/report-format.md). If the user requested an audit, report before editing. Make only focused documentation edits the user requested.
 
+For specialized documentation tasks, use the companion `diataxis-docs`, `zensical`, `sphinx-to-zensical`, `doxygen-zensical`, `zensical-ci-pages`, and `mermaid-diagrams` skills when applicable.
+
 ## Choose a focused reference
 
 | Task | Read |
