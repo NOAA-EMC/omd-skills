@@ -1,0 +1,45 @@
+{
+  "theme": "base",
+  "deterministicIds": true,
+  "flowchart": {
+    "htmlLabels": true,
+    "curve": "basis",
+    "padding": 14,
+    "nodeSpacing": 40,
+    "rankSpacing": 55
+  },
+  "sequence": {
+    "diagramMarginX": 24,
+    "diagramMarginY": 16,
+    "actorMargin": 50,
+    "messageMargin": 36,
+    "mirrorActors": false
+  },
+  "themeVariables": {
+    "fontFamily": "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    "fontSize": "14px",
+    "primaryColor": "#E8F1F5",
+    "primaryTextColor": "#0F172A",
+    "primaryBorderColor": "#0B4F6C",
+    "secondaryColor": "#F3F4F6",
+    "secondaryTextColor": "#0F172A",
+    "secondaryBorderColor": "#475569",
+    "tertiaryColor": "#FEF3C7",
+    "tertiaryTextColor": "#1E293B",
+    "tertiaryBorderColor": "#B45309",
+    "lineColor": "#334155",
+    "textColor": "#0F172A",
+    "mainBkg": "#E8F1F5",
+    "clusterBkg": "#F8FAFC",
+    "clusterBorder": "#94A3B8",
+    "edgeLabelBackground": "#FFFFFF",
+    "actorBkg": "#0B4F6C",
+    "actorTextColor": "#FFFFFF",
+    "actorBorder": "#083347",
+    "signalColor": "#1E293B",
+    "signalTextColor": "#0F172A",
+    "labelBoxBkgColor": "#F1F5F9",
+    "labelBoxBorderColor": "#64748B",
+    "labelTextColor": "#0F172A"
+  }
+}

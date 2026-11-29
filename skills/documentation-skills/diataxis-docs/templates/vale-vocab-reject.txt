@@ -1,0 +1,36 @@
+# Copy to `.github/styles/config/vocabularies/NOAA-EMC/reject.txt`
+# Case-sensitive rejected spellings, wrong capitalizations, and minimizing words
+
+# Incorrect capitalization of standard tools/formats
+netcdf
+Netcdf
+grib2
+Grib2
+hdf5
+slurm
+cmake
+Cmake
+fortran
+doxygen
+github
+Github
+zensical
+diataxis
+openmp
+Openmp
+
+# Minimizing / hedging words banned by Diataxis writing-craft rules
+simply
+Simply
+obviously
+Obviously
+easily
+Easily
+trivial
+Trivial
+trivially
+Trivially
+basically
+Basically
+of course
+Of course

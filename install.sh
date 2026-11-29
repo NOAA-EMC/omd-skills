@@ -373,10 +373,10 @@ rollback() {
 stale_skill() { # $1 = path, $2 = recorded agents csv, $3 = recorded mode, $4 = content_hash
   local abs="$PROJECT_CANON/$1" nm leaf
   nm="$(basename "$1")"
+  leaf="$STAGE_DIR/skills/$nm"
   if [ -L "$abs" ]; then
     rm -f -- "$abs" || return 1
   elif [ -d "$abs" ]; then
-    leaf="$STAGE_DIR/skills/$nm"
     if [ -d "$leaf" ] && [ "$(tree_hash "$abs")" = "$(tree_hash "$leaf")" ]; then
       rm -Rf -- "$abs" || return 1
     else
@@ -741,8 +741,22 @@ if [ -f "$LOCK_FILE" ]; then
     if printf '%s\n' "$DESIRED_PATHS" | grep -qxF -- "$pth"; then
       continue                       # desired loop writes its lock line
     fi
+    if [ "$typ" = instruction-file ]; then
+      # Only prune stale files for instruction adapters selected in this run.
+      # Other agents' destinations stay recorded and untouched.
+      if printf '%s\n' "$FILE_DIRS" | grep -qxF -- "$(dirname "$pth")"; then
+        if remove_entry "$line"; then
+          sum_note "$pth" removed 1
+        else
+          fail_apply "failed to remove stale managed content for $pth"
+        fi
+      else
+        printf '%s\n' "$line" >> "$LOCK_NEW"
+      fi
+      continue
+    fi
     if [ "$typ" != skill ]; then
-      printf '%s\n' "$line" >> "$LOCK_NEW"   # instruction/block entries are managed below
+      printf '%s\n' "$line" >> "$LOCK_NEW"   # managed blocks are handled below
       continue
     fi
     if ! source_in_scope "$src"; then
