@@ -134,6 +134,20 @@ class TestCatalogChange(InstallerTestCase):
         self.run_installer(proj, "--agents", "copilot", "--uninstall", install_sh=cat / "install.sh")
         self.assertEqual(foreign.read_text(), "user-owned\n")
 
+    def test_stale_missing_symlink_is_pruned_from_record(self) -> None:
+        cat = self.make_catalog_copy()
+        proj = self.make_project()
+        self.run_installer(proj, "--agents", "copilot", "--mode", "symlink",
+                           "--domains", "hpc-skills", install_sh=cat / "install.sh")
+        installed = Path(proj) / ".github/skills/slurm"
+        self.assertTrue(installed.is_symlink())
+        installed.unlink()
+        shutil.rmtree(cat / "skills/hpc-skills/slurm")
+        self.run_installer(proj, "--agents", "copilot", "--mode", "symlink",
+                           "--domains", "hpc-skills", install_sh=cat / "install.sh")
+        self.assertNotIn(".github/skills/slurm",
+                         {entry["path"] for entry in self.lock_entries(proj)})
+
     def test_t021_leaf_edit_refreshes_and_deletion_prunes(self) -> None:
         cat = self.make_catalog_copy()
         proj = self.make_project()

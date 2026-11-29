@@ -373,10 +373,10 @@ rollback() {
 stale_skill() { # $1 = path, $2 = recorded agents csv, $3 = recorded mode, $4 = content_hash
   local abs="$PROJECT_CANON/$1" nm leaf
   nm="$(basename "$1")"
+  leaf="$STAGE_DIR/skills/$nm"
   if [ -L "$abs" ]; then
     rm -f -- "$abs" || return 1
   elif [ -d "$abs" ]; then
-    leaf="$STAGE_DIR/skills/$nm"
     if [ -d "$leaf" ] && [ "$(tree_hash "$abs")" = "$(tree_hash "$leaf")" ]; then
       rm -Rf -- "$abs" || return 1
     else
