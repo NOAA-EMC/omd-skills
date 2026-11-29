@@ -142,6 +142,16 @@ NOAA RDHPCS Ursa system at NESCC in Fairmont West Virginia, covering both CPU an
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-skills/rdhpcs-ursa/SKILL.md).
 
+## Code review
+
+### pr-review
+
+Review a pull request against pinned revisions, triage existing comments, and check CI evidence. Preparing a pending GitHub review requires authenticated GitHub tooling; inspect the skill instructions and authorize any external write.
+
+**Try asking:** “Review this pull request against its current base and head, and report evidence-backed findings.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/code-review/pr-review/SKILL.md).
+
 ## Git and GitHub
 
 ### git-commit
@@ -201,6 +211,15 @@ Guides IA through releasing a new version of a GitHub library end-to-end. Handle
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/github-release/SKILL.md).
 
 ## Research and standards
+
+### cmake-hpc
+
+Review or write CMake, ecbuild, and CTest configuration for HPC projects, including dependency discovery, compiler flags, and checks for silently skipped tests.
+
+**Try asking:** “Review this HPC project's CMake and CTest setup for portability and tests that silently skip.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/omd-standards/cmake-hpc/SKILL.md).
+
 
 ### literature-search
 

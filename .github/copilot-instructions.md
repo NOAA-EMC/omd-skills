@@ -19,12 +19,16 @@
 .github/
 ├── copilot-instructions.md            (This file: Master rules, HPC, MPI, Security, CI/CD)
 └── instructions/
-    ├── ee2-standards.instructions.md               (NCO/WCOSS target-specific EE2 guidance)
-    ├── hpc-libraries.instructions.md               (Applies to compiled/py: ESMF, PIO, NetCDF, Zarr)
-    ├── bash.instructions.md           (Applies to *.sh, *.bash: Google Shell Style & J-Jobs)
-    ├── python.instructions.md         (Python guidance)
-    ├── fortran.instructions.md        (Fortran guidance)
-    └── cpp.instructions.md            (C and C++ guidance)
+    ├── ee2-standards.instructions.md   (NCO/WCOSS target-specific EE2 guidance)
+    ├── hpc-libraries.instructions.md   (HPC library guidance)
+    ├── code-review-generic.instructions.md  (Language-aware code review guidance)
+    ├── bash.instructions.md            (Shell guidance)
+    ├── python.instructions.md          (Python guidance)
+    ├── fortran.instructions.md         (Fortran guidance)
+    ├── cpp.instructions.md             (C and C++ guidance)
+    ├── cmake.instructions.md           (CMake, ecbuild, and CTest guidance)
+    ├── makefile.instructions.md         (GNU Make guidance)
+    └── oop-design-patterns.instructions.md  (Object-oriented design guidance)
 ```
 
 ### 2.1 Instruction Precedence (Required)
