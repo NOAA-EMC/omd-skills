@@ -2,7 +2,7 @@
 """Static linter, headless mmdc validator, and batch SVG/PNG/PDF exporter for Mermaid diagrams.
 
 Zero external Python dependencies (Python 3.10+ standard library).
-Requires `@mermaid-js/mermaid-cli` (`mmdc`) only when `--render-check` or `--export-dir` is passed.
+Requires @mermaid-js/mermaid-cli (mmdc) only when --render-check or --export-dir is passed.
 """
 
 from __future__ import annotations
@@ -37,7 +37,7 @@ class Finding:
 
 
 def extract_blocks(target: Path) -> list[DiagramBlock]:
-    """Extract Mermaid blocks from .mmd files or fenced ```mermaid blocks in .md files."""
+    """Extract Mermaid blocks from .mmd files or Mermaid code fences in .md files."""
     blocks: list[DiagramBlock] = []
     files = [target] if target.is_file() else sorted(target.rglob("*"))
 
@@ -144,7 +144,7 @@ def lint_block(block: DiagramBlock, max_nodes: int) -> list[Finding]:
                         severity="warn",
                         path=rel,
                         line=line_no,
-                        message="classDef/style sets fill without explicit text color; add `color:#...` for light/dark mode contrast.",
+                        message="classDef/style sets fill without explicit text color; add color:#... for light/dark mode contrast.",
                     )
                 )
 
@@ -159,7 +159,7 @@ def lint_block(block: DiagramBlock, max_nodes: int) -> list[Finding]:
                 severity="warn",
                 path=rel,
                 line=block.start_line,
-                message="Missing `accTitle:` directive for Section 508 screen-reader accessibility.",
+                message="Missing accTitle: directive for Section 508 screen-reader accessibility.",
             )
         )
     if not has_acc_descr:
@@ -168,7 +168,7 @@ def lint_block(block: DiagramBlock, max_nodes: int) -> list[Finding]:
                 severity="warn",
                 path=rel,
                 line=block.start_line,
-                message="Missing `accDescr:` (or `accDescr { ... }`) directive for Section 508 accessibility.",
+                message="Missing accDescr: (or accDescr { ... }) directive for Section 508 accessibility.",
             )
         )
     if is_flowchart and len(node_ids) > max_nodes:
@@ -253,7 +253,7 @@ def main() -> int:
     do_render = args.render_check or args.export_dir is not None
     if do_render:
         if shutil.which("mmdc") is None:
-            print("ERROR: `mmdc` not found on PATH. Install with `npm install -g @mermaid-js/mermaid-cli`.", file=sys.stderr)
+            print("ERROR: mmdc not found on PATH. Install with npm install -g @mermaid-js/mermaid-cli.", file=sys.stderr)
             return 2
 
         bg = "white" if args.format in {"png", "pdf"} and args.background == "transparent" else args.background
@@ -280,7 +280,8 @@ def main() -> int:
         print("| :--- | :--- | :--- | :--- |")
         for f in findings:
             msg = f.message.replace("|", "\\|")
-            print(f"| `{f.severity}` | `{f.path}` | {f.line} | {msg} |")
+            path_cell = str(f.path).replace("|", "\\|").replace("\n", " ")
+            print(f"| {f.severity} | {path_cell} | {f.line} | {msg} |")
         print()
 
     if errors or (args.strict and warns):

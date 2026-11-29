@@ -59,7 +59,7 @@ Put the condition before the action so readers scanning the page can skip irrele
 
 - Pick one canonical term per concept and use it everywhere (do not alternate between `namelist`, `config file`, and `input deck` for `input.nml`).
 - Expand every domain acronym on first use per page: `Finite-Volume Cubed-Sphere (FV3)`, `Message Passing Interface (MPI)`, `Unified Forecast System (UFS)`.
-- Match exact symbol casing from code inside backticks (`` `dt_atmos` ``, `` `fv_core_nml` ``).
+- Match exact symbol casing from code inside backticks (`dt_atmos`, `fv_core_nml`).
 - For Zensical sites, wire `templates/abbreviations.md` into `pymdownx.snippets` `auto_append` (see Section 7) so every acronym automatically renders with an interactive hover tooltip.
 
 ### Descriptive Links & Headings
@@ -79,9 +79,9 @@ Examples are often the first thing readers look at. Make every example count:
    - Strong: `regrid_field("gfs_t00z_f006.nc", target_res_deg=0.25)`
 2. **Make shell blocks cleanly copy-pasteable:**
    - Never prefix commands with `$` or `>` inside fenced `bash` blocks (breaks copy buttons).
-   - Separate commands (` ```bash `) from expected output (` ```text `) so copying the command does not copy terminal output.
+   - Separate Bash command blocks from text output blocks so copying the command does not copy terminal output.
 3. **Always tag code fences with a language:**
-   - Use `bash`, `python`, `fortran`, `cpp`, `toml`, `yaml`, `json`, `text`, or `mermaid` (never bare ```` ``` ````).
+   - Use `bash`, `python`, `fortran`, `cpp`, `toml`, `yaml`, `json`, `text`, or `mermaid` (avoid unlabelled code fences).
 4. **Keep snippets minimal and highlight what changed:**
    - Show only the relevant section rather than 100 lines of boilerplate, and use `hl_lines="3-4"` in Zensical to draw the eye to the exact lines being edited.
    - Prefer live file inclusion (`--8<-- "examples/minimal.toml"`) via `pymdownx.snippets` for tested configs so examples cannot drift from working code.
@@ -128,7 +128,7 @@ Experts routinely skip setup steps they perform on autopilot. Whenever auditing 
 1. **Hidden environment assumptions:** Does any command require an unlisted `module load`, `conda activate`, `uv sync`, compiler toolchain, MPI runtime, or HPC batch allocation (compute node vs. login node)?
 2. **Implicit working directory or file state:** Does Step 3 assume the reader is still inside a subdirectory from Step 1, or reference an input/namelist file that was never created or downloaded?
 3. **Hardcoded machine or user paths:** Do commands contain cluster-specific paths (`/scratch1/NCEPDEV/...`, `/lfs/h2/...`, `/home/jsmith/...`) instead of portable relative paths or explicit `$WORK_DIR` placeholders?
-4. **Missing observable checkpoints:** Are two or more consecutive state-mutating commands run with zero expected-output (` ```text `) blocks? A beginner must see confirmation after each milestone so failures surface early.
+4. **Missing observable checkpoints:** Are two or more consecutive state-mutating commands run with zero text blocks showing expected output? A beginner must see confirmation after each milestone so failures surface early.
 5. **Premature branching or tuning:** Does the tutorial pause to explain optional flags, alternative schedulers, or edge-case optimizations? Cut them and link to a How-to Guide or Reference page.
 6. **Re-runnability & cleanup:** If the learner runs the tutorial a second time, will `mkdir` or existing `output/` files cause a fatal error? Add `-p` or a brief reset note where needed.
 

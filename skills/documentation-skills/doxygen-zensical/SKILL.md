@@ -57,5 +57,5 @@ Copy `templates/doxygen-zensical-ci.yml` to `.github/workflows/docs.yml`. It ins
 ## Gotchas
 
 - **Fortran preprocessing macros:** Fortran `.F90` files with `#ifdef` blocks require `ENABLE_PREPROCESSING = YES` and `MACRO_EXPANSION = YES` in `Doxyfile` so Doxygen does not drop conditional interfaces.
-- **Unescaped `<` / `>` in C++ templates:** C++ template signatures like `std::vector<double>` inside Markdown prose can be misinterpreted as raw HTML tags. Always wrap signatures in backticks (`` `std::vector<double>` ``) or fenced code blocks—`templates/doxygen_xml_to_md.py` handles this automatically.
+- **Unescaped `<` / `>` in C++ templates:** C++ template signatures like `std::vector<double>` inside Markdown prose can be misinterpreted as raw HTML tags. Always wrap signatures in backticks (`std::vector<double>`) or fenced code blocks—`templates/doxygen_xml_to_md.py` handles this automatically.
 - **Stale generated files:** Always pass `--clean` when running `doxygen_xml_to_md.py` so deleted modules or classes do not leave orphaned Markdown pages behind.

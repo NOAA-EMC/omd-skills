@@ -37,6 +37,10 @@ Key TOML rules to enforce:
 3. **Markdown extensions:** Configure under `[project.markdown_extensions]` (e.g., `admonition = {}`, `attr_list = {}`, `md_in_html = {}`, `tables = {}`, `footnotes = {}`, `toc.permalink = true`).
 4. **File visibility controls:** Use `exclude_docs`, `draft_docs` (visible in `zensical serve` with a draft banner, excluded from `zensical build`), and `not_in_nav` (built and searchable, hidden from auto-generated nav). Note that `not_in_nav` does not apply when using `awesome-nav`; control visibility in `.nav.yml` instead.
 
+### NOAA / NWS OMD branding
+
+For an OMD documentation site where NOAA/NWS branding is requested or mandated, apply `templates/noaa-branding/README.md` and its reusable logo, override, and stylesheet files. The home page uses the generic agency hero above the navigation; inner pages use the slim agency bar in the same position. Keep the site name in the normal theme navigation. Merge existing branding and theme settings deliberately. Verify the requested assets exist and load; if official downloads are blocked, report the actual source and use approved supplied assets when available. Do not claim missing files are installed.
+
 ### 3. Author Content with Python Markdown Extensions
 
 Apply clean, semantic Zensical authoring patterns:
@@ -52,7 +56,8 @@ Apply clean, semantic Zensical authoring patterns:
 
 1. **Local preview:** Run `zensical serve` (binds to `localhost:8000` by default, configurable via `dev_addr`).
 2. **Production build:** Run `zensical build` to output static HTML/CSS/JS to `site/` (`site_dir`).
-3. **CI/CD deployment:** For GitHub Pages, use official GitHub Actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) after running `zensical build`, because `mkdocs gh-deploy` is not provided in Zensical.
+3. **Reviewer access:** Confirm the preview URL is reachable from the reviewer’s device. `localhost` on a remote workspace is not the reviewer’s localhost, and an unzipped multi-file site is not a reliable interactive Safari/Brave preview on iOS. Prefer an authorized hosted preview or a verified forwarded URL. If unavailable, provide screenshots or a bookmarked PDF as a static review fallback, clearly state its limitations, and keep the interactive review outstanding.
+4. **CI/CD deployment:** For GitHub Pages, use official GitHub Actions (`actions/configure-pages`, `actions/upload-pages-artifact`, `actions/deploy-pages`) after running `zensical build`, because `mkdocs gh-deploy` is not provided in Zensical.
 
 ## Gotchas
 

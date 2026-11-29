@@ -28,6 +28,10 @@ Every documentation page MUST serve exactly one primary quadrant. Never mix mode
 
 Consult `references/diataxis-rubric.md` for quadrant templates (including Fortran namelists and YAML schemas) and refactoring patterns, and `references/writing-craft.md` for tone, completeness, tutorial cognitive walkthroughs, Vale setup, and before/after rewrites.
 
+## Migration handoff
+
+When applying Diátaxis to a converted site, inventory existing pages and map their actual reader purpose to tutorial, how-to, reference, or explanation. Identify mixed-purpose pages and missing pillars, then propose or make the requested content and navigation changes. A format conversion, strict build, or one representative page per category does not establish a complete Diátaxis structure. Report the mapping, gaps, and any content not yet reorganized; do not imply that a pillar exists solely because a similar page was selected for a screenshot.
+
 ## Writing Craft Standards (Always Apply)
 
 Apply both **functional quality** (objective accuracy, completeness, consistency) and **deep quality** (reader flow, right voice per quadrant, anticipating user needs) whenever generating or editing docs:
@@ -59,6 +63,10 @@ Never create empty placeholder directories filled with "TODO / Coming soon" stub
 3. **Wire Zensical acronym tooltips:** Copy `templates/abbreviations.md` to `docs/includes/abbreviations.md`, add `abbr = {}` and `pymdownx.snippets` `auto_append = ["docs/includes/abbreviations.md"]` to `zensical.toml`, and add `includes/**` to `exclude_docs`.
 4. **Bootstrap freshness tracking:** Create `docs/.diataxis-index.json` (using `templates/diataxis-index.json` or `python3 scripts/diataxis_check.py init-index`) linking each doc page to its backing source files (`code_refs`).
 5. **Wire navigation:** Update `zensical.toml` (or `.nav.yml` for `awesome-nav`) so top-level navigation maps cleanly to populated quadrants.
+
+### Evidence and coverage for audits
+
+Create a review inventory mapping each page to its reader task, dominant purpose, and supporting source or an explicit unverified status. Identify title-only navigation pages, duplicated tables of contents, missing routes, and gaps without treating a mixed audience as proof of a mixed purpose. Record claims checked against code with the revision and exact source locations; separate confirmed drift from unverified claims. A missing freshness manifest means automatic drift coverage is unavailable, not that zero pages are stale. Add source references and baseline hashes only after verifying each relationship; report unmapped pages and never manufacture complete coverage. Rank findings by reader impact and propose a concrete check for each repair.
 
 ### 3. `audit` - Four-Check Quality Audit
 

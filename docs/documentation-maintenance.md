@@ -28,7 +28,7 @@ Identify what the reader is trying to do, then follow the corresponding form. Th
 | Look up exact technical facts | Reference | Namelist options, units, dimensions, defaults, and valid values |
 | Understand why a system works a certain way | Explanation | Grid choices, coupling design, or a numerical method |
 
-Use the project's existing documentation layout. Separate mixed content only when doing so improves the reader's path. See the skill's [writing guidance](../skills/doc-maintenance/references/writing.md) for examples and review steps.
+Use the project's existing documentation layout. Separate mixed content only when doing so improves the reader's path. See the skill's [writing guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/doc-maintenance/references/writing.md) for examples and review steps.
 
 ## Author or update a document
 
@@ -37,13 +37,13 @@ Use the project's existing documentation layout. Separate mixed content only whe
 3. Review the evidence paths and any stated uncertainties before accepting the text. A passing test describes the tested cases; it does not alone prove physical validity, numerical accuracy in all conditions, or operational readiness.
 4. Check commands, links, units, file formats, prerequisites, and expected results against the target project's actual workflow.
 
-For an audit, request a report first. Ask for edits separately when you are ready to change documentation. The skill's [audit procedure](../skills/doc-maintenance/references/audit.md) distinguishes stale, missing, ambiguous, possibly orphaned, and not-verifiable documentation; an apparently orphaned page needs owner review before removal.
+For an audit, request a report first. Ask for edits separately when you are ready to change documentation. The skill's [audit procedure](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/doc-maintenance/references/audit.md) distinguishes stale, missing, ambiguous, possibly orphaned, and not-verifiable documentation; an apparently orphaned page needs owner review before removal.
 
 ## Use from GitHub Actions
 
 This catalog supplies provider-neutral skill instructions and an invocation/report contract. It does **not** include a ready-to-run workflow, model runtime, or vendor-specific Action. Your repository must choose an agent runner that can read the skill and relevant source/doc context, then pass it the pull request base/head revisions and changed paths.
 
-To enable review, add your selected agent runner to the repository's chosen GitHub Actions workflow and pass it the skill instructions, change scope, and relevant project context described in the [integration contract](../skills/doc-maintenance/references/github-actions.md). The catalog does not supply that provider-specific workflow step. To disable review, remove or skip that runner step/job; the skill can remain installed for manual work.
+To enable review, add your selected agent runner to the repository's chosen GitHub Actions workflow and pass it the skill instructions, change scope, and relevant project context described in the [integration contract](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/doc-maintenance/references/github-actions.md). The catalog does not supply that provider-specific workflow step. To disable review, remove or skip that runner step/job; the skill can remain installed for manual work.
 
 Before enabling the runner:
 
@@ -53,11 +53,11 @@ Before enabling the runner:
 - Publish the report to the Actions job summary. Keep `reviewed`, `not-run`, and `failed` distinguishable; do not describe a missing runner or unavailable credential as a clean review. Changed-path collection and repository link/format checks are deterministic scope/hygiene checks; semantic comparison requires the configured agent runner.
 - Tell contributors which source, documentation, and PR data the chosen provider receives, and follow that provider's current security and credential guidance.
 
-The integration contract and its limits are in the skill's [GitHub Actions guide](../skills/doc-maintenance/references/github-actions.md). To remove the skill itself, use the installer's `--uninstall` option as described in [the installation reference](agent-install.md). A generated prompt or changed-file list is not a semantic drift review. Keep the result advisory until maintainers have evaluated its accuracy.
+The integration contract and its limits are in the skill's [GitHub Actions guide](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/doc-maintenance/references/github-actions.md). To remove the skill itself, use the installer's `--uninstall` option as described in [the installation reference](agent-install.md). A generated prompt or changed-file list is not a semantic drift review. Keep the result advisory until maintainers have evaluated its accuracy.
 
 ## Understand the report
 
-The [report format](../skills/doc-maintenance/references/report-format.md) requires a status,
+The [report format](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/doc-maintenance/references/report-format.md) requires a status,
 review scope, evidence, uncertainty, and suggested human follow-up. A `reviewed` report with no
 actionable findings covers only the inspected scope. It does not certify the science. A `not-run`
 result means semantic review did not happen; a `failed` result means the runner could not complete.

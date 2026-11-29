@@ -141,7 +141,7 @@ def strip_code_blocks_and_analyze_fences(
                             category="writing",
                             path=doc_rel,
                             line=line_no,
-                            message="Code fence is missing a language identifier (e.g., ```bash, ```toml, ```text).",
+                            message="Code fence is missing a language identifier (for example bash, toml, or text).",
                         )
                     )
                 else:
@@ -179,8 +179,8 @@ def strip_code_blocks_and_analyze_fences(
                                 path=doc_rel,
                                 line=line_no,
                                 message=(
-                                    f"Hardcoded machine/user path `{m.group(0)}` in tutorial code block; "
-                                    "use a portable relative path or explicit `$VAR` placeholder."
+                                    f"Hardcoded machine/user path {m.group(0)} in tutorial code block; "
+                                    "use a portable relative path or explicit $VAR placeholder."
                                 ),
                             )
                         )
@@ -209,7 +209,7 @@ def lint_markdown_file(
                 category="quadrant",
                 path=doc_rel,
                 line=1,
-                message="Could not determine Diataxis quadrant; add `quadrant: tutorial|how-to|reference|explanation` to front matter.",
+                message="Could not determine Diataxis quadrant; add quadrant: tutorial|how-to|reference|explanation to front matter.",
             )
         )
 
@@ -343,7 +343,7 @@ def lint_markdown_file(
                     category="walkthrough",
                     path=doc_rel,
                     line=body_start,
-                    message="Tutorial lacks a `## Prerequisites` section listing exact tools, modules, and disk/access needs.",
+                    message="Tutorial lacks a ## Prerequisites section listing exact tools, modules, and disk/access needs.",
                 )
             )
         if fence_stats["shell_blocks"] >= 2 and fence_stats["output_blocks"] == 0 and not has_checkpoint_phrase:
@@ -355,7 +355,7 @@ def lint_markdown_file(
                     line=body_start,
                     message=(
                         f"Tutorial runs {fence_stats['shell_blocks']} shell blocks with no visible expected-output checkpoint; "
-                        "add ```text expected output blocks so beginners can verify progress."
+                        "add text fences showing expected output so beginners can verify progress."
                     ),
                 )
             )
@@ -366,7 +366,7 @@ def lint_markdown_file(
                     category="walkthrough",
                     path=doc_rel,
                     line=body_start,
-                    message="Tutorial lacks a closing `## Next Steps` section linking to How-to Guides, Reference, and Explanation.",
+                    message="Tutorial lacks a closing ## Next Steps section linking to How-to Guides, Reference, and Explanation.",
                 )
             )
 
@@ -399,7 +399,7 @@ def check_freshness(index_path: Path) -> tuple[list[Finding], list[str], dict]:
                 category="freshness",
                 path=index_path.as_posix(),
                 line=None,
-                message="Freshness manifest missing; run `python3 scripts/diataxis_check.py init-index` to enable code-to-doc drift checks.",
+                message="Freshness manifest missing; run python3 scripts/diataxis_check.py init-index to enable code-to-doc drift checks.",
             )
         )
         return findings, stale_docs, {}
@@ -432,7 +432,7 @@ def check_freshness(index_path: Path) -> tuple[list[Finding], list[str], dict]:
                         category="freshness",
                         path=doc_rel,
                         line=None,
-                        message=f"Linked code_ref `{code_rel}` no longer exists.",
+                        message=f"Linked code_ref {code_rel} no longer exists.",
                     )
                 )
                 stale_docs.append(doc_rel)
@@ -444,7 +444,7 @@ def check_freshness(index_path: Path) -> tuple[list[Finding], list[str], dict]:
                         path=doc_rel,
                         line=None,
                         message=(
-                            f"Stale {quadrant} doc: linked source `{code_rel}` changed "
+                            f"Stale {quadrant} doc: linked source {code_rel} changed "
                             f"({expected_oid[:8]} -> {current_oid[:8]}). Update doc or re-baseline."
                         ),
                     )
@@ -535,7 +535,8 @@ def format_markdown_report(findings: list[Finding], stale_docs: list[str]) -> st
     for f in findings:
         loc = str(f.line) if f.line is not None else "-"
         msg = f.message.replace("|", "\\|")
-        lines.append(f"| `{f.severity}` | `{f.category}` | `{f.path}` | {loc} | {msg} |")
+        path_cell = str(f.path).replace("|", "\\|").replace("\n", " ")
+        lines.append(f"| {f.severity} | {f.category} | {path_cell} | {loc} | {msg} |")
     lines.append("")
     return "\n".join(lines)
 

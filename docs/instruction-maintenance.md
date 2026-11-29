@@ -24,4 +24,4 @@ Review source dates, software versions, host names, queue names, and branch assu
 
 Run focused installer or content tests, then `make verify-new-skill`. This runs skill validation, repository policy checks, tests, and lint. Static compatibility validation does not run an agent client or model. If a behavior scenario is checked by inspection, label it static; if it is run in a client, record the client and result. Record unavailable cluster, client, or external service checks as not run.
 
-See [Getting Started](getting_started.md), [Agent Install](agent-install.md), and [Contributing](../CONTRIBUTING.md) for related workflows.
+See [Getting Started](getting_started.md), [Agent Install](agent-install.md), and [Contributing](https://github.com/NOAA-EMC/omd-skills/blob/develop/CONTRIBUTING.md) for related workflows.

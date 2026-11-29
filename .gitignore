@@ -33,3 +33,5 @@ dist/
 build/
 
 .ruff_cache/
+# Generated documentation
+/site/
