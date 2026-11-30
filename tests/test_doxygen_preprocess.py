@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import importlib.util
 import io
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -136,6 +138,38 @@ class TestFortran(FilterTestCase):
         src = "!> Brief.\n!$acc kernels\nsubroutine s\nend subroutine s\n"
         once = module.filter_text("s.F90", src)
         self.assertEqual(module.filter_text("s.F90", once), once)
+
+
+@unittest.skipUnless(shutil.which("doxygen"), "doxygen not installed")
+class TestDoxygenEndToEnd(unittest.TestCase):
+    def test_comment_reaches_declaration_not_attribute(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "api.hpp").write_text(
+                "/** Compute. */\n__declspec(dllexport)\nint compute(void);\n"
+            )
+            (root / "Doxyfile").write_text(
+                "PROJECT_NAME = t\n"
+                "INPUT = api.hpp\n"
+                "GENERATE_HTML = NO\n"
+                "GENERATE_LATEX = NO\n"
+                "GENERATE_XML = YES\n"
+                f'INPUT_FILTER = "python3 {FILTER}"\n'
+                "QUIET = YES\n"
+            )
+            subprocess.run(
+                ["doxygen", "Doxyfile"],
+                cwd=root,
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            xml = (root / "xml" / "api_8hpp.xml").read_text()
+            self.assertIn("<name>compute</name>", xml)
+            self.assertNotIn("<name>__declspec</name>", xml)
+            body = xml.split("<name>compute</name>", 1)[1]
+            self.assertIn("Compute.", body)
 
 
 if __name__ == "__main__":
