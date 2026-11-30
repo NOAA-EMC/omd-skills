@@ -1,6 +1,6 @@
 ---
 name: doxygen-zensical
-description: Integrate Doxygen API documentation (Fortran, C, C++) into a Zensical static documentation site. Use when configuring a Doxyfile for XML output, converting Doxygen XML into Zensical-ready Markdown reference pages, wiring Fortran/C/C++ API docs into Diataxis Reference sections, or automating Doxygen + Zensical builds in GitHub Actions.
+description: Integrate Doxygen API documentation (Fortran, C, C++) into a Zensical static documentation site. Use when configuring a Doxyfile for XML output, blanking attribute macros and compiler directives that steal a doc comment, converting Doxygen XML into Zensical-ready Markdown reference pages, wiring Fortran/C/C++ API docs into Diataxis Reference sections, or automating Doxygen + Zensical builds in GitHub Actions.
 ---
 
 # Doxygen to Zensical Integration
