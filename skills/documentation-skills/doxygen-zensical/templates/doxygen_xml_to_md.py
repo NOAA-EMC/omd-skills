@@ -294,7 +294,7 @@ def render_member(member: ET.Element, filename: str, symbols: dict[str, Target])
 
 def compound_brief(compound: Compound) -> str:
     """Return a compound brief description for index pages."""
-    return escape_inline(clean_text(compound.cdef.find("briefdescription")))
+    return escape_inline(clean_text(compound.cdef.find("briefdescription"))).replace("|", "\\|")
 
 
 def member_category(member: ET.Element, compound_kind: str) -> str:

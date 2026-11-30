@@ -5,7 +5,10 @@ Doxygen attaches a documentation comment to the next symbol it parses. An
 attribute or function-like macro on its own line, such as
 ``__declspec(dllexport)`` or ``EXPORT_SYMBOL(name);``, is parsed as a symbol and
 takes the comment with it. A Fortran compiler directive such as ``!$acc`` can do
-the same. This filter blanks exactly those lines and touches nothing else.
+the same. Doxygen 1.18 already attaches a comment across ``!$``, ``!$acc``, and
+``!DIR$`` directives, so blanking them is a guard for versions or configurations
+that do not rather than a fix for a reproduced failure. This filter blanks exactly
+those lines and touches nothing else.
 
 Opt in with::
 
@@ -77,7 +80,7 @@ def _neutralise_c(body: str) -> str | None:
         return None
     match = _ATTRIBUTE_HEAD.match(body)
     if match:
-        if text.endswith("]]"):
+        if re.fullmatch(r"(?:\[\[[^\]]*\]\][ \t]*)+", text):
             return _blank(body)
         if text.startswith(("__attribute__", "__declspec", "_Pragma")):
             open_index = body.find("(", match.end())

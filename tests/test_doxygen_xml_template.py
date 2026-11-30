@@ -107,3 +107,14 @@ class DoxygenXmlTemplateTests(unittest.TestCase):
         index = self.read_index()
         self.assertIn('## Namespaces', index)
         self.assertIn('## Classes and Structs', index)
+
+    def test_pipe_in_compound_brief_is_escaped_in_summary_table(self):
+        result, _ = self.run_converter(
+            '<doxygen><compounddef kind="class" id="c1"><compoundname>helm::Widget</compoundname>'
+            '<briefdescription><para>a | b</para></briefdescription>'
+            '</compounddef></doxygen>',
+            extra={'namespace_helm.xml': '<doxygen><compounddef kind="namespace" id="ns1">'
+                   '<compoundname>helm</compoundname></compounddef></doxygen>'})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        page = self.read_page('namespace_helm.md')
+        self.assertIn('a \\| b', page)

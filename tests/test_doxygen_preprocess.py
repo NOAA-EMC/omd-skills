@@ -54,6 +54,10 @@ class TestCFamily(FilterTestCase):
         lines = self.filter("api.hpp", src)
         self.assertEqual(lines[1].strip(), "")
 
+    def test_bracket_attributes_sharing_a_declaration_are_byte_identical(self) -> None:
+        src = "/** Compute. */\n[[nodiscard]] int compute() [[gnu::noinline]]\n{\n"
+        self.assertEqual(module.filter_text("api.hpp", src), src)
+
     def test_shared_line_macro_is_untouched(self) -> None:
         src = "/** Build. */\nMYLIB_API int build(void);\n"
         self.assertEqual(self.filter("api.hpp", src)[1], "MYLIB_API int build(void);")

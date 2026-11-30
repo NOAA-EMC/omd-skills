@@ -46,7 +46,9 @@ It covers C, C++, and Fortran with no per-library macro list:
   `__declspec(...)`, `_Pragma(...)`, or an all-caps function-like macro such as
   `EXPORT_SYMBOL(name);`.
 - Fortran: a whole line starting with `!$`, `!$omp`, `!$acc`, `!DIR$`, `!DEC$`,
-  or `!GCC$`.
+  or `!GCC$`. Doxygen 1.18 already attaches a comment across `!$`, `!$acc`, and
+  `!DIR$` directives, so blanking them is a guard for versions or configurations
+  that do not rather than a fix for a reproduced failure.
 
 Each such line is replaced by spaces of the same length, so line numbers and
 column offsets stay identical and every untouched line is byte-identical. The
