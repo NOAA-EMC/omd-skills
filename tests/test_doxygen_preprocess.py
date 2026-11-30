@@ -117,5 +117,26 @@ class TestMain(unittest.TestCase):
         self.assertNotEqual(out, src)
 
 
+class TestFortran(FilterTestCase):
+    def test_acc_directive_is_blanked(self) -> None:
+        src = "!> Advance.\n!$acc kernels\nsubroutine advance(s)\nend subroutine advance\n"
+        lines = self.filter("advance.F90", src)
+        self.assertEqual(lines[1].strip(), "")
+        self.assertEqual(lines[2], "subroutine advance(s)")
+
+    def test_dir_directive_is_blanked(self) -> None:
+        src = "!> Brief.\n!DIR$ ATTRIBUTES FORCEINLINE :: s\nsubroutine s\nend subroutine s\n"
+        self.assertEqual(self.filter("s.F90", src)[1].strip(), "")
+
+    def test_directive_without_doc_comment_is_untouched(self) -> None:
+        src = "subroutine s\n!$acc kernels\nend subroutine s\n"
+        self.assertEqual(module.filter_text("s.f90", src), src)
+
+    def test_fortran_second_pass_is_identical(self) -> None:
+        src = "!> Brief.\n!$acc kernels\nsubroutine s\nend subroutine s\n"
+        once = module.filter_text("s.F90", src)
+        self.assertEqual(module.filter_text("s.F90", once), once)
+
+
 if __name__ == "__main__":
     unittest.main()

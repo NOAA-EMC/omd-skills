@@ -140,7 +140,23 @@ def filter_c(lines: list[str]) -> list[str]:
 
 def filter_fortran(lines: list[str]) -> list[str]:
     """Blank Fortran compiler directives that follow a doc comment."""
-    return list(lines)
+    out: list[str] = []
+    window = False
+    for line in lines:
+        body, newline = _split_newline(line)
+        stripped = body.strip()
+        if not stripped:
+            out.append(line)
+            continue
+        if window and stripped.upper().startswith(FORTRAN_DIRECTIVES):
+            out.append(_blank(body) + newline)
+            continue
+        if window:
+            window = False
+        out.append(line)
+        if stripped.startswith(("!>", "!!")):
+            window = True
+    return out
 
 
 def filter_text(filename: str, text: str) -> str:
