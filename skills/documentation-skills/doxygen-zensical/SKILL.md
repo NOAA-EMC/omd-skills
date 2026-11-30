@@ -76,8 +76,15 @@ python3 scripts/doxygen_xml_to_md.py \
 ```
 
 The converter generates:
-- `docs/reference/api/index.md` — Module/class/file API index table.
-- One clean Markdown page per compound (module, class, struct, namespace, or file) with YAML front matter, brief/detailed descriptions, parameter tables (including directions `[in]`/`[out]`/`[inout]` and `@param` descriptions), and return values (`@return` / `@retval`).
+- `docs/reference/api/index.md` — grouped API hub: namespaces, types, files, and modules.
+- One page per compound (module, class, struct, namespace, or file) with YAML front matter,
+  brief and detailed descriptions, an **API summary** table, and **details** sections
+  (Types, Attributes, Methods, Functions, Variables) carrying per-member anchors.
+- Cross-references: `\ref` targets become relative links between pages and anchors, and
+  referenced types render as code spans. Bracketed prose such as `[in]` is escaped so it
+  stays text.
+- Fortran modules arrive from Doxygen with `kind="namespace"`, so their page is titled
+  `(namespace)`; the content is unchanged.
 
 ### 3. Wire into `zensical.toml` and `.gitignore`
 
