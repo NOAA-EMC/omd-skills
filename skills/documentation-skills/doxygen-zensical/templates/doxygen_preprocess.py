@@ -75,11 +75,19 @@ def _neutralise_c(body: str) -> str | None:
     text = body.strip()
     if not text:
         return None
-    if _ATTRIBUTE_HEAD.match(body):
+    match = _ATTRIBUTE_HEAD.match(body)
+    if match:
         if text.endswith("]]"):
             return _blank(body)
-        if text.startswith(("__attribute__", "__declspec", "_Pragma")) and text.endswith(")"):
-            return _blank(body)
+        if text.startswith(("__attribute__", "__declspec", "_Pragma")):
+            open_index = body.find("(", match.end())
+            if open_index == -1:
+                return None
+            end = _group_end(body, open_index)
+            if end is None:
+                return None
+            if body[end:].strip() in ("", ";"):
+                return _blank(body)
         return None
     match = _MACRO_HEAD.match(body)
     if match:

@@ -66,6 +66,14 @@ class TestCFamily(FilterTestCase):
         self.assertEqual(lines[1], "MYLIB_API(int) compute(void);")
         self.assertEqual(lines[2], "__declspec(dllexport)")
 
+    def test_parenthesised_attribute_shared_line_declspec_is_byte_identical(self) -> None:
+        src = "/** Compute. */\n__declspec(dllexport) int compute(void)\n{\n"
+        self.assertEqual(module.filter_text("api.h", src), src)
+
+    def test_parenthesised_attribute_shared_line_attribute_is_byte_identical(self) -> None:
+        src = "/** Die. */\n__attribute__((noreturn)) void die(void)\n{\n"
+        self.assertEqual(module.filter_text("api.h", src), src)
+
     def test_multiline_doc_block_then_attribute_is_blanked(self) -> None:
         src = "/**\n * Build.\n */\n__declspec(dllexport)\nint build(void);\n"
         lines = self.filter("api.h", src)
