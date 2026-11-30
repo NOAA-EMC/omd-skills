@@ -382,9 +382,28 @@ class TestRefusals(InstallerTestCase):
         self.assertIn("exists", p.stdout + p.stderr)
 
     def test_self_install_refuses(self) -> None:
-        p = self.run_installer(str(Path(__file__).resolve().parent.parent),
-                               "--agents", "codex", check_rc=3)
-        self.assertIn("catalog clone", p.stdout + p.stderr)
+        catalog = str(Path(__file__).resolve().parent.parent)
+        p = self.run_installer(catalog, "--agents", "codex", check_rc=3)
+        msg = p.stdout + p.stderr
+        self.assertIn("is the catalog itself", msg)
+        self.assertIn(catalog, msg)
+        self.assertIn("--project", msg)
+
+    def test_project_containing_catalog_refuses(self) -> None:
+        # e.g. $HOME when the catalog sits under a packaged install
+        ancestor = str(Path(__file__).resolve().parent.parent.parent)
+        p = self.run_installer(ancestor, "--agents", "codex", check_rc=3)
+        msg = p.stdout + p.stderr
+        self.assertIn("contains the catalog", msg)
+        self.assertIn(ancestor, msg)
+        self.assertIn("--project", msg)
+
+    def test_project_inside_catalog_refuses(self) -> None:
+        inside = str(Path(__file__).resolve().parent.parent / "docs")
+        p = self.run_installer(inside, "--agents", "codex", check_rc=3)
+        msg = p.stdout + p.stderr
+        self.assertIn("is inside the catalog", msg)
+        self.assertIn(inside, msg)
 
     def test_foreign_ompd_refuses(self) -> None:
         proj = self.make_project(files={".ompd/other.lock": "foreign\n"})

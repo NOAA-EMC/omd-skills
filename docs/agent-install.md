@@ -135,8 +135,11 @@ installer, the run **refuses** (exit `3`) before writing anything — your files
 are never overwritten. Move or rename the conflicting entry (or choose another
 agent set) and re-run.
 
-Installing into the catalog clone itself is refused the same way. So is a
-project with a `.ompd/` directory this installer did not create.
+Installing into the catalog itself is refused the same way — that covers the
+clone directory, the packaged payload under site-packages, any project that
+contains the catalog or sits inside it (for a packaged install this includes
+`$HOME`), and a project with a `.ompd/` directory this installer did not
+create. Point `--project` at your own project, or `cd` into it, and re-run.
 
 ## Notes and Limitations
 
