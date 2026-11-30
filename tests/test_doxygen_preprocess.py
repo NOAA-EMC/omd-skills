@@ -58,6 +58,28 @@ class TestCFamily(FilterTestCase):
         src = "/** Compute. */\n[[nodiscard]] int compute() [[gnu::noinline]]\n{\n"
         self.assertEqual(module.filter_text("api.hpp", src), src)
 
+    def test_bracket_attribute_sharing_a_declaration_closes_the_window(self) -> None:
+        src = (
+            "/** Compute. */\n"
+            "[[nodiscard]] int compute() [[gnu::noinline]]\n"
+            "__declspec(dllexport)\n"
+        )
+        lines = self.filter("api.hpp", src)
+        self.assertEqual(lines[1], "[[nodiscard]] int compute() [[gnu::noinline]]")
+        self.assertEqual(lines[2], "__declspec(dllexport)")
+
+    def test_bracket_attribute_with_bracket_in_string_is_blanked(self) -> None:
+        src = '/** Legacy. */\n[[deprecated("use X[0]")]]\nint f(void);\n'
+        lines = self.filter("api.hpp", src)
+        self.assertEqual(lines[1], " " * len('[[deprecated("use X[0]")]]'))
+        self.assertEqual(lines[2], "int f(void);")
+
+    def test_bracket_attribute_with_brackets_in_string_is_blanked(self) -> None:
+        src = '/** Legacy. */\n[[deprecated("a]]b")]]\nint f(void);\n'
+        lines = self.filter("api.hpp", src)
+        self.assertEqual(lines[1], " " * len('[[deprecated("a]]b")]]'))
+        self.assertEqual(lines[2], "int f(void);")
+
     def test_shared_line_macro_is_untouched(self) -> None:
         src = "/** Build. */\nMYLIB_API int build(void);\n"
         self.assertEqual(self.filter("api.hpp", src)[1], "MYLIB_API int build(void);")

@@ -80,7 +80,7 @@ def _neutralise_c(body: str) -> str | None:
         return None
     match = _ATTRIBUTE_HEAD.match(body)
     if match:
-        if re.fullmatch(r"(?:\[\[[^\]]*\]\][ \t]*)+", text):
+        if re.fullmatch(r'(?:\[\[(?:[^\]"]|"(?:[^"\\]|\\.)*")*\]\][ \t]*)+', text):
             return _blank(body)
         if text.startswith(("__attribute__", "__declspec", "_Pragma")):
             open_index = body.find("(", match.end())
