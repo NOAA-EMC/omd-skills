@@ -12,8 +12,9 @@ Opt in with::
     INPUT_FILTER = "python3 scripts/doxygen_preprocess.py"
 
 A neutralised line becomes spaces of the same length, so line numbers and column
-offsets never move. Neutralisation is fail open: a line the filter does not
-positively recognise is left alone and ends the attachment window.
+offsets never move. Every other line, including its CR/LF line ending, is copied
+byte-for-byte. Neutralisation is fail open: a line the filter does not positively
+recognise is left alone and ends the attachment window.
 """
 
 from __future__ import annotations
@@ -56,6 +57,19 @@ def _blank(body: str) -> str:
     return " " * len(body)
 
 
+def _group_end(text: str, open_index: int) -> int | None:
+    """Return the index just past the balanced group opening at open_index."""
+    depth = 0
+    for index in range(open_index, len(text)):
+        if text[index] == "(":
+            depth += 1
+        elif text[index] == ")":
+            depth -= 1
+            if depth == 0:
+                return index + 1
+    return None
+
+
 def _neutralise_c(body: str) -> str | None:
     """Return the blanked body when the whole line is an attribute or macro."""
     text = body.strip()
@@ -67,8 +81,14 @@ def _neutralise_c(body: str) -> str | None:
         if text.startswith(("__attribute__", "__declspec", "_Pragma")) and text.endswith(")"):
             return _blank(body)
         return None
-    if _MACRO_HEAD.match(body) and text.endswith((";", ")", ");")):
-        return _blank(body)
+    match = _MACRO_HEAD.match(body)
+    if match:
+        open_index = body.index("(", match.end("name"))
+        end = _group_end(body, open_index)
+        if end is None:
+            return None
+        if body[end:].strip() in ("", ";"):
+            return _blank(body)
     return None
 
 
@@ -132,11 +152,13 @@ def main(argv: list[str]) -> int:
         return 1
     path = Path(argv[1])
     try:
-        text = path.read_text(encoding="utf-8", errors="surrogateescape")
+        data = path.read_bytes()
     except OSError as exc:
         print(f"doxygen_preprocess: cannot read {path}: {exc}", file=sys.stderr)
         return 1
-    sys.stdout.write(filter_text(str(path), text))
+    text = data.decode("utf-8", errors="surrogateescape")
+    filtered = filter_text(str(path), text)
+    sys.stdout.buffer.write(filtered.encode("utf-8", errors="surrogateescape"))
     return 0
 
 

@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import importlib.util
+import io
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 FILTER = (
@@ -53,6 +56,22 @@ class TestCFamily(FilterTestCase):
         src = "/** Build. */\nMYLIB_API int build(void);\n"
         self.assertEqual(self.filter("api.hpp", src)[1], "MYLIB_API int build(void);")
 
+    def test_parenthesised_shared_line_macro_is_byte_identical(self) -> None:
+        src = "/** C. */\nMYLIB_API(int) compute(void);\n"
+        self.assertEqual(module.filter_text("api.h", src), src)
+
+    def test_parenthesised_shared_line_macro_closes_window(self) -> None:
+        src = "/** C. */\nMYLIB_API(int) compute(void);\n__declspec(dllexport)\n"
+        lines = self.filter("api.h", src)
+        self.assertEqual(lines[1], "MYLIB_API(int) compute(void);")
+        self.assertEqual(lines[2], "__declspec(dllexport)")
+
+    def test_multiline_doc_block_then_attribute_is_blanked(self) -> None:
+        src = "/**\n * Build.\n */\n__declspec(dllexport)\nint build(void);\n"
+        lines = self.filter("api.h", src)
+        self.assertEqual(lines[3], " " * len("__declspec(dllexport)"))
+        self.assertEqual(lines[4], "int build(void);")
+
     def test_unrecognised_line_is_untouched(self) -> None:
         src = "/** Brief. */\nmystery_token\nint f(void);\n"
         self.assertEqual(self.filter("api.h", src)[1], "mystery_token")
@@ -69,6 +88,25 @@ class TestCFamily(FilterTestCase):
         src = "/** Brief. */\n__declspec(dllexport)\nint f(void);\n"
         once = module.filter_text("api.hpp", src)
         self.assertEqual(module.filter_text("api.hpp", once), once)
+
+
+class TestMain(unittest.TestCase):
+    def run_main(self, src: bytes, name: str) -> bytes:
+        fake_stdout = mock.Mock()
+        fake_stdout.buffer = io.BytesIO()
+        with tempfile.TemporaryDirectory(dir=REPO / "tests") as tmp:
+            path = Path(tmp) / name
+            path.write_bytes(src)
+            with mock.patch.object(sys, "stdout", fake_stdout):
+                self.assertEqual(module.main(["doxygen_preprocess.py", str(path)]), 0)
+        return fake_stdout.buffer.getvalue()
+
+    def test_crlf_bytes_are_preserved(self) -> None:
+        src = b"/** Compute. */\r\n__declspec(dllexport)\r\nint compute(void);\r\n"
+        out = self.run_main(src, "api.h")
+        blanked = b" " * len(b"__declspec(dllexport)") + b"\r\n"
+        self.assertEqual(out, b"/** Compute. */\r\n" + blanked + b"int compute(void);\r\n")
+        self.assertNotEqual(out, src)
 
 
 if __name__ == "__main__":
