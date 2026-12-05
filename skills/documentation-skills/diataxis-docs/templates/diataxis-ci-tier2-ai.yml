@@ -1,0 +1,71 @@
+name: Diataxis AI Review (Tier 2 - Opt-In)
+
+on:
+  pull_request:
+    types: [labeled]
+  schedule:
+    # Optional weekly semantic quadrant purity audit (Mondays at 08:00 UTC)
+    - cron: "0 8 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  # Gate: Only run on maintainer-applied 'doc-review' label (fork-safe) or scheduled audit
+  ai-doc-review:
+    if: >-
+      github.event_name != 'pull_request' ||
+      (github.event.label.name == 'doc-review' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run Tier 1 check first (skip LLM if clean on PR)
+        id: tier1
+        run: |
+          python3 scripts/diataxis_check.py check --json > tier1.json
+          STALE_COUNT=$(python3 -c 'import json; d=json.load(open("tier1.json")); print(len(d["stale_docs"]))')
+          WARN_COUNT=$(python3 -c 'import json; d=json.load(open("tier1.json")); print(d["warning_count"])')
+          echo "stale_count=$STALE_COUNT" >> "$GITHUB_OUTPUT"
+          echo "warn_count=$WARN_COUNT" >> "$GITHUB_OUTPUT"
+
+      - name: Skip AI review when PR has no stale docs or warnings
+        if: >-
+          github.event_name == 'pull_request' &&
+          steps.tier1.outputs.stale_count == '0' &&
+          steps.tier1.outputs.warn_count == '0'
+        run: echo "Tier 1 passed cleanly with zero stale docs or warnings; skipping LLM call."
+
+      # Replace this step with your organization's approved runner
+      # (e.g., anthropics/claude-code-action, google-github-actions/run-gemini-cli, or internal API)
+      - name: Run Diataxis AI review (advisory only - never auto-commits)
+        if: >-
+          github.event_name != 'pull_request' ||
+          steps.tier1.outputs.stale_count != '0' ||
+          steps.tier1.outputs.warn_count != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          cat <<'EOF' > prompt.txt
+          You are running the diataxis-docs skill in advisory CI mode.
+          Read skills/diataxis-docs/SKILL.md, references/diataxis-rubric.md, references/writing-craft.md, and tier1.json.
+          1. Review the PR diff (or full docs/ tree on scheduled runs).
+          2. Identify affected Diataxis quadrants (Tutorial, How-to, Reference, Explanation).
+          3. Check tone, completeness (units/defaults/verification), and example quality.
+          4. Output concise, copy-pasteable Markdown patch suggestions for human review.
+          NEVER push commits directly to protected branches.
+          EOF
+          echo "Prepared advisory prompt in prompt.txt (wire to Claude Code Action or Gemini CLI)."

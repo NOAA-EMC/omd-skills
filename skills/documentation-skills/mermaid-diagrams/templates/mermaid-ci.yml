@@ -1,0 +1,48 @@
+name: Mermaid Diagram Validation
+
+on:
+  pull_request:
+    paths:
+      - "docs/**/*.md"
+      - "**/*.mmd"
+      - "mermaid-config.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-mermaid:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install @mermaid-js/mermaid-cli
+        run: npm install -g @mermaid-js/mermaid-cli
+
+      - name: Validate Mermaid syntax, accessibility, and styling
+        run: |
+          python3 scripts/validate_mermaid.py docs/ \
+            --render-check \
+            --export-dir build/mermaid-svg \
+            --format svg \
+            --config mermaid-config.json \
+            --puppeteer-config puppeteer-config.json | tee mermaid-report.md
+          cat mermaid-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload rendered SVGs for PR review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mermaid-rendered-svgs
+          path: build/mermaid-svg/
+          if-no-files-found: ignore
+          retention-days: 7

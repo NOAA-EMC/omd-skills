@@ -47,13 +47,14 @@ development of the skills themselves.
 | `--mode copy` | Snapshot the content into the project (safe if you will move or delete the clone later). |
 | `--mode symlink` | Link into the catalog clone (default; live-updates as you `git pull`, but the clone must stay in place). |
 | `--domains <csv>` / positional | Install only named domains (`hpc-skills`, `omd-standards`, …) or individual flat skills. `--list` shows names. |
+| `--skills <csv>` | Install only the named individual skills, including skills within a domain. |
 | `--no-interactive` | Never prompt; refuse anything ambiguous instead. |
 | `--uninstall` | Remove (or de-tag) everything previously installed for the selected agents. |
 | `--list` | Print the installable catalog and exit. |
 
 Exit codes: `0` success · `2` usage error · `3` refusal (collision, foreign
 `.ompd`, your local edits were kept, install into the catalog clone itself) ·
-`4` unexpected failure (partially-applied work is rolled back).
+`4` unexpected failure (partially-applied work is rolled back) · `5` duplicate skill names across the catalog.
 
 Interactive mode detects which agents a project already uses
 (`.claude/`, `AGENTS.md`, `.cursor/`, …), proposes them, and waits for your

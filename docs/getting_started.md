@@ -1,6 +1,6 @@
 # Getting Started
 
-OMD Skills is a collection of reusable Agent Skills for ocean modeling and scientific workflows.
+OMD Skills is a collection of reusable Agent Skills for ocean and atmosphere modeling and broader scientific workflows.
 There is nothing to compile at the repository root.
 
 ## Clone The Repo
@@ -43,16 +43,30 @@ export SKILLS_DIR="$HOME/.agents/skills"
 
 ### Option 3: Use `skill-search`
 
-The `skill-search` helper can expose the catalog through a single symlink:
+From the catalog checkout, the `skill-search` helper can expose the catalog through a single symlink:
 
 ```bash
+export SKILLS_DIR="$HOME/.agents/skills"
 mkdir -p "$SKILLS_DIR"
 ln -s "$PWD/skill-search" "$SKILLS_DIR/skill-search"
 ```
 
 It discovers the catalog from a sibling `skills/` directory by default, or you can point it at another root with `--central-root` or the `SKILL_SEARCH_CENTRAL_ROOT` environment variable.
 
+## Confirm the installed files
+
+After installing for a specific client, check its skills directory in the [installer reference](agent-install.md#what-lands-where). For example, for a Codex project installation, run from the target project:
+
+```bash
+ls .agents/skills
+```
+
+Then ask your agent for a task in the [skill catalog](skill-catalog.md), such as an evidence-backed documentation review. The installer places files; it does not verify that a particular client has loaded them. If the agent does not find a skill, check the destination and your client's current discovery and refresh instructions.
+
 ## Next Steps
+
+- Read [Instruction and Catalog Maintenance](instruction-maintenance.md) when changing instructions or reviewing domain guidance.
+- Read [Documentation Maintenance](documentation-maintenance.md) to use the OMD documentation skill and connect it to your repository's chosen GitHub Actions agent runner.
 
 - Read the root `README.md` for the full project overview.
 - See `CONTRIBUTING.md` for contribution guidelines and issue reporting.

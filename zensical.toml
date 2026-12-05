@@ -1,0 +1,36 @@
+[project]
+site_name = "OMD Skills"
+site_url = "https://noaa-emc.github.io/omd-skills/"
+site_description = "Find, install, and use OMD Skills for scientific and engineering work."
+repo_url = "https://github.com/NOAA-EMC/omd-skills"
+repo_name = "NOAA-EMC/omd-skills"
+extra_css = ["assets/stylesheets/extra.css"]
+nav = [
+  { "Home" = "index.md" },
+  { "Get started" = "getting_started.md" },
+  { "Find skills" = "skill-catalog.md" },
+  { "Guides" = [
+    { "Use skills" = "using-skills.md" },
+    { "Documentation workflows" = "documentation-workflows.md" },
+    { "Maintain documentation" = "documentation-maintenance.md" }
+  ] },
+  { "Reference" = [
+    { "Agent installer" = "agent-install.md" },
+    { "How skills work" = "how-skills-work.md" }
+  ] },
+  { "Contribute" = "instruction-maintenance.md" }
+]
+[project.theme]
+variant = "modern"
+custom_dir = "overrides"
+features = ["navigation.tabs", "navigation.sections", "navigation.instant", "search.suggest", "content.code.copy"]
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+md_in_html = {}
+tables = {}
+toc.permalink = true
+pymdownx.highlight = {}
+pymdownx.superfences = {}
+[[project.plugins]]
+search = {}

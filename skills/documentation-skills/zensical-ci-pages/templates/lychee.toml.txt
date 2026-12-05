@@ -1,0 +1,33 @@
+# Lychee link checker configuration tuned for Zensical static sites & scientific repos
+# Copy to repository root as `lychee.toml`
+
+verbose = "warn"
+no_progress = true
+max_redirects = 10
+max_retries = 3
+retry_wait_time = 2
+timeout = 20
+user_agent = "Mozilla/5.0 (compatible; lychee-link-checker/1.0)"
+
+# Accept normal success codes; add 429 if external APIs aggressively rate-limit CI runners
+accept = [200, 204, 206]
+
+# Skip private/local addresses and example domains
+exclude_all_private = true
+exclude_loopback = true
+
+exclude = [
+  '^https?://(localhost|127\.0\.0\.1)(:\d+)?',
+  '^https?://example\.(com|org|net)',
+  # Common scientific publishers that block automated headless checks with HTTP 403
+  '^https://journals\.ametsoc\.org/',
+  '^https://agupubs\.onlinelibrary\.wiley\.com/',
+  '^https://www\.sciencedirect\.com/',
+  # Replace with your repo's own GitHub Pages URL when checking local builds before first deploy
+  # '^https://<org>\.github\.io/<repo>/',
+]
+
+exclude_path = [
+  "site/search/",
+  "site/assets/",
+]
