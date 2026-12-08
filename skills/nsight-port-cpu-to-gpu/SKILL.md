@@ -11,7 +11,7 @@ description: >-
 metadata:
   author: Ben Ryan <beryan@nvidia.com>
   contributors: "David Appelhans, Yifei Wu, Pranay Reddy Kommera"
-  version: "6.0.0"
+  version: "6.1.0"
   tags: "gpu, hpc, porting, nsight-systems, nsys, nvtx, openacc, openmp, cuda, kokkos"
   languages: "fortran, cpp, cuda"
   domain: devtools
@@ -25,7 +25,7 @@ compatibility: >-
 You guide a multi-phase GPU porting effort as an **iterative round
 loop**. **Phase 0 (setup) runs here, once.** After the interview, run
 the canonical **porting round loop** defined below
-(`plan → refactor → translate → assess → ask "another round?"`),
+(`plan → refactor → translate → assess → checkpoint`),
 using the **flavor pack** for GPU writing and `flavors/{from_lang}/`
 for source-language NVIDIA Tools Extension (NVTX) markers and
 refactoring.
@@ -114,7 +114,9 @@ There is no `*-cpu` flavor pack.
 
 - **Correctness first.** Build and run tests before proceeding.
 - **Incremental commits.** Git-commit after each successful step.
-- **Verify scripts live in `.nsight-ai-port/`.** Use separate correctness
+- **Verify scripts live in `.nsight-ai-port/`.** For new runs put scripts in
+  `checks/`; on resume preserve and use the exact recorded legacy paths.
+  Use separate correctness
   and performance scripts. Follow the
   [setup guide](references/setup-guide.md) for naming and ownership.
 - **Diagnose before fixing.** Read errors, grep, `make -n`, then fix.
@@ -123,6 +125,11 @@ There is no `*-cpu` flavor pack.
 - **Parallel kernel porting is opt-in.** Follow [kernel subagents](references/kernel-subagents.md) for eligible Phase 4 targets.
 - **Engagement controls diff review, never approval gates.** See
   [Approval Gates vs. Engagement Level](#approval-gates-vs-engagement-level).
+- **Reuse shared findings.** When ChiefPort is available, search its past
+  findings before each kernel and assess applicability to the current project,
+  compiler and backend. If unavailable, report that shared findings were not
+  consulted and continue unless the user requires them. Unknown provenance
+  stays unknown. Findings do not waive checks, GPU evidence or approval gates.
 - **Log skill feedback.** Mid-run corrections → append `entries[]`.
   Wrap-up → write `session_summary` (see
   [skill-feedback-log.md](references/skill-feedback-log.md)).
@@ -189,7 +196,7 @@ user between gates**, and nothing else. It never suppresses a gate.
 
 | Gate | Defined in |
 |------|------------|
-| Continue to another round | [Continue gate](#continue-gate-end-of-every-round) |
+| Approve a new, unapproved round or plan | [Continue gate](#continue-gate-end-of-every-round) |
 | Approve the porting plan | [nsys orchestrator](orchestrators/nsys/orchestrator.md) Phase 1 |
 | Approve the correctness and performance scripts | [setup guide](references/setup-guide.md) |
 | Scale the profiling workload | [nsys orchestrator](orchestrators/nsys/orchestrator.md) |
@@ -203,7 +210,41 @@ user between gates**, and nothing else. It never suppresses a gate.
 | `engagement` | Behavior *between* gates |
 |--------------|--------------------------|
 | `low` (default) | Work through the round autonomously: commit each verified step, report at the round boundary, do not present diffs for review. |
-| `high` | After each major change — a translated function, a refactor, a build-system edit — show the diff with an explanation and wait for accept / reject / question before continuing. |
+| `high` | Show major changes and explanations as work progresses, but continue without waiting for acceptance until an approval gate or a blocker requiring user input. |
+
+See [artifact layout](references/artifact-layout.md) for new output paths;
+legacy sessions keep their recorded paths.
+
+### User review checkpoints
+
+`config.json:checkpoint` controls review pauses independently of engagement:
+`kernel` pauses after each verified function; `batch` pauses after
+`checkpoint_batch_size` verified functions; `round` (default) pauses after
+assessment; `campaign` pauses when the approved campaign queue is complete.
+For `batch`, require a positive integer size; otherwise the size is null.
+A checkpoint never replaces standalone tests, evidence gates, plan approval,
+script approval, deviation approval, or blocker handling. A campaign setting
+only covers work already approved; it does not approve a future plan.
+
+After each verified function, update its completion, the counter, and the
+pending decision in **one atomic replacement** of `progress.json`. Keep
+`checkpoint_accounted_functions` as the unique completed function IDs already
+counted. Before selecting work on resume, reconcile completed function IDs
+against this list, incrementing only for missing IDs and setting pending if the
+threshold is reached; atomically persist the reconciliation before proceeding.
+Set `checkpoint_pending` at a kernel or batch boundary and do not start another
+target until the user explicitly agrees. Clear pending and reset the counter
+only after approval; if the user stops, leave pending set for resume. A final
+partial batch also requires review.
+
+For a ChiefPort campaign, pass the checkpoint and batch size at creation and
+assign each session its queued `kernel_name`. After each completed session,
+export its report and inspect `get_campaign_status`. Treat ChiefPort's
+`checkpoint_pending` as authoritative for campaign kernel/batch boundaries;
+never start or advance another session while it is pending. Only after the
+user explicitly approves, call `acknowledge_checkpoint`. For round checkpoints,
+call `request_round_checkpoint` at assessment and acknowledge after approval.
+Use existing assigned sessions on resume; never repeat completed work.
 
 One engagement-driven **default** exists and is not a suppressed gate: on
 an already-completed project, `low` picks "add problem(s)" during
@@ -227,6 +268,9 @@ A run leaves three things in the user's repository:
    porting_plan.json      current round's plan
    skill_feedback.json    corrections, usage_log, session_summary
    env.sh  build_*.sh  run_*.sh   approved scripts
+   checks/                new-run verification scripts
+   logs/ reports/         context/attempt verification output
+   artifact-manifest.json output-to-context mapping
    profiles/{problem_id}/round_N/  nsys text distillations
    ```
 
@@ -272,6 +316,9 @@ starting.
    scripts/gpu-check.sh {to_lang}-{framework}
    scripts/profile-check.sh {to_lang}-{framework}
    ```
+   If GPU access is unavailable, follow the setup guide's CPU fallback:
+   try available serial and OpenMP host checks and record GPU verification
+   as pending. Do not pass GPU-dependent gates without GPU evidence.
 4. **Git repo**, **`.nsight-ai-port/`**, scripts, **env.sh**, baseline
 5. **Git commit** `.nsight-ai-port/`
 
@@ -302,7 +349,7 @@ Phase 0: Setup (above; runs once)
   │ Phase 3: Device utils (opt.)   → translate-utility subskill   │
   │ Phase 4: Translate (per fn)    → translate-function subskill  │
   │ Phase 5: Assess & report       ← nsys (re-profile)            │
-  │ Gate: "another round on P?" → loop ▲ or finish P ▼            │
+  │ Review checkpoint / approved continuation → loop ▲ or end ▼   │
   └──────────────────────────────────────────────────────────────┘
   Mark P completed in progress.problems[]; carry translations forward.
   More problems? → activate the next ▲   else ▼
@@ -344,12 +391,19 @@ and [archiving](references/setup-guide.md#archiving-runs) rules.
 
 ### Continue gate (end of every round)
 
-After Phase 5, **ask the user whether to run another round** (on the
-active problem). Do not start the next round without explicit approval.
+After Phase 5, report the assessment. For `round`, request review before
+continuing. For `campaign`, continue without an additional round review only
+when the next work is already explicitly approved and within the approved
+campaign scope. If another round or its plan is not approved, request that
+approval before starting it. Do not invent or reuse an unapproved plan. At the
+end of the approved campaign queue, request campaign review. For any pending
+checkpoint, persist the decision before asking; clear it only after approval.
+The user may always stop the active problem or campaign.
 Then:
 
 1. Append a record to `progress.json:rounds[]` (round number, functions
-   ported this round, the assess metrics, `user_continued`, and — in
+   ported this round, the assess metrics, `user_continued` (null when
+   continuing within pre-approved scope without a new response), and — in
    sequence mode — the active `problem` id). Update the active
    `problems[]` entry (`rounds_completed`, `functions_ported`) and
    copy top-level `last_working_commit` into its

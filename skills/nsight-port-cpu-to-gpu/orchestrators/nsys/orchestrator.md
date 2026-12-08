@@ -17,6 +17,11 @@ redefine the loop — it supplies:
   **how much whitespace/idle gap remains**) for the user, who decides
   whether to run another optimization round.
 
+For new reports and check logs, reserve a context/attempt path with the
+[artifact layout helper](../../references/artifact-layout.md); record exact
+paths and preserve the existing profiles hierarchy. For legacy runs, read the
+paths recorded in state and never move existing evidence.
+
 ## Before Round 0
 
 Do this for the **active problem** (repeated per problem in sequence
@@ -67,7 +72,7 @@ numerical correctness. The Phase 5 re-profile builds with
 profiling-guide
 [Performance Assessment](references/profiling-guide.md#performance-assessment-post-translate)).
 
-The continue-gate (Phase 5 → ask "another round?") is the router's; the
+The continue gate (Phase 5 → checkpoint or approved continuation) is the router's; the
 iteration report is its presentation form. Record the round in both
 `progress.json:rounds[]` (router) and `profile_rounds[]` (nsys profile
 artifacts). In `sequence` mode, tag each round record with the active

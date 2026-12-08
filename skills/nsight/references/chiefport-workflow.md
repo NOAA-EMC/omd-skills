@@ -167,3 +167,14 @@ Define timing scope and acceptance thresholds with the project. CPU speedup is F
   "gpu_backend": "CUDA"
 }
 ```
+
+## Shared findings across kernels
+
+When ChiefPort is available, before starting each kernel use `chiefport-mcp:search_past_findings` for
+relevant compiler, backend, portability or numerical issues. Results span
+sessions and projects in the configured ChiefPort root. Check source session,
+project, kernel and context where known; missing legacy provenance is unknown.
+Apply a finding only when relevant, and retain all evidence and approval gates.
+Per-session finding views are recoverable from saved session records.
+If ChiefPort is unavailable, report that the shared search was not performed;
+continue unless the user explicitly requires it.

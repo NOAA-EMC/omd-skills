@@ -4,6 +4,11 @@ Verification is the correctness gate for every phase. This guide
 covers the verification patterns, when to use each, and how to
 diagnose failures.
 
+For new output logs reserve unique paths using [artifact layout](artifact-layout.md),
+record their exact paths and backend outcomes, and retain existing profile paths.
+On resume, resolve the scripts and evidence from config and state; root-level
+script paths in old runs must remain valid and must not be rewritten.
+
 ## Scripts
 
 The [setup guide](setup-guide.md) owns script naming, location, and
@@ -41,11 +46,11 @@ variable to subsequent commands.
 
 ```bash
 # CPU: source env then run
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 
 # GPU: pass USE_{FRAMEWORK} directly to the command
 source .nsight-ai-port/env.sh && \
-  USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh
+  USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ```
 
 ### Compiler Consistency (CPU vs GPU)
@@ -164,7 +169,7 @@ directive chunk.
 
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh
+  USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ```
 
 Confirms the code compiles with GPU flags.
@@ -176,7 +181,7 @@ numerical verification.
 
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh
+  USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ./test_{function}
 ```
 
@@ -188,7 +193,7 @@ Confirms the code compiles and the test passes.
 
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh
+  USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 compute-sanitizer ./test_{function}
 ```
 
@@ -205,25 +210,25 @@ Five steps, all must pass:
 
 ```text
 Step 1: CPU Build
-  source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+  source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 
 Step 2: CPU Run
-  source .nsight-ai-port/env.sh && bash .nsight-ai-port/run_correctness.sh
+  source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 
 Step 3: GPU Build
   source .nsight-ai-port/env.sh && \
-    USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh
+    USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 
 Step 4: GPU Run
   source .nsight-ai-port/env.sh && \
-    USE_{FRAMEWORK}=1 bash .nsight-ai-port/run_correctness.sh
+    USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
   # Check: stdout MUST contain
   # "NSIGHT_AI_PORT_FRAMEWORK_EXEC: {function_name}"
   # If missing, this is a FAILURE even if exit code is 0.
 
 Step 5: Standalone Test (sanitized)
   source .nsight-ai-port/env.sh && \
-    USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh
+    USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
   compute-sanitizer ./test_{function}
 ```
 
@@ -346,7 +351,7 @@ If the marker is missing:
   [never clean unconditionally](#never-clean-unconditionally)
 - The function is not being called (check the test harness)
 - `USE_{FRAMEWORK}` was not propagated to the build command (check
-  that it's passed as `USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh`,
+  that it's passed as `USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"`,
   not via `source env.sh`)
 
 ## Environment Variables
@@ -357,19 +362,19 @@ set once by sourcing `env.sh` and persist for the session.
 
 **Build-mode (passed directly to commands):** These MUST be
 passed as prefix variables to
-`bash .nsight-ai-port/build_correctness.sh` /
-`bash .nsight-ai-port/run_correctness.sh`, never set in
+`bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"` /
+`bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"`, never set in
 `env.sh`:
 
 | Variable | Value | How to pass |
 |----------|-------|-------------|
-| `USE_{FRAMEWORK}` | `1` | `USE_{FRAMEWORK}=1 bash .nsight-ai-port/build_correctness.sh` |
+| `USE_{FRAMEWORK}` | `1` | `USE_{FRAMEWORK}=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"` |
 | `NV_ACC_TIME` | `1` | `NV_ACC_TIME=1 bash <active-perf-run-script>` |
-| `ABS_TOL` | e.g. `1e-10` | `ABS_TOL=1e-10 bash .nsight-ai-port/run_correctness.sh` |
-| `REL_TOL` | e.g. `1e-8` | `REL_TOL=1e-8 bash .nsight-ai-port/run_correctness.sh` |
-| `WMAD_TOL` | e.g. `1e-12` | `WMAD_TOL=1e-12 bash .nsight-ai-port/run_correctness.sh` |
-| `REL_FLOOR` | e.g. `1e-10` | `REL_FLOOR=1e-10 bash .nsight-ai-port/run_correctness.sh` |
-| `MAX_REL_CHECK` | `on` (default) / `off` | `MAX_REL_CHECK=off bash .nsight-ai-port/run_correctness.sh` |
+| `ABS_TOL` | e.g. `1e-10` | `ABS_TOL=1e-10 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"` |
+| `REL_TOL` | e.g. `1e-8` | `REL_TOL=1e-8 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"` |
+| `WMAD_TOL` | e.g. `1e-12` | `WMAD_TOL=1e-12 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"` |
+| `REL_FLOOR` | e.g. `1e-10` | `REL_FLOOR=1e-10 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"` |
+| `MAX_REL_CHECK` | `on` (default) / `off` | `MAX_REL_CHECK=off bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"` |
 
 See [Comparing Numerical Results](#comparing-numerical-results) for what
 `WMAD_TOL`, `REL_FLOOR`, and `MAX_REL_CHECK` mean and when waiving the

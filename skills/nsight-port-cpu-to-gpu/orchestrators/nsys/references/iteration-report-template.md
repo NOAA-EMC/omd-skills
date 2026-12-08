@@ -1,7 +1,7 @@
 # Iteration Report Template
 
 After each nsys round, present this report to the user.
-**Do not start the next round without explicit user approval.**
+Follow the router checkpoint policy. A new plan or round outside previously approved scope always needs approval.
 
 Copy and fill (outer fence uses four backticks so the nested
 ` ```bash ` block renders correctly):
@@ -31,6 +31,11 @@ Set `{profile_dir}` to this round's resolved artifact directory.
 - Refactors: ...
 - Functions ported this round: ...
 - Device utilities: ...
+
+### Verification evidence
+- Serial: {pass / fail / not run} — {exact log path and reason if not run}
+- OpenMP host: {pass / fail / not run} — {exact log path and reason if not run}
+- GPU: {pass / fail / not verified} — {exact evidence path or reason}
 
 ### Current state
 - GPU build: passes / fails
@@ -68,7 +73,7 @@ nsys-ui {profile_dir}/<report>.nsys-rep
 2. ...
 
 ### Continue?
-Run another profiling round on this problem, or stop here?
+Ask at a review boundary or when new scope needs approval; otherwise continue within the approved campaign.
 ````
 
 Record the round in **both** lists. `progress.json:rounds[]`:
@@ -107,4 +112,4 @@ parsing the path for the active problem — use the `problem` field.
 In `single` mode paths stay under `.nsight-ai-port/profiles/round_N/`
 and `problem` may be omitted.
 
-Set `user_continued` to `true` or `false` after the user responds.
+Set `user_continued` to `true` or `false` after the user responds; leave it null for continuation already approved as part of the campaign.

@@ -82,6 +82,10 @@ instructs. The guide's integrate phase does the completion
 bookkeeping (`commit_hash`, `translated_functions`,
 `last_working_commit`); do not repeat it here.
 
+After recording the verified function, apply the router's user review
+checkpoint protocol before choosing another target. Count it only once on
+resume, and never bypass a pending checkpoint.
+
 ## Deferred to the router
 
 Do not reinterpret these here:

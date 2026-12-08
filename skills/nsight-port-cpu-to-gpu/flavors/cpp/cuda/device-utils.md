@@ -107,7 +107,7 @@ ensure `{parent}/cuda/` is on the include path of kernel files that
 
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_CUDA=1 bash .nsight-ai-port/build_correctness.sh
+  USE_CUDA=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ./test_device_utils
 ```
 

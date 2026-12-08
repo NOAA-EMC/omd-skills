@@ -125,7 +125,7 @@ header-only, there is no separate `.o` to order — just include paths.
 
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_KOKKOS=1 bash .nsight-ai-port/build_correctness.sh
+  USE_KOKKOS=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ./test_device_utils
 ```
 

@@ -60,8 +60,42 @@ scripts/gpu-check.sh fortran-openacc
 
 The script checks `nvidia-smi`, git, and the flavor compiler from
 the nested pack `flavors/{lang}/{framework}/manifest.json` (looked
-up by `manifest.id`, e.g. `fortran-openacc`). If anything is missing
-or the GPU is not accessible, report the failure and stop.
+up by `manifest.id`, e.g. `fortran-openacc`). If the GPU is unavailable,
+report it and continue with CPU checks that the available tools and approved
+work permit: try both serial and OpenMP host builds and correctness runs when
+supported. Record each backend's commands and outcome, and mark GPU execution,
+GPU correctness, GPU markers, and GPU performance as **not verified**. Record
+unavailable compilers or unsupported backends as not run, not as passed.
+Do not claim GPU port completion or pass a GPU-dependent gate on host evidence;
+pause at the first step that actually requires the missing GPU or toolchain,
+with the remaining GPU verification steps in the handoff. If another required
+tool is missing, report it and continue only through checks it does not block.
+
+### Host-only verification by flavor
+
+Use the project's approved scripts and separate build directories; detect
+compiler and build-system options rather than assuming a generic target.
+Always compare the host candidate against the original implementation using
+the existing per-function correctness harness when it exists.
+
+- **Fortran OpenACC:** build the original CPU path without `USE_OPENACC` or
+  GPU flags. Run serial, then run a host OpenMP configuration only if the
+  project actually supplies a parallel host path (e.g. gfortran `-fopenmp`,
+  nvfortran `-mp=multicore`). Do not label a serial run OpenMP.
+- **Fortran OpenMP:** build the CPU path without GPU offload. For a supported
+  host OpenMP path use the project compiler's host flag (gfortran `-fopenmp`,
+  nvfortran `-mp=multicore`) and verify the parallel path actually executes.
+  Do not treat host fallback of `target` as device verification.
+- **C++ CUDA:** build and test the existing host/reference path without
+  `USE_CUDA`; CUDA kernels cannot be checked on a host compiler. Run an OpenMP
+  host configuration only when the project provides one.
+- **C++ Kokkos:** configure separate Kokkos host builds with
+  `Kokkos_ENABLE_SERIAL=ON` and `Kokkos_ENABLE_OPENMP=ON` respectively, if
+  Kokkos and the host compiler are available; run the same correctness tests
+  on each. Do not infer a GPU backend from host success.
+
+Record the exact scripts, compiler, flags, test results and reasons for any
+skipped backend. Never add parallel directives merely to claim an OpenMP run.
 
 Record in `.nsight-ai-port/config.json:gpu_environment`:
 - `compiler_path`: output of `which <compiler>` from manifest
@@ -295,20 +329,25 @@ different case than the correctness build.
 > "For each workload, how do I build and run it? Point me at existing
 > scripts, give me a one-shot command, or I'll help draft them."
 
+For new runs, create `.nsight-ai-port/checks/` before copying or authoring scripts.
+For an existing run, use the exact script paths recorded in its config; never
+move, replace, or rewrite a legacy script merely to adopt the new layout.
+All examples below use new-run paths.
+
 For every problem in `problems[]`:
 
 - **Existing scripts** — copy into `.nsight-ai-port/` (same copy-in rule
   as Q6, never edit the originals):
   ```bash
-  cp "<user_perf_build>" .nsight-ai-port/build_performance_{id}.sh
-  cp "<user_perf_run>"   .nsight-ai-port/run_performance_{id}.sh
-  chmod +x .nsight-ai-port/build_performance_{id}.sh \
-    .nsight-ai-port/run_performance_{id}.sh
+  cp "<user_perf_build>" .nsight-ai-port/checks/build_performance_{id}.sh
+  cp "<user_perf_run>"   .nsight-ai-port/checks/run_performance_{id}.sh
+  chmod +x .nsight-ai-port/checks/build_performance_{id}.sh \
+    .nsight-ai-port/checks/run_performance_{id}.sh
   ```
 - **One-shot command / draft** — author
-  `.nsight-ai-port/run_performance_{id}.sh` (exactly one program
+  `.nsight-ai-port/checks/run_performance_{id}.sh` (exactly one program
   invocation; see "Performance Scripts" below) and
-  `.nsight-ai-port/build_performance_{id}.sh`. If a perf build is
+  `.nsight-ai-port/checks/build_performance_{id}.sh`. If a perf build is
   identical to correctness, it may simply mirror `build_correctness.sh`.
   To author a covering **set** of workloads, follow
   [coverage-set-guide.md](coverage-set-guide.md). Get user approval.
@@ -334,8 +373,8 @@ resolve all problem metadata and scripts from that `problems[]` entry.
   {
     "id": "main",
     "description": "From Q3",
-    "build_performance": ".nsight-ai-port/build_performance.sh",
-    "run_performance": ".nsight-ai-port/run_performance.sh",
+    "build_performance": ".nsight-ai-port/checks/build_performance.sh",
+    "run_performance": ".nsight-ai-port/checks/run_performance.sh",
     "working_dir": "",
     "notes": "Inputs, env vars, expected runtime",
     "expected_exit_code": 0,
@@ -364,7 +403,7 @@ attribute hotspots to, and no GPU could help it regardless.
 Run each `run_performance` script once and record the wall time:
 
 ```bash
-/usr/bin/time -f '%e s' bash .nsight-ai-port/run_performance_{id}.sh
+/usr/bin/time -f '%e s' bash .nsight-ai-port/checks/run_performance_{id}.sh
 ```
 
 | Wall time | Action |
@@ -401,8 +440,8 @@ than forcing a restart after setup.
 > want speed.
 >
 > **b) High** — After every major change I'll also show you a
-> diff with an explanation, and wait for you to accept, reject
-> with comments, or ask questions before I proceed. Best for
+> diff with an explanation as I proceed to the next approval
+> point. Best for
 > unfamiliar codebases or when you want to learn as we go.
 >
 > Either way I'll still stop for the fixed approval points: the
@@ -414,10 +453,25 @@ than forcing a restart after setup.
 | (a) | `"low"` |
 | (b) | `"high"` |
 
+### Review checkpoint → `checkpoint`, `checkpoint_batch_size`
+
+Ask how often to pause for review of approved work: `kernel` after each
+verified function, `batch` after a positive number of verified functions,
+`round` after assessment (default), or `campaign` after the approved queue.
+Ask for the batch size only for `batch`; otherwise use null. Record both in
+config. Explain that plan and other mandatory approvals still apply, including
+approval before any new unapproved round or plan. Pre-approved campaign work
+may continue through round boundaries. Checkpoints and `engagement` are independent.
+Initialize `checkpoint_completed_since_review` to 0 and `checkpoint_pending`
+to false and `checkpoint_accounted_functions` to [] in progress. Follow the
+router's atomic update and reconciliation protocol on resume.
+
 ### Q6: Correctness scripts → `build_correctness`, `run_correctness`
 
 > "Do you have existing build and run scripts for verifying correctness?"
 
+For new runs, create `.nsight-ai-port/checks/` first. For existing runs use
+the exact recorded paths, including root-level scripts, without relocation.
 Verification scripts are **always owned by `.nsight-ai-port/`**. The skill
 never reads or edits build/run scripts that live elsewhere in (or
 outside) the source tree — it works only on copies under
@@ -426,20 +480,20 @@ outside) the source tree — it works only on copies under
 - **Yes:** **Copy** each script the user points to into
   `.nsight-ai-port/` before using it, then record the **copy** paths:
   ```bash
-  cp "<user_build_script>" .nsight-ai-port/build_correctness.sh
-  cp "<user_run_script>"   .nsight-ai-port/run_correctness.sh
-  chmod +x .nsight-ai-port/build_correctness.sh .nsight-ai-port/run_correctness.sh
+  cp "<user_build_script>" .nsight-ai-port/checks/build_correctness.sh
+  cp "<user_run_script>"   .nsight-ai-port/checks/run_correctness.sh
+  chmod +x .nsight-ai-port/checks/build_correctness.sh .nsight-ai-port/checks/run_correctness.sh
   ```
   Set `build_correctness` / `run_correctness` to
-  `.nsight-ai-port/build_correctness.sh` / `.nsight-ai-port/run_correctness.sh`
+  `.nsight-ai-port/checks/build_correctness.sh` / `.nsight-ai-port/checks/run_correctness.sh`
   — never the originals. All later edits (GPU flags at integration, etc.)
   target the copies only; the user's originals stay untouched. If a
   copied script used paths relative to its old location, fix the **copy**
   so it `cd`s to `$NSIGHT_AI_PORT_SOURCE_DIR` (see env.sh usage). Verify
   each copy is executable and exits 0 on success / non-zero on failure.
 - **No:** Author new scripts directly under `.nsight-ai-port/` as
-  `.nsight-ai-port/build_correctness.sh` and
-  `.nsight-ai-port/run_correctness.sh` (see "Proposing Verification
+  `.nsight-ai-port/checks/build_correctness.sh` and
+  `.nsight-ai-port/checks/run_correctness.sh` (see "Proposing Verification
   Scripts" below).
 
 **`run_correctness` is the numerical correctness gate** — it may run
@@ -671,11 +725,12 @@ in every field from the interview answers above:
 | `performance_mode` | Q3 Step 1 (`"single"` or `"sequence"`) |
 | `problems[]` | Q3/Q4 — one entry per workload (`id`, `description`, scripts, `notes`, `covers`) |
 | `engagement` | Q5 |
+| `checkpoint`, `checkpoint_batch_size` | Review checkpoint choice |
 | `include_guard` | Q7 (default `USE_{FRAMEWORK}`) |
 | `memory_mode` | Q8 (if flavor supports it) |
 | `translation_mode` | Q9 (if flavor supports it; else `"sibling"`) |
-| `build_correctness` | Q6 — `.nsight-ai-port/build_correctness.sh` (copied or authored) |
-| `run_correctness` | Q6 — `.nsight-ai-port/run_correctness.sh` (copied or authored) |
+| `build_correctness` | Q6 — `.nsight-ai-port/checks/build_correctness.sh` (copied or authored) |
+| `run_correctness` | Q6 — `.nsight-ai-port/checks/run_correctness.sh` (copied or authored) |
 | `verify_timeout` | Not asked — seconds to bound a verification run (default 600). Raise it if a legitimate correctness workload runs longer |
 | `gpu_environment` | From gpu-check output |
 
@@ -871,7 +926,7 @@ Write all scripts **into `.nsight-ai-port/`** (never at the source-tree
 root or outside it), record their paths in `config.json`, and
 `chmod +x` them. You author:
 
-- `.nsight-ai-port/build_correctness.sh` / `.nsight-ai-port/run_correctness.sh`
+- `.nsight-ai-port/checks/build_correctness.sh` / `.nsight-ai-port/checks/run_correctness.sh`
   — the numerical correctness gate (Q6).
 - Performance scripts as specified in Q4.
 
@@ -882,7 +937,7 @@ The build pattern below applies to all build scripts.
 The build script **must read `USE_OPENACC` from its own
 environment** and translate it into whatever the build system
 needs. `USE_OPENACC` is passed directly to the script as a
-prefix variable (e.g. `USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh`),
+prefix variable (e.g. `USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"`),
 NOT set via `env.sh`.
 
 **Make-based example:**
@@ -1150,20 +1205,20 @@ variables after the `source` builtin returns.
 
 ```bash
 # CPU correctness:
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/run_correctness.sh
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 
 # GPU correctness:
 source .nsight-ai-port/env.sh && \
-  USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh
+  USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 source .nsight-ai-port/env.sh && \
-  USE_OPENACC=1 bash .nsight-ai-port/run_correctness.sh
+  USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 ```
 
 The performance pair (`build_performance.sh` / `run_performance.sh`)
 follows the same prefix convention.
 
-**Why this order?** `USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh`
+**Why this order?** `USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"`
 passes the variable as a prefix to an external command (`bash`), so it
 is exported into that process normally and is visible to the build
 script and everything it invokes. Placing it before `source` does NOT
@@ -1179,12 +1234,12 @@ Once scripts and env.sh are ready:
 
 1. Run the correctness build:
    ```bash
-   source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+   source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
    ```
    Must exit 0.
 2. Run the correctness suite (`run_correctness`):
    ```bash
-   source .nsight-ai-port/env.sh && bash .nsight-ai-port/run_correctness.sh
+   source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
    ```
    Must exit 0.
 3. Activate only the first problem: set

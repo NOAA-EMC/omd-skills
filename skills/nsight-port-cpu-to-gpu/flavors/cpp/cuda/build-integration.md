@@ -266,7 +266,7 @@ identical results" or "`gpu_active_pct` is 0".
 - Source `.nsight-ai-port/env.sh` for static paths (`CUDA_HOME`, `NVCC`,
   library dirs).
 - Read `USE_CUDA` from the environment (passed directly as
-  `USE_CUDA=1 bash .nsight-ai-port/build_correctness.sh`, NOT
+  `USE_CUDA=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"`, NOT
   via `source env.sh`) and translate it into the build-system toggle:
   ```bash
   CMAKE_DEFINES=""

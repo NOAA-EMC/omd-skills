@@ -211,7 +211,7 @@ before proceeding differently.
 7. **Verify:**
    ```bash
    source .nsight-ai-port/env.sh && \
-     USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh
+     USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
    ./test_{function}
    ```
    Both must pass.
@@ -486,7 +486,7 @@ chunk should be a logically complete unit:
 5. **Verify after each chunk:**
    ```bash
    source .nsight-ai-port/env.sh && \
-     USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh
+     USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
    ./test_{function}
    ```
    Must pass before moving to the next chunk.
@@ -567,7 +567,7 @@ grow with problem or thread count, high-magnitude cells, and structured
 **Verify:**
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh
+  USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 compute-sanitizer ./test_compute_kernel
 ```
 (If `compute-sanitizer` is not available, run the test
@@ -680,18 +680,18 @@ All five checks must pass:
 
 ```bash
 # 1. CPU build
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 
 # 2. CPU run
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/run_correctness.sh
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 
 # 3. GPU build
 source .nsight-ai-port/env.sh && \
-  USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh
+  USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 
 # 4. GPU run — check for execution marker in output
 source .nsight-ai-port/env.sh && \
-  USE_OPENACC=1 bash .nsight-ai-port/run_correctness.sh
+  USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 
 # 5. Standalone test (sanitized)
 compute-sanitizer ./test_{function}
@@ -725,5 +725,5 @@ to find where you left off:
 4. Resume from the next incomplete phase.
 5. Verify the codebase is in a consistent state:
    ```bash
-   source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+   source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
    ```

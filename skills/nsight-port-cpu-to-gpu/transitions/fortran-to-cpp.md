@@ -308,7 +308,7 @@ whole-program verification.
    placeholder will likely fail the numeric check — that is expected
    until A3; require only that it **builds and links**):
    ```bash
-   source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+   source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
    ```
    Then git commit.
 
@@ -338,7 +338,7 @@ extern "C" void {function}_cpp(double* u, int n) {
 
 Verify after each logical chunk:
 ```bash
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ./test_{function}
 ```
 On failure, see
@@ -355,7 +355,7 @@ The driver already compares reference vs candidate. Confirm it prints
 `TEST PASSED` with tolerances from `ABS_TOL`/`REL_TOL`:
 ```bash
 source .nsight-ai-port/env.sh && ABS_TOL=1e-12 REL_TOL=1e-10 \
-  bash .nsight-ai-port/run_correctness.sh   # if wired; else run ./test_{function}
+  bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"   # if wired; else run ./test_{function}
 ```
 Must pass before integration. Git commit.
 
@@ -461,13 +461,13 @@ Build-system updates:
 Dual-path verification (the CPU language gate):
 ```bash
 # 1. Original Fortran path
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/build_correctness.sh
-source .nsight-ai-port/env.sh && bash .nsight-ai-port/run_correctness.sh
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
+source .nsight-ai-port/env.sh && bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 # 2. C++ language path + marker
 source .nsight-ai-port/env.sh && \
-  USE_CPP_TRANSLATION=1 bash .nsight-ai-port/build_correctness.sh
+  USE_CPP_TRANSLATION=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 source .nsight-ai-port/env.sh && \
-  USE_CPP_TRANSLATION=1 bash .nsight-ai-port/run_correctness.sh
+  USE_CPP_TRANSLATION=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["run_correctness"] )')"
 ```
 Step 2 stdout MUST contain `NSIGHT_AI_PORT_LANG_EXEC: {function}`;
 missing marker is a FAILURE even at exit 0 (the C++ path did not run —

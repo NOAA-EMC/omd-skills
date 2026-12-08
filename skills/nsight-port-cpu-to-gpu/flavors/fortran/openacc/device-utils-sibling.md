@@ -161,7 +161,7 @@ files in the same or dependent `openacc/` trees that `USE` it.
 
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_OPENACC=1 bash .nsight-ai-port/build_correctness.sh
+  USE_OPENACC=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 ./test_device_utils
 ```
 

@@ -153,7 +153,7 @@ $(OBJDIR)/%.o: %.cpp
 - Source `.nsight-ai-port/env.sh` for static paths (`KOKKOS_HOME`,
   `CUDA_HOME`, `CXX=nvcc_wrapper`, library dirs).
 - Read `USE_KOKKOS` from the environment (passed directly as
-  `USE_KOKKOS=1 bash .nsight-ai-port/build_correctness.sh`, NOT
+  `USE_KOKKOS=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"`, NOT
   via `source env.sh`) and translate it into the build-system toggle:
   ```bash
   CMAKE_DEFINES=""

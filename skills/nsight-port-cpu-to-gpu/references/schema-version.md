@@ -23,3 +23,7 @@ continuing. Do not silently migrate or overwrite a state file.
 When you change the shape of any state file, bump `metadata.version` in the
 frontmatter and `schema_version` in all three templates together. They
 are one version, not three.
+
+Artifact layout changes never imply moving files. On resume preserve config
+paths and existing scripts, including for older versions; follow the version
+check above before any state migration and never rewrite evidence paths silently.

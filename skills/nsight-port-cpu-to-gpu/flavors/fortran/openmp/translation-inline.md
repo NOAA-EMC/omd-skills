@@ -142,7 +142,7 @@ whole-program verification.
    {"test_executable": "/abs/path/to/test_compute_kernel"}
    ```
 
-6. **Verify** (`USE_OPENMP=1 bash .nsight-ai-port/build_correctness.sh`
+6. **Verify** (`USE_OPENMP=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"`
    then run the test), **commit**, and update `progress.json` (`phases.scaffold`,
    `test_dir`, `test_executable`).
 
@@ -294,7 +294,7 @@ against itself and pass with a difference of exactly 0.0.
 **Verify:**
 ```bash
 source .nsight-ai-port/env.sh && \
-  USE_OPENMP=1 bash .nsight-ai-port/build_correctness.sh
+  USE_OPENMP=1 bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
 compute-sanitizer ./test_compute_kernel
 ```
 (If `compute-sanitizer` is missing, run the test directly.)
@@ -362,5 +362,5 @@ Read `.nsight-ai-port/progress.json` (and `porting_plan.json`):
 4. Confirm a clean CPU build first:
    ```bash
    source .nsight-ai-port/env.sh && \
-     bash .nsight-ai-port/build_correctness.sh
+     bash "$(python3 -c 'import json; print(json.load(open(".nsight-ai-port/config.json"))["build_correctness"] )')"
    ```
