@@ -287,6 +287,8 @@ Present the plan with trace percentages. Show:
 3. Refactor tasks needed first
 4. Estimated effort (count, complexity)
 5. Concerns / risks
+6. If the user opted into subagents, show proposed independent groups and record
+   them in `overall_comment`. See [kernel subagents](../../../references/kernel-subagents.md).
 
 Ask: "Does this plan look right? Add, remove, or reorder
 anything?" User approval is required before translate

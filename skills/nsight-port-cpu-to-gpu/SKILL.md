@@ -120,7 +120,7 @@ There is no `*-cpu` flavor pack.
 - **Diagnose before fixing.** Read errors, grep, `make -n`, then fix.
 - **Ask for help.** Stop after 3 attempts per step (see
   [Fault Tolerance](#fault-tolerance)).
-- **Subagents welcome.** Delegate via subskills + flavor pack docs.
+- **Parallel kernel porting is opt-in.** Follow [kernel subagents](references/kernel-subagents.md) for eligible Phase 4 targets.
 - **Engagement controls diff review, never approval gates.** See
   [Approval Gates vs. Engagement Level](#approval-gates-vs-engagement-level).
 - **Log skill feedback.** Mid-run corrections → append `entries[]`.

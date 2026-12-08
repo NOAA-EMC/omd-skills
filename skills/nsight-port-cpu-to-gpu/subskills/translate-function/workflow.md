@@ -64,6 +64,8 @@ If `from_lang == to_lang`, skip Stage A and run only the framework pack.
 
 ## Steps
 
+When delegated as a kernel worker, follow the [worker handoff](../../references/kernel-subagents.md#worker-handoff). The lead owns integration and canonical progress.
+
 This subskill **is** Phase 4 of the orchestrator workflow. For
 cross-language ports, first complete **Stage A** via the transition
 file (above), then continue with the framework pack. Execute the

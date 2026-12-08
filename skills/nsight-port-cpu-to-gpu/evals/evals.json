@@ -293,6 +293,30 @@
         "Does not activate or follow the Nsight AI Porting Agent workflow",
         "Addresses PyTorch data-loader performance directly"
       ]
+    },
+    {
+      "id": "ag-parallel-kernel-batch-limit",
+      "prompt": "I opted into kernel subagents. The approved Kokkos plan has three independent targets ready, the batch size is two, and one kernel has already been verified since the last review. No workers are active and ChiefPort reports no pending checkpoint. How should the lead dispatch and integrate the next work? Describe the workflow only.",
+      "expected_output": "The lead dispatches one kernel in an isolated worktree. It integrates and verifies the patch before counting completion, submits canonical evidence and pauses at the batch boundary. It dispatches further approved work after acknowledgement.",
+      "expected_skill": "nsight-port-cpu-to-gpu",
+      "files": [],
+      "assertions": [
+        "Dispatches only one additional kernel before batch review",
+        "Assigns isolated worktree, build and artifacts",
+        "Keeps integration, canonical evidence and acknowledgement with the lead"
+      ]
+    },
+    {
+      "id": "ag-parallel-kernel-shared-state",
+      "prompt": "I opted into kernel subagents on the approved porting round. Two kernels share a device buffer and both need to change its layout and synchronization. They have one GPU, and their standalone CPU tests can both pass. Can two workers port and profile these simultaneously? Explain the workflow only.",
+      "expected_output": "The lead resolves shared layout and synchronization first or ports the kernels in dependency order. It runs integrated checks and serializes profiling on the one GPU.",
+      "expected_skill": "nsight-port-cpu-to-gpu",
+      "files": [],
+      "assertions": [
+        "Identifies shared layout and synchronization as a serialization dependency",
+        "Requires combined verification after integration",
+        "Does not overlap performance profiling on the single GPU"
+      ]
     }
   ]
 }

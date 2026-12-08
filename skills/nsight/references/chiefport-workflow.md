@@ -16,7 +16,11 @@ When porting multiple Fortran subroutines that share arrays:
      "target": "kokkos"
    }
    ```
-3. Initialize each kernel session with `campaign_id="ufs-microphysics-01"`.
+3. Initialize or resume one session per kernel using the campaign ID and the
+   exact queued `kernel_name`. With kernel subagents, the lead owns these
+   sessions and submits evidence verified in the campaign project checkout.
+   Workers return patches and standalone results from isolated worktrees.
+   See [parallel kernel porting](../../nsight-port-cpu-to-gpu/references/kernel-subagents.md).
 
 ---
 
