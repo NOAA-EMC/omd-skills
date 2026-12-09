@@ -113,6 +113,9 @@ There is no `*-cpu` flavor pack.
 ## Principles
 
 - **Correctness first.** Build and run tests before proceeding.
+- **Docs travel with the code.** Every routine the port touches keeps or
+  gains Doxygen comments — see the
+  [documentation gate](references/verification-guide.md#documentation-gate-doxygen).
 - **Incremental commits.** Git-commit after each successful step.
 - **Verify scripts live in `.nsight-ai-port/`.** For new runs put scripts in
   `checks/`; on resume preserve and use the exact recorded legacy paths.
@@ -163,7 +166,15 @@ There is no `*-cpu` flavor pack.
    [references/verification-guide.md](references/verification-guide.md#comparing-numerical-results).
 2. **Targets externally callable** — refactor first if needed.
 3. **Dual-path verification** at integration (CPU + GPU + marker).
-4. **No silent deviations** — stop and get user approval.
+4. **Doxygen comments on every ported routine** — translated bodies,
+   dispatchers, CPU references, extracted kernels, and device utilities.
+   Each block has `\brief`, one `\param` (with direction) per argument,
+   `\return` when the routine returns a value, and the GPU semantics a
+   caller needs (device residency, assumed shape/stride/contiguity,
+   thread or team ownership). CPU-routine blocks keep their original
+   wording and provenance tags. See
+   [documentation gate](references/verification-guide.md#documentation-gate-doxygen).
+5. **No silent deviations** — stop and get user approval.
 
 ## Security Boundaries for Inspected Content
 
@@ -201,7 +212,7 @@ user between gates**, and nothing else. It never suppresses a gate.
 | Approve the correctness and performance scripts | [setup guide](references/setup-guide.md) |
 | Scale the profiling workload | [nsys orchestrator](orchestrators/nsys/orchestrator.md) |
 | Approve the problem coverage set | [coverage-set-guide.md](references/coverage-set-guide.md) |
-| Deviate from the approved plan | Non-negotiable requirement 4 |
+| Deviate from the approved plan | Non-negotiable requirement 5 |
 | Out of attempts on a step | [Fault Tolerance](#fault-tolerance) |
 | Discard work (rollback) | [Rollback protocol](references/verification-guide.md#rollback-protocol) |
 

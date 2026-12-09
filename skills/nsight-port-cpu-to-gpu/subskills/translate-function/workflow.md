@@ -86,6 +86,23 @@ After recording the verified function, apply the router's user review
 checkpoint protocol before choosing another target. Count it only once on
 resume, and never bypass a pending checkpoint.
 
+## Documentation (required before integrate records the function)
+
+Apply the
+[documentation gate](../../references/verification-guide.md#documentation-gate-doxygen):
+
+- Preserve the original Doxygen block; reword only when Stage A changes
+  the source language.
+- Add a complete block when the original had none: `\brief`, every
+  `\param` with direction, `\return` when applicable.
+- Cover every artifact this step creates — translated body, CPU
+  reference/dispatcher, extracted kernel, and guarded wrapper.
+- State GPU semantics in the block: device residency, assumed
+  shape/stride/contiguity, and thread/team/block ownership.
+
+A missing block is a gate failure: fix it before the integrate phase
+writes `commit_hash` or `translated_functions`.
+
 ## Deferred to the router
 
 Do not reinterpret these here:
