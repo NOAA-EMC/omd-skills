@@ -147,6 +147,7 @@ omd-skills/
 │   ├── github-actions-runtime-upgrade-conventions/SKILL.md
 │   ├── github-issues/SKILL.md
 │   ├── github-release/SKILL.md
+│   ├── hpc-cpp-perf/SKILL.md
 │   ├── hpc-skills/  # pbs, rdhpcs-cloud, rdhpcs-gaea, rdhpcs-hera, rdhpcs-hercules, rdhpcs-mercury, rdhpcs-orion, rdhpcs-ppan, rdhpcs-ursa, slurm (10)
 │   ├── literature-search/SKILL.md
 │   ├── nsight/SKILL.md
