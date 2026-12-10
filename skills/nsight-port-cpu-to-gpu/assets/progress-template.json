@@ -1,0 +1,20 @@
+{
+  "schema_version": "6.1.0",
+  "status": "in_progress",
+  "last_working_commit": "",
+  "current_problem": "",
+  "current_round": 0,
+  "setup_complete": false,
+  "plan_complete": false,
+  "refactor_complete": false,
+  "device_utils_complete": false,
+  "functions": [],
+  "translated_functions": [],
+  "problems": [],
+  "rounds": [],
+  "profile_rounds": [],
+  "notes": "",
+  "checkpoint_completed_since_review": 0,
+  "checkpoint_pending": false,
+  "checkpoint_accounted_functions": []
+}
