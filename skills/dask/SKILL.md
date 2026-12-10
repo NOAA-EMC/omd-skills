@@ -3,7 +3,7 @@ name: dask
 description: Diagnose and optimize Dask-backed Xarray, pandas, NumPy, and custom scientific workflows on local machines and clusters. Covers DataFrames, Arrays, Bags, Futures, chunking, schedulers, and distributed diagnostics. Use for partitioned file processing, scientific array computation, or parallel tasks whose memory and dependency structure require Dask.
 allowed-tools: Read Write Edit Bash
 license: MIT
-compatibility: Requires Python 3.10+ and dask 2026.8.0; current Zarr 3.4 needs Python 3.12+. DataFrame workflows need pandas 2+ and PyArrow 16+. Cloud paths (s3://, gcs://) need s3fs or gcsfs. Cluster deployment uses dask.distributed (included with dask[complete]).
+compatibility: Reviewed against Dask/distributed 2026.8.0; respect the project environment and verify APIs and dependency requirements for its supported versions. Cloud and cluster workflows need the relevant optional dependencies.
 metadata:
   version: "1.4"
   last-reviewed: "2026-09-30"
@@ -23,7 +23,7 @@ Dask is a Python library for parallel and distributed computing that enables thr
 
 Capacity depends on partition sizes, intermediate data, concurrency, storage, and available memory.
 
-**Reviewed release:** dask/distributed **2026.8.0** (September 30, 2026 review). Docs: [docs.dask.org](https://docs.dask.org/en/stable/). Since **2025.1.0**, the expression-based DataFrame API with query planning is the only implementation — do not install `dask-expr` separately or set `dataframe.query-planning: False`.
+**Reviewed release:** dask/distributed **2026.8.0** (September 30, 2026 review). Docs: [docs.dask.org](https://docs.dask.org/en/stable/). For Dask **2025.1.0 and later**, the expression-based DataFrame API with query planning is the only implementation — do not install `dask-expr` separately or set `dataframe.query-planning: False`. Check the project-supported Dask version before applying version-specific guidance.
 
 For Xarray performance diagnosis, chunk design, regridding, and verification, read [Xarray and Dask optimization](references/xarray-optimization.md).
 
@@ -37,6 +37,8 @@ For Xarray performance diagnosis, chunk design, regridding, and verification, re
 ## Quick Start
 
 ### Installation
+
+Use the project’s existing environment and dependency constraints. Do not upgrade or pin dependencies solely to use this skill. For a separate, disposable environment that reproduces the upstream review, the following examples pin its reviewed release:
 
 ```bash
 uv pip install "dask[array,dataframe]==2026.8.0"
@@ -55,7 +57,7 @@ uv pip install s3fs    # s3:// paths
 uv pip install gcsfs   # gs:// paths
 ```
 
-Requires **Python 3.10+**, pandas 2+, PyArrow 16+. Zarr, HDF5, SciPy, Xarray, Dask-ML, and cluster deployment packages are separate optional dependencies. See [review and validation](references/review.md) for tested versions, source links, and limits. File paths and undefined application functions below are illustrative. Put process scheduler/`Client()` execution in a `main()` guarded by `if __name__ == "__main__":` in scripts; close clients and clusters afterward.
+The upstream-reviewed environment used Python 3.13, pandas 3, and PyArrow 25; consult the supported versions and dependency metadata for the environment you actually use. Zarr, HDF5, SciPy, Xarray, Dask-ML, and cluster deployment packages are separate optional dependencies. See [review and validation](references/review.md) for tested versions, source links, and limits. File paths and undefined application functions below are illustrative. Put process scheduler/`Client()` execution in a `main()` guarded by `if __name__ == "__main__":` in scripts; close clients and clusters afterward.
 
 ## Core Capabilities
 
@@ -287,16 +289,18 @@ import dask.dataframe as dd
 ddf = dd.read_csv('large.csv')
 ```
 
-**2. Avoid Repeated compute() Calls**
+**2. Share Work Without Overloading the Client**
 ```python
 # Wrong: Each compute is separate
 for item in items:
     result = dask_computation(item).compute()
 
-# Correct: Single compute for all
+# When all results fit together in client memory, share work in one call
 computations = [dask_computation(item) for item in items]
 results = dask.compute(*computations)
 ```
+
+For larger outputs, compute bounded batches sized to client memory or write partitioned results without collecting them. Batching can recompute shared work; measure this tradeoff.
 
 **3. Don't Build Excessively Large Task Graphs**
 - Increase chunk sizes if millions of tasks

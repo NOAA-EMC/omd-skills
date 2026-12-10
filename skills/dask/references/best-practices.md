@@ -64,9 +64,9 @@ ddf = dd.read_csv('large_file.csv')
 
 **Key Principle**: Use Dask methods to load data and use Dask to control the results.
 
-### 2. Avoid Repeated compute() Calls
+### 2. Share Work Without Overloading the Client
 
-**Wrong Approach**:
+**Repeated independent calls** (may recompute shared work):
 ```python
 results = []
 for item in items:
@@ -74,11 +74,13 @@ for item in items:
     results.append(result)
 ```
 
-**Correct Approach**:
+**When all results fit in client memory**:
 ```python
 computations = [dask_computation(item) for item in items]
-results = dask.compute(*computations)  # Single compute for all
+results = dask.compute(*computations)  # Collects every result on the client
 ```
+
+For larger results, use bounded batches that fit client memory or write partitioned outputs without gathering them. Batching can recompute shared work; compare memory and runtime.
 
 **Why**: Calling compute in loops prevents Dask from:
 - Parallelizing different computations
