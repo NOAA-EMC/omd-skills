@@ -23,6 +23,10 @@ MACRO_EXPANSION        = YES
 EXPAND_ONLY_PREDEF     = NO
 PREDEFINED             =
 
+# Optional: blank attribute macros / compiler directives that sit between a doc
+# comment and its declaration and steal the comment. See SKILL.md step 1b.
+# INPUT_FILTER = "python3 scripts/doxygen_preprocess.py"
+
 # Output formats: XML only for Zensical conversion
 GENERATE_XML           = YES
 XML_OUTPUT             = xml

@@ -216,9 +216,18 @@ fi
 [ -d "$PROJECT" ] || die "project directory not found: $PROJECT" 2
 PROJECT_CANON="$(canonical_dir "$PROJECT")"
 
-# FR-011 — refuse targets overlapping the catalog clone (either direction).
-case "$CATALOG_ROOT/" in "$PROJECT_CANON"/*) die "refusing: target project contains the catalog clone" 3 ;; esac
-case "$PROJECT_CANON/" in "$CATALOG_ROOT"/*) die "refusing: target project is the catalog clone or inside it" 3 ;; esac
+# FR-011 — refuse targets overlapping the catalog (either direction, and the
+# catalog itself). Packaged installs keep the catalog under site-packages, so
+# an ancestor of it such as $HOME overlaps too.
+if [ "$PROJECT_CANON" = "$CATALOG_ROOT" ]; then
+  die "refusing: target project is the catalog itself: $CATALOG_ROOT; install into your own project with --project DIR (or cd into it)" 3
+fi
+case "$CATALOG_ROOT/" in "$PROJECT_CANON"/*)
+  die "refusing: target project $PROJECT_CANON contains the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
+esac
+case "$PROJECT_CANON/" in "$CATALOG_ROOT"/*)
+  die "refusing: target project $PROJECT_CANON is inside the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
+esac
 
 OMPD_DIR="$PROJECT_CANON/.ompd"
 LOCK_FILE="$OMPD_DIR/omd-skills.lock"
