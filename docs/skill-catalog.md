@@ -64,7 +64,7 @@ Author, style, validate, and export production-quality Mermaid diagrams for Zens
 
 ### dask
 
-Diagnose and optimize Dask-backed Xarray, arrays, DataFrames and distributed scientific workflows. Uses an evidence-driven performance workflow with targeted patterns for chunking, task graphs, I/O, regridding, memory, and HPC worker configuration. Preserve the project’s supported dependencies and validate performance and scientific results.
+Diagnose and optimize Dask-backed Xarray, arrays, DataFrames and distributed scientific workflows. Uses an evidence-driven performance workflow with targeted patterns for chunking, task graphs, Python hotspots, I/O, regridding, memory, and HPC worker configuration. Preserve the project’s supported dependencies and validate performance and scientific results.
 
 **Try asking:** “Diagnose the memory and task graph bottlenecks in my Dask-backed Xarray workflow.”
 

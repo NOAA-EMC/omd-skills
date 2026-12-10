@@ -4,7 +4,7 @@ Use this workflow for performance-sensitive scientific Python pipelines, includi
 
 ## 1. Scope and guardrails
 
-Identify workload and public contract: inputs, dimensions, variables, units, coordinates, masks, calendar, dtype, output format, laziness, tolerances and conservation requirements. Record supported Dask/Xarray/backend versions and hardware, storage, worker allocation and memory constraints. Preserve APIs and dependencies unless the user authorizes a change. Do not submit scheduler jobs without authorization.
+Identify workload and public contract: inputs, dimensions, variables, units, coordinates, masks, calendar, dtype, output format, laziness, tolerances and conservation requirements. Record supported Dask/Xarray/backend versions and hardware, storage, worker allocation and memory constraints. Preserve APIs and dependencies unless the user authorizes a change. Follow the project’s supported Python versions, formatter, type checking and test conventions. Do not submit scheduler jobs without authorization.
 
 ## 2. Choose an evidence entry point
 
@@ -18,6 +18,7 @@ Identify workload and public contract: inputs, dimensions, variables, units, coo
 | Memory spikes, spill, excessive rechunking, bad spatial/time chunk layout | [Chunks and memory](performance-chunks.md) |
 | Slow reads/writes, multifile or object-store overhead | [I/O and storage](performance-io.md) |
 | Worker idle time, transfers, oversubscription, poor scaling | [Workers and scaling](performance-workers.md) |
+| Individual tasks spend time in Python, native numerical code, or allocations | [Python hotspots](performance-python.md) |
 | Repeated regrid weight builds, large weights, serial or hidden compute | [Regridding](performance-regridding.md) |
 
 Load one to three patterns most strongly supported by evidence; investigate multiple causes if needed. Each pattern specifies confirmation, potential changes and verification. Consult [Xarray optimization](xarray-optimization.md) for scientific details.
