@@ -33,7 +33,7 @@ The [catalog](skill-catalog.md) includes an example request for each skill. Adju
 
 The [catalog](skill-catalog.md) links to each skill’s full instructions. Nsight profiling requires the relevant NVIDIA tools; standalone profiling does not require MCP. ChiefPort-gated porting depends on compatible tools and accepted evidence. The application porting skill requires an NVIDIA GPU and a supported flavor toolchain. For HPC runs, check site policies and resource limits before submitting work.
 
-For performance tasks, ask for a measured baseline and an explanation of what was actually tested. For scientific workloads, supply expected units, masks, numerical tolerances and reference results when available. A profile or proposed change alone does not establish a speedup or numerical equivalence.
+The `dask` skill routes profile evidence, source review, or a new pipeline design to targeted optimization patterns and scientific verification. For performance tasks, ask for a measured baseline and an explanation of what was actually tested. For scientific workloads, supply expected units, masks, numerical tolerances and reference results when available. A profile or proposed change alone does not establish a speedup or numerical equivalence.
 
 ## Check the result
 

@@ -25,7 +25,9 @@ Capacity depends on partition sizes, intermediate data, concurrency, storage, an
 
 **Reviewed release:** dask/distributed **2026.8.0** (September 30, 2026 review). Docs: [docs.dask.org](https://docs.dask.org/en/stable/). For Dask **2025.1.0 and later**, the expression-based DataFrame API with query planning is the only implementation — do not install `dask-expr` separately or set `dataframe.query-planning: False`. Check the project-supported Dask version before applying version-specific guidance.
 
-For Xarray performance diagnosis, chunk design, regridding, and verification, read [Xarray and Dask optimization](references/xarray-optimization.md).
+## Performance optimizer workflow
+
+For requests to diagnose, optimize, or design performance-sensitive Dask/Xarray code, use [performance workflow](references/performance-workflow.md). Classify the evidence, establish a comparable baseline, then load only the matched optimization pattern(s). Preserve scientific behavior and report measured results separately from hypotheses. For scientific data and Xarray-specific guidance, also read [Xarray and Dask optimization](references/xarray-optimization.md).
 
 ## OMD scientific workflows
 
