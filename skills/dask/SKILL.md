@@ -1,6 +1,6 @@
 ---
 name: dask
-description: Scales pandas, NumPy, and custom Python research workflows beyond memory or across clusters with Dask. Covers DataFrames, Arrays, Bags, Futures, chunking, schedulers, and distributed diagnostics. Use for partitioned file processing, scientific array computation, or parallel tasks whose memory and dependency structure require Dask.
+description: Diagnose and optimize Dask-backed Xarray, pandas, NumPy, and custom scientific workflows on local machines and clusters. Covers DataFrames, Arrays, Bags, Futures, chunking, schedulers, and distributed diagnostics. Use for partitioned file processing, scientific array computation, or parallel tasks whose memory and dependency structure require Dask.
 allowed-tools: Read Write Edit Bash
 license: MIT
 compatibility: Requires Python 3.10+ and dask 2026.8.0; current Zarr 3.4 needs Python 3.12+. DataFrame workflows need pandas 2+ and PyArrow 16+. Cloud paths (s3://, gcs://) need s3fs or gcsfs. Cluster deployment uses dask.distributed (included with dask[complete]).
@@ -24,6 +24,8 @@ Dask is a Python library for parallel and distributed computing that enables thr
 Capacity depends on partition sizes, intermediate data, concurrency, storage, and available memory.
 
 **Reviewed release:** dask/distributed **2026.8.0** (September 30, 2026 review). Docs: [docs.dask.org](https://docs.dask.org/en/stable/). Since **2025.1.0**, the expression-based DataFrame API with query planning is the only implementation — do not install `dask-expr` separately or set `dataframe.query-planning: False`.
+
+For Xarray performance diagnosis, chunk design, regridding, and verification, read [Xarray and Dask optimization](references/xarray-optimization.md).
 
 ## OMD scientific workflows
 
