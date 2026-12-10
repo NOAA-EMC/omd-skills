@@ -138,6 +138,7 @@ omd-skills/
 │   └── scripts/skill_search.py
 ├── skills/
 │   ├── code-review/  # pr-review (1)
+│   ├── dask/SKILL.md
 │   ├── doc-maintenance/SKILL.md
 │   ├── documentation-skills/  # diataxis-docs, doxygen-zensical, mermaid-diagrams, sphinx-to-zensical, zensical, zensical-ci-pages (6)
 │   ├── git-commit/SKILL.md

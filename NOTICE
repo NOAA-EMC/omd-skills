@@ -46,6 +46,10 @@ Known subtrees with separate licensing at the time of this writing:
                                     Apache-2.0. See
                                     skills/omd-standards/ATTRIBUTION.md.
 
+  skills/dask/                    Dask scientific computing skill adapted from
+                                    K-Dense AI scientific-agent-skills, MIT.
+                                    See skills/dask/LICENSE and ATTRIBUTION.md.
+
   skills/hpc-cpp-perf/            Unified C++/Kokkos/MPI performance skill.
                                     OMD-original content falls under the
                                     root LICENSE; x86 CPU patterns adapted

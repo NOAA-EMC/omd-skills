@@ -60,6 +60,16 @@ Author, style, validate, and export production-quality Mermaid diagrams for Zens
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/documentation-skills/mermaid-diagrams/SKILL.md).
 
+## Scientific Python
+
+### dask
+
+Use for Dask arrays, DataFrames, distributed task graphs, diagnostics, and scientific Python workflows including Xarray on HPC.
+
+**Try asking:** “Diagnose the memory and task graph bottlenecks in my Dask-backed Xarray workflow.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/dask/SKILL.md).
+
 ## HPC and schedulers
 
 ### slurm
