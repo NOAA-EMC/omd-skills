@@ -25,10 +25,26 @@ Identify workload and public contract: inputs, dimensions, variables, units, coo
 | Paired, weighted, or grouped reductions dominate runtime | [Scientific reductions](performance-reductions.md) |
 | Plot preparation, materialization, or rendering dominates runtime | [Plotting](performance-plotting.md) |
 
-Load one to three patterns most strongly supported by evidence; investigate multiple causes if needed. Each pattern specifies confirmation, potential changes and verification. Consult [Xarray optimization](xarray-optimization.md) for scientific details.
+Load one to three patterns most strongly supported by evidence per pass; investigate multiple causes if needed. Each pattern specifies confirmation, potential changes and verification. Consult [Xarray optimization](xarray-optimization.md) for scientific details.
 
 ## 3. Baseline, change, verify
 
 1. Run an authorized representative baseline and an independently checkable small reference. Include data selection, weight generation, I/O and writes in the stated timing scope; record worker configuration, chunk layout, versions, graph/task counts, elapsed time and peak worker memory where available. Distinguish warm and cold caches. If a representative run cannot be made, report the limitation and hypotheses.
 2. Change the most likely bottleneck with a focused diff. Inspect and compare representative graph/chunk layouts; avoid unconditional low-level optimizer rewrites and premature persistence.
-3. Re-run the same workload. Hold configuration fixed except for the settings under test. Compare values, missing masks, coordinates, units, dimensions, metadata, output and laziness using scientifically justified tolerances. Test multiple chunk layouts and relevant scheduler/backends; verify appropriate area-weighted integrals for conservative regridding. Report timing, peak memory, task counts, scientific differences and uncertainty. Do not claim speedup from static inspection.
+3. Re-run the same workload. Hold configuration fixed except for the settings under test. Compare values, missing masks, coordinates, units, dimensions, metadata, output and laziness using scientifically justified tolerances. Test multiple chunk layouts and relevant scheduler/backends; verify appropriate area-weighted integrals for conservative regridding. Report timing, peak memory, task counts, scientific differences and uncertainty. Do not claim speedup from static inspection. A verified pass is not convergence: continue to Section 4.
+
+## 4. Rerun until convergence
+
+Fixing the dominant bottleneck routinely exposes the next one, so a fresh pass on the changed code commonly finds further actionable optimizations. Unless the user asks for a diagnosis, review, or a single pass, repeat Sections 2–3 on the resulting code until convergence or a stopping condition below applies. Record any user-specified pass, time, or cost budget in Section 1 and respect it.
+
+Each additional pass:
+
+1. Treat the previous pass’s verified result as the new baseline. Re-choose the evidence entry point from the current code and measurements rather than continuing the previous pass’s pattern list, and load the one to three patterns the new evidence supports.
+2. Keep a pass ledger in the report: pass number, entry point and evidence, bottleneck, change applied, verified delta in timing, memory and task counts with the scientific-equivalence result, and status (`kept`, `rejected`, or `blocked`). Do not re-propose a fix already applied or rejected in an earlier pass unless new evidence contradicts that pass’s result, and state the contradiction explicitly.
+3. Apply one focused change per pass and verify it under Section 3 before starting the next pass. If a change regresses the primary metric beyond run-to-run variability or breaks scientific equivalence, revert it, record it as `rejected`, and do not reapply it in the same form in a later pass.
+
+Convergence is a complete pass — entry point checked, matched patterns loaded, hypotheses tested against the available measurements — that finds no new actionable optimization and applies no change. An actionable optimization is evidence-backed and expected to materially improve the stated metric beyond measurement variability without unacceptable memory, scientific, or API risk. Unmeasured hypotheses, improvements within run-to-run variability, and findings that need unavailable data or authorization are remaining hypotheses or limitations to report, not reasons to start another pass. Do not claim the workload is fully optimized in absolute terms; claim only that no actionable optimization was found under the stated evidence, workload, and budget.
+
+Stop before convergence, and report the reason instead of claiming convergence, when: the user’s pass, time, or cost budget is exhausted; the next step needs authorization, such as a scheduler submission, a dependency or public-API change, or representative data that is unavailable; or the same bottleneck recurs and a fix oscillates with an earlier pass — keep the best verified configuration from the ledger and report the oscillation as blocked.
+
+The final report includes the pass ledger, the total delta against the original baseline (not only the last pass), the evidence checked in the final clean pass, and any remaining hypotheses or blockers. If the user requested a single pass, label the findings as first-pass only and state that the rerun loop was not run.
