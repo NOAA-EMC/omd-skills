@@ -23,3 +23,7 @@ Use when representative Dask tasks are slow and evidence points to the function 
 ## Related general Python guidance
 
 [Python Pro](https://jeffallan.github.io/claude-skills/skills/language/python-pro/) provides broader guidance on types, tests, resource management and packaging. Apply those ideas within the project’s conventions; its blanket tool, coverage and async requirements are not prerequisites of this workflow. This pattern is independently written for scientific Dask/Xarray workloads.
+
+## Native backend handoff
+
+If profiling isolates a C++, Kokkos, or MPI bottleneck, use the `hpc-cpp-perf` skill when available. Pass along the native call site, workload, shapes, dtypes, layouts, backend and thread or rank configuration, and correctness baseline. Measure Python orchestration, conversion or transfer, and native execution separately where instrumentation permits. Account for native threads per active worker task and replicated allocations. Verify any native improvement in the full Python workload.
