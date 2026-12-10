@@ -120,6 +120,14 @@ review. If a newly installed skill is not noticed immediately, follow the client
 refresh behavior.
 
 
+### Performance and scientific Python
+
+Choose `nsight` to collect CPU or NVIDIA GPU profiles, `hpc-cpp-perf` to
+diagnose and optimize C++/Kokkos/MPI, `nsight-port-cpu-to-gpu` for an
+application-level GPU port, or `dask` for Dask/Xarray performance. The
+[performance workflow guide](docs/using-skills.md#choose-a-performance-workflow)
+describes the inputs and tool requirements for each.
+
 ### Discovery Helper
 - `skill-search` — Discover and explore available skills by capability
 
