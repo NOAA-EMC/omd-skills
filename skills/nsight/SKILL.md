@@ -23,6 +23,10 @@ Check `nsys --version`, `nsys stats --help`, and available ChiefPort schemas bef
 
 ## Session artifacts
 
+For a ChiefPort-gated port, use the `chiefport` skill when installed to
+coordinate detailed session research, execution planning, and reporting.
+Use this skill for profiler collection and evidence preparation.
+
 For a new workflow, use the ChiefPort `artifact_dir` when the server provides
 one. Otherwise run `omd-skills session "short name" --project .` and use the
 returned folder under `.omd/sessions/`. Reuse it on resume. Save the Mermaid

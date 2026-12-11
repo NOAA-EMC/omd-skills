@@ -145,6 +145,7 @@ omd-skills/
 │   ├── SKILL.md
 │   └── scripts/skill_search.py
 ├── skills/
+│   ├── chiefport/SKILL.md
 │   ├── code-review/  # pr-review (1)
 │   ├── dask/SKILL.md
 │   ├── doc-maintenance/SKILL.md

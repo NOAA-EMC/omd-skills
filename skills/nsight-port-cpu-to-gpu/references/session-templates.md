@@ -16,24 +16,42 @@ in workflow order. Keep requirement and task IDs stable as the plan changes.
 
 ## research.md
 
-- **Workload and evidence** · Link the profile window, trace and source used to
-  identify candidates. Distinguish measurements from hypotheses.
-- **Ordering decisions** · Use `D-001` IDs. For each, record the decision,
-  evidence, rationale, alternatives considered and affected requirements.
-- **Recommended queue** · Give the order, dependencies, work that can proceed
-  in parallel and unresolved prerequisites. Resolve blocking questions
-  before committing to the plan.
+- **Questions and evidence** · State what the research must resolve. Describe
+  the baseline revision, workload, profile window, input, backend, compiler and
+  numerical reference. Link source and measurements, explain what they observe,
+  and identify gaps that limit each conclusion.
+- **Candidate and dependency map** · For each material candidate, identify the
+  kernel or file, its role, producers and consumers, shared state or layout, and
+  its available reference test. Say how those constraints affect order and give
+  a concrete reason for each deferred candidate.
+- **Ordering decisions** · Give major decisions their own `D-001` sections.
+  Explain the options, the evidence that distinguishes them, the selected
+  tradeoff, and what new evidence would change the decision. Link associated
+  requirements or criteria. Use prose where a table would hide the reasoning.
+- **Recommended queue and open questions** · Draw the dependency graph. Explain
+  the critical prerequisites, independent work and integration point. For each
+  unresolved question, name the check that would answer it and the task or
+  claim it blocks. Resolve blockers before approving the affected work.
 
 ## plan.md
 
-- **Inputs** · Link the spec and research. Record toolchain, backends, workload,
-  strict floating-point controls, and any shared data layout or interface.
-- **Execution** · Draw the actual work in Mermaid. For each step, list kernels,
-  owned paths, dependencies, independent checks, and integration points.
-  Reference the relevant research decision and success criteria.
-- **Validation and review** · Identify the review cadence and when to rerun
-  the full workload. Link the quickstart and execution tasks. If a shared
-  interface needs its own contract, link it here.
+- **Opening plan and inputs** · Record the questions, evidence to collect, and
+  review boundaries before naming targets. After research, link the settled
+  scope, baseline revisions, toolchain, backends, workload, floating-point
+  controls and shared interface contracts.
+- **Execution graph and work packages** · Draw the actual kernels and files in
+  Mermaid. Describe each material step in prose. Give its prerequisite,
+  objective, owned source and test paths, implementation sequence, expected
+  output, and criterion-linked checks. Cite the research decisions that justify
+  the order. Use the same task IDs as the checklist.
+- **Parallel work and integration** · Describe what every branch needs at
+  dispatch, what it hands back, who owns shared files, and where branches join.
+  Specify separate worktrees and outputs, the merge or integration order, and
+  which checks rerun on the combined revision. Name the changes that would
+  invalidate another branch's evidence or require reapproval.
+- **Validation and review** · State which evidence must exist at each approval
+  boundary, what can proceed after approval, and how to resume an interrupted
+  step. Link the exact procedures in the quickstart and the execution tasks.
 
 ## quickstart.md
 
@@ -72,6 +90,15 @@ same target. Leave failed or unverified checks open.
 - **Future considerations and decision** · Summarize unresolved risks,
   deferred work, and the decision needed at this boundary.
 
-A checkpoint covers work since the prior review. The final report reconciles
-all criteria, including open, failed and deferred work, and links supporting
-evidence. Keep raw logs in their existing artifact directories.
+A checkpoint covers work since the prior review. In the final report, explain
+the end-to-end change, major deviations from the plan, and why the final design
+was selected. Describe the measured comparison so another reader can interpret
+it, including revisions, configuration, sample count and variability when
+available. Explain the costs alongside the gains. Distinguish measured resource
+usage from estimates or declared workspace.
+
+Reconcile every criterion with its tested scope, method, observed result, and
+evidence. Distinguish project runs, CI checks, and cited results from other
+sources. Explain how far each result applies and what evidence would close open
+items. Tie follow-up work to the specific risk or unresolved criterion. Keep
+raw logs in their existing artifact directories.
