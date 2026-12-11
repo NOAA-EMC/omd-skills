@@ -88,6 +88,14 @@ Diagnose and optimize existing or new C++, Kokkos, and MPI code using GPU, CPU, 
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-cpp-perf/SKILL.md).
 
+### hpc-fortran-perf
+
+Diagnose and optimize existing or new Fortran code — host CPU kernels (column-major layout, array temporaries, intrinsics), OpenACC/OpenMP-target GPU offload (data clauses, launch overhead), and distributed MPI (`mpi_f08` halos, collectives, parallel NetCDF-4 I/O) — using GPU, CPU, or MPI profiles or source inspection. The skill routes to relevant Fortran patterns with IEEE 754 checks; profiling collection is covered by `nsight` or another appropriate profiler, and C++/Kokkos code goes to `hpc-cpp-perf`.
+
+**Try asking:** “Review this OpenACC physics kernel and its `nsys` profile for performance bottlenecks; preserve numerical correctness.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-fortran-perf/SKILL.md).
+
 ### nsight-port-cpu-to-gpu
 
 Guide an iterative application-level GPU port using Nsight Systems and a flavor for Fortran OpenACC, Fortran OpenMP, C++ CUDA, or C++ Kokkos. Requires an NVIDIA GPU, `nsys`, Git, and a suitable toolchain. This workflow is not intended for tuning a single already-ported kernel.

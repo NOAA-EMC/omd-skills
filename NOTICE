@@ -58,6 +58,15 @@ Known subtrees with separate licensing at the time of this writing:
                                     skills/hpc-cpp-perf/THIRD_PARTY_NOTICES.md
                                     and skills/hpc-cpp-perf/ATTRIBUTION.md.
 
+  skills/hpc-fortran-perf/        Unified Fortran/OpenMP/OpenACC/MPI
+                                    performance skill (Fortran sibling of
+                                    hpc-cpp-perf). OMD-original Fortran
+                                    patterns under the root LICENSE; the
+                                    inherited progressive-loading
+                                    architecture retains the MIT terms
+                                    recorded in its THIRD_PARTY_NOTICES.md.
+                                    See skills/hpc-fortran-perf/ATTRIBUTION.md.
+
   skills/nsight-port-cpu-to-gpu/  NVIDIA Nsight GPU porting skill, vendored
                                     from NVIDIA/nsight at commit
                                     e13a6064690f9cf4f12686dda52c73a4bdd7bb07.
@@ -89,6 +98,9 @@ Upstream provenance
   (https://github.com/intel/intel-performance-skills), MIT-licensed; see
   `skills/hpc-cpp-perf/THIRD_PARTY_NOTICES.md` for the adapted files and
   license text, and `skills/hpc-cpp-perf/ATTRIBUTION.md` for provenance.
+
+  `skills/hpc-fortran-perf` mirrors that architecture with OMD-original
+  Fortran patterns; see its `THIRD_PARTY_NOTICES.md` and `ATTRIBUTION.md`.
 
   `skills/git-commit` declares MIT in its SKILL.md frontmatter. No other
   licensing information accompanied the remaining development skills under

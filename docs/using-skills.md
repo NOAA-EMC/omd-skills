@@ -28,6 +28,7 @@ The [catalog](skill-catalog.md) includes an example request for each skill. Adju
 | --- | --- | --- |
 | Collect CPU or NVIDIA GPU profiles; optionally use a gated Fortran-to-Kokkos port | `nsight` | Application, representative inputs, compiler and hardware; available Nsight and MCP tools |
 | Diagnose or optimize C++, Kokkos, or MPI | `hpc-cpp-perf` | Source, target CPU/GPU and MPI environment, and profiles if available |
+| Diagnose or optimize Fortran, OpenACC/OpenMP-target, or MPI-Fortran | `hpc-fortran-perf` | Source, compiler and flags, target CPU/GPU and MPI environment (`mpi_f08` vs `mpif.h`), and profiles if available |
 | Port an application to GPU in iterative rounds | `nsight-port-cpu-to-gpu` | Application, GPU and toolchain, representative workload, and intended target framework |
 | Diagnose Dask-backed Xarray and other Python workflows | `dask` | Dataset layout, file backend, chunking, environment, worker configuration, and representative workload |
 

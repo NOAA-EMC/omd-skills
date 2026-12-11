@@ -130,7 +130,8 @@ refresh behavior.
 ### Performance and scientific Python
 
 Choose `nsight` to collect CPU or NVIDIA GPU profiles, `hpc-cpp-perf` to
-diagnose and optimize C++/Kokkos/MPI, `nsight-port-cpu-to-gpu` for an
+diagnose and optimize C++/Kokkos/MPI, `hpc-fortran-perf` for Fortran,
+OpenACC/OpenMP-target, and MPI-Fortran code, `nsight-port-cpu-to-gpu` for an
 application-level GPU port, or `dask` for Dask/Xarray performance. The
 [performance workflow guide](docs/using-skills.md#choose-a-performance-workflow)
 describes the inputs and tool requirements for each.
@@ -165,6 +166,7 @@ omd-skills/
 │   ├── github-issues/SKILL.md
 │   ├── github-release/SKILL.md
 │   ├── hpc-cpp-perf/SKILL.md
+│   ├── hpc-fortran-perf/SKILL.md
 │   ├── hpc-skills/  # pbs, rdhpcs-cloud, rdhpcs-gaea, rdhpcs-hera, rdhpcs-hercules, rdhpcs-mercury, rdhpcs-orion, rdhpcs-ppan, rdhpcs-ursa, slurm (10)
 │   ├── literature-search/SKILL.md
 │   ├── nsight/SKILL.md

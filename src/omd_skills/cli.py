@@ -29,9 +29,19 @@ def catalog_root() -> Path | None:
     """Directory containing the installer payload (install.sh + catalog)."""
     here = Path(__file__).resolve().parent
     bundled = here / "templates"
+    # Editable install or running from a checkout: this package lives at
+    # <root>/src/omd_skills, so prefer the live catalog at <root>. A stale
+    # templates/ snapshot from a previous wheel build must not shadow it
+    # (that made CLI installs diverge from a clone's install.sh output).
+    for parent in here.parents:
+        if (parent / "src" / "omd_skills").resolve() == here \
+                and (parent / "install.sh").is_file() \
+                and (parent / "skills").is_dir():
+            return parent
+    # Installed wheel/sdist: use the bundled catalog snapshot.
     if (bundled / "install.sh").is_file():
         return bundled
-    # editable install or running from a checkout: src/omd_skills -> repo root
+    # Fallback: any ancestor that looks like a catalog root.
     for parent in here.parents:
         if (parent / "install.sh").is_file() and (parent / "skills").is_dir():
             return parent
