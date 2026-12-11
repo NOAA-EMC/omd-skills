@@ -32,6 +32,8 @@ class TestAdapterPlacement(InstallerTestCase):
             "hpc-libraries": "ESMF",
             "ee2-review-gate": "FATAL ERROR:",
             "pre-commit": "pre-commit run --all-files",
+            "github-actions": "pull_request_target",
+            "rdhpcs-hpc": "HPSS",
         }
         for stem, marker in markers.items():
             self.assertTrue((root / ".github/instructions" / f"{stem}.instructions.md").is_file())
