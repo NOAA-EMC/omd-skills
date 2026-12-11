@@ -38,14 +38,26 @@ Complete `research.md` before proposing a kernel queue:
 
 ## Campaign plan and review
 
-Derive the Mermaid `plan.md`, `porting_plan.json`, and validation
-`quickstart.md` from the research. Link the decision records rather than
-repeating them. Present the plan under the existing OMD plan approval gate.
+Derive `plan.md`, `porting_plan.json`, and validation `quickstart.md` from
+the research. In the Mermaid diagram, name the kernels or prerequisite files
+in execution order. Show parallel branches that join for integration and
+verification before dependent work begins. For each step list the objective,
+owned files (including tests and build files), prerequisites, and acceptance
+checks. Link to research for the rationale.
+
+Only propose parallel work when edit scopes are known and disjoint, neither
+task needs another's output, and shared interfaces, generated files and
+validation resources have been accounted for. Give workers separate worktrees
+and build/output directories. Treat shared build edits and integration as
+serial steps, and serialize timing on shared hardware. Keep unknown scopes
+serial until research resolves them. Present this plan under the existing OMD
+plan approval gate.
 
 Discover installed ChiefPort schemas. After plan approval, pass the approved
 queue, checkpoint policy and batch size to `init_campaign`. When available,
-pass `artifact_dir`, `queue_rationale`, `kernel_plan`, and
-`kernel_dependencies` (each target mapped to its queued prerequisites).
+pass `artifact_dir`, `queue_rationale`, `kernel_plan`, `kernel_dependencies`
+(each target mapped to queued prerequisites), `kernel_files` (edit scopes),
+and `parallel_groups` (groups of consecutive independent kernels).
 Keep the selected profile evidence for ChiefPort's baseline and hotspot gates.
 Use `export_port_plan` on resume. When new evidence changes the order, update
 research first, then revise the plan under the existing approval rules.
