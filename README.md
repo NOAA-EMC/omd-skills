@@ -73,7 +73,7 @@ omd-skills --agents all --mode copy
 Interactive runs detect which agents a project uses and ask before placing
 anything; `--agents`, `--domains`, and `--no-interactive` cover scripting.
 `install.sh --list` previews the catalog. Installs are recorded in the
-project's `.ompd/omd-skills.lock`, so a later re-run refreshes only changed
+project's `.omd/omd-skills.lock`, so a later re-run refreshes only changed
 material, protects files you edited locally, and `--uninstall` removes (or
 partially removes) exactly what was installed. See
 [docs/agent-install.md](docs/agent-install.md) for the per-agent layout, the
@@ -145,6 +145,7 @@ omd-skills/
 │   ├── SKILL.md
 │   └── scripts/skill_search.py
 ├── skills/
+│   ├── chiefport/SKILL.md
 │   ├── code-review/  # pr-review (1)
 │   ├── dask/SKILL.md
 │   ├── doc-maintenance/SKILL.md

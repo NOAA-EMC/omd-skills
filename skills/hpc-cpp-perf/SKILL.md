@@ -33,6 +33,11 @@ Before reading any pattern, classify the target code into one or more of three s
 - **ChiefPort sessions (`chiefport-mcp`)**: If operating inside an active Fortran-to-Kokkos porting session, **never** edit C++/Kokkos source files before Stage 4 (`translation`), and log validated optimization wins with `chiefport-mcp:log_finding(category="perf_tip", ...)`.
 - **Kokkos API docs (`omd-mcp`)**: Query `omd-mcp` strictly read-only for Kokkos API signatures (`View`, `DualView`, `OffsetView`, `TeamPolicy`, `LaunchBounds`, `Kokkos::Experimental::simd`, `partition_space`).
 
+Before starting a performance investigation, present the opening plan from
+[optimization reporting](references/optimization-reporting.md). Use its Mermaid
+workflow, acceptance criteria, and review cadence for both local optimization
+and ChiefPort-backed work.
+
 ## Step 3: Route to Exactly One Tier-2 File
 
 Choose the entry point matching your primary evidence right now:
@@ -51,3 +56,5 @@ Choose the entry point matching your primary evidence right now:
 2. Open **only** the matched `patterns/<name>.md` files (and any `library/*.md` or `references/*.md` they link to).
 3. Apply the fix with clear before/after diffs (never dump uncommented standalone rewrites in multi-file repositories unless explicitly requested for an isolated benchmark harness).
 4. Run the verification protocol in the pattern file and `library/fp-repro-checks.md` before presenting results.
+
+5. Present the [checkpoint or final report](references/optimization-reporting.md#checkpoint-and-final-report) at the agreed review boundary.

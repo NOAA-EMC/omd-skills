@@ -248,14 +248,9 @@ target until the user explicitly agrees. Clear pending and reset the counter
 only after approval; if the user stops, leave pending set for resume. A final
 partial batch also requires review.
 
-For a ChiefPort campaign, pass the checkpoint and batch size at creation and
-assign each session its queued `kernel_name`. After each completed session,
-export its report and inspect `get_campaign_status`. Treat ChiefPort's
-`checkpoint_pending` as authoritative for campaign kernel/batch boundaries;
-never start or advance another session while it is pending. Only after the
-user explicitly approves, call `acknowledge_checkpoint`. For round checkpoints,
-call `request_round_checkpoint` at assessment and acknowledge after approval.
-Use existing assigned sessions on resume; never repeat completed work.
+Follow [session artifacts and review](references/session-reporting.md) for the
+local checklist and evidence-linked reports. When ChiefPort is connected,
+honor its pending checkpoint alongside the skill's own review boundary.
 
 One engagement-driven **default** exists and is not a suppressed gate: on
 an already-completed project, `low` picks "add problem(s)" during
@@ -285,11 +280,12 @@ A run leaves three things in the user's repository:
    profiles/{problem_id}/round_N/  nsys text distillations
    ```
 
-3. **A per-round iteration report in chat**
-   ([template](orchestrators/nsys/references/iteration-report-template.md)):
-   GPU-active % of the problem window, remaining whitespace, wall-time
-   delta, functions ported, and next-round candidates, ending with the
-   "another round?" question. Phase 6 adds a session retrospective.
+3. **`.omd/sessions/NNN-name/` documents** include scope, research, the port
+   plan, quickstart, and tasks. At the configured review boundary, save an
+   evidence-linked checkpoint or final report using the
+   [session templates](references/session-templates.md). Include GPU-active
+   time, remaining whitespace, wall-time delta, functions ported, and
+   next-round candidates when measured. Phase 6 adds a session retrospective.
 
 ## Skill Layout
 
@@ -303,7 +299,7 @@ subskills/               ← refactor, utilities, translate-function
 references/              ← setup, verification, feedback
 assets/                  ← config / progress templates
   test-harness/          ← shipped source (compare_field), keyed on from_lang
-scripts/                 ← gpu-check.sh, profile-check.sh
+scripts/                 ← GPU/profile checks and session allocation
 ```
 
 The installed `nsight-port-cpu-to-gpu` skill is the discoverable entry point. Everything under
@@ -337,6 +333,7 @@ starting.
 
 ## The Porting Round Loop
 
+Before selecting kernels, open or resume the [OMD session folder](references/session-reporting.md#artifact-location).
 After setup, run this loop. Phase 1 plans from trace evidence;
 Phase 5 re-profiles. Subskills handle Phases 2–4.
 
