@@ -4,6 +4,8 @@
   "last_working_commit": "",
   "current_problem": "",
   "current_round": 0,
+  "session_artifact_dir": null,
+  "acceptance_results": {},
   "setup_complete": false,
   "plan_complete": false,
   "refactor_complete": false,
