@@ -6,6 +6,10 @@ Use this workflow for performance-sensitive scientific Python pipelines, includi
 
 Identify workload and public contract: inputs, dimensions, variables, units, coordinates, masks, calendar, dtype, output format, laziness, tolerances and conservation requirements. Record supported Dask/Xarray/backend versions and hardware, storage, worker allocation and memory constraints. Preserve APIs and dependencies unless the user authorizes a change. Follow the project’s supported Python versions, formatter, type checking and test conventions. Do not submit scheduler jobs without authorization.
 
+Present the [opening plan](optimization-reporting.md#opening-plan), including
+the Mermaid workflow and why the stages run in that order, before new
+measurements or edits. Preserve the workload contract if priorities change.
+
 ## 2. Choose an evidence entry point
 
 - **Dashboard, performance report or benchmark:** Record timing scope, task stream, worker memory and spill, transfers, utilization and I/O evidence. Route observed symptoms using the table below.
@@ -40,7 +44,7 @@ Fixing the dominant bottleneck routinely exposes the next one, so a fresh pass o
 Each additional pass:
 
 1. Treat the previous pass’s verified result as the new baseline. Re-choose the evidence entry point from the current code and measurements rather than continuing the previous pass’s pattern list, and load the one to three patterns the new evidence supports.
-2. Keep a pass ledger in the report: pass number, entry point and evidence, bottleneck, change applied, verified delta in timing, memory and task counts with the scientific-equivalence result, and status (`kept`, `rejected`, or `blocked`). Do not re-propose a fix already applied or rejected in an earlier pass unless new evidence contradicts that pass’s result, and state the contradiction explicitly.
+2. Keep a pass ledger for the summary: pass number, entry point and evidence, bottleneck, change applied, verified delta in timing, memory and task counts with the scientific-equivalence result, and status (`kept`, `rejected`, or `blocked`). Do not re-propose a fix already applied or rejected in an earlier pass unless new evidence contradicts that pass’s result, and state the contradiction explicitly.
 3. Apply one focused change per pass and verify it under Section 3 before starting the next pass. If a change regresses the primary metric beyond run-to-run variability or breaks scientific equivalence, revert it, record it as `rejected`, and do not reapply it in the same form in a later pass.
 
 Where the client supports subagents and the pass decomposes into independent evidence areas, workers may investigate those areas in parallel under [optimizer subagents](performance-subagents.md). The lead still owns the baseline and verification benchmarks, applying each change, the pass ledger, and the convergence call; a delegated pass is clean only when every assigned area returned no actionable finding, with uncovered areas reported as limitations.
@@ -50,3 +54,6 @@ Convergence is a complete pass — entry point checked, matched patterns loaded,
 Stop before convergence, and report the reason instead of claiming convergence, when: the user’s pass, time, or cost budget is exhausted; the next step needs authorization, such as a scheduler submission, a dependency or public-API change, or representative data that is unavailable; or the same bottleneck recurs and a fix oscillates with an earlier pass — keep the best verified configuration from the ledger and report the oscillation as blocked.
 
 The final report includes the pass ledger, the total delta against the original baseline (not only the last pass), the evidence checked in the final clean pass, and any remaining hypotheses or blockers. If the user requested a single pass, label the findings as first-pass only and state that the rerun loop was not run.
+
+Use the [checkpoint and final report](optimization-reporting.md#checkpoint-and-final-report)
+for user-facing output. Keep the ledger current between review boundaries.
