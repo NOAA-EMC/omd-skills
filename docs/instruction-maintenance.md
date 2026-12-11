@@ -4,9 +4,9 @@ This page explains how to keep OMD Skills instructions useful across ocean and a
 
 ## Choose guidance for the target
 
-Start with the project’s own conventions: supported compiler and libraries, build and test commands, scheduler, and deployment target. Existing project requirements take precedence. For an OMD project without an established build system, CMake is the usual default when it fits. Fortran instructions do not assume fpm, a GPU framework, or a particular parallel model.
+Start with the project’s own conventions: supported compiler and libraries, build and test commands, scheduler, and deployment target. Existing project requirements take precedence. For an OMD project without an established build system, CMake is the usual default when it fits. The Fortran instructions default to fpm for new work; follow the project's established build system when it has one, and do not assume a GPU framework or a particular parallel model.
 
-Apply NCO/WCOSS requirements only when preparing that delivery. The [NCEP WCOSS implementation standards](https://nws-hpc-standards.readthedocs.io/en/stable/) describe production requirements; RDHPCS and research environments have their own systems and rules. Do not describe work as EE2-compliant without checking the target requirements. When the target materially changes the advice and is unknown, ask or state the uncertainty.
+The [NCEP WCOSS implementation standards](https://nws-hpc-standards.readthedocs.io/en/stable/) describe production requirements. `ee2-standards.instructions.md` states those rules in full; `ee2-review-gate.instructions.md` routes their applicability: WCOSS/NCO delivery applies everything, while RDHPCS, workstation, and research-only work applies the portable subset and must not be presented as full EE2 compliance. When the target materially changes the advice and is unknown, ask or state the uncertainty.
 
 ## Add or revise an instruction
 
