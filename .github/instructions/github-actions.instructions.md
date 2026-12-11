@@ -21,12 +21,14 @@ In GitHub Actions workflows (`.github/workflows/*.yml`), **`${{ <expr> }}` is ex
 
   ```yaml
   # BAD: Direct script injection sink
-  - run: echo "Title: ${{ github.event.pull_request.title }}"
+  - run: |
+      echo "Title: ${{ github.event.pull_request.title }}"
 
   # GOOD: Safe intermediate environment variable
   - env:
       PR_TITLE: ${{ github.event.pull_request.title }}
-    run: printf 'Title: %s\n' "$PR_TITLE"
+    run: |
+      printf 'Title: %s\n' "$PR_TITLE"
   ```
 
 ### Privileged Triggers & Untrusted Code Execution
