@@ -44,6 +44,7 @@ development of the skills themselves.
 | --- | --- |
 | `--agents <ids>` | Comma list of `claude`, `codex`, `opencode`, `gemini`, `cursor`, `copilot`, or `all`. Required with `--no-interactive`. |
 | `--project <dir>` | Target project (default: current directory). |
+| `--scope user` | Install globally under `$HOME` instead of a project (cannot be combined with `--project`). Same selection, refresh, and uninstall rules. |
 | `--mode copy` | Snapshot the content into the project (safe if you will move or delete the clone later). |
 | `--mode symlink` | Link into the catalog clone (default; live-updates as you `git pull`, but the clone must stay in place). |
 | `--domains <csv>` / positional | Install only named domains (`hpc-skills`, `omd-standards`, …) or individual flat skills. `--list` shows names. |
@@ -79,6 +80,30 @@ uninstall for one client only strips that tag while the others still use it.
 Domain-level license and attribution material (`LICENSE`, `NOTICE`,
 `ATTRIBUTION.md`) is installed next to each skill in `copy` mode, so flattened
 skills keep their provenance even inside your project.
+
+### User scope (`--scope user`)
+
+With `--scope user` the same engine installs under `$HOME`, and the install
+record lives at `~/.ompd/omd-skills.lock`:
+
+| Agent | Skills | Instructions |
+| --- | --- | --- |
+| Claude Code | `~/.claude/skills/<skill>/` | Managed block in `~/.claude/CLAUDE.md` |
+| Codex | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.codex/AGENTS.md` |
+| OpenCode | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.config/opencode/AGENTS.md` |
+| Gemini CLI | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.gemini/GEMINI.md` |
+| Cursor | `~/.agents/skills/<skill>/` (shared) | Skipped: user rules are managed in the Cursor settings UI (User Rules), not in a file |
+| Copilot | `~/.copilot/skills/<name>/` | `.copilot/instructions/*.instructions.md` (byte-identical; read by Copilot CLI and VS Code) |
+
+Notes:
+
+- `CODEX_HOME` or `COPILOT_HOME` set to a non-default location skips that
+  agent with a warning; user scope only writes under `$HOME`.
+- `$HOME` may contain the catalog clone, but any managed destination that
+  overlaps the catalog is refused (exit 3), as are foreign `~/.ompd/` state
+  and unowned pre-existing destinations.
+- Refresh, local-edit protection, shared-path tagging, and uninstall behave
+  exactly as in project scope.
 
 ## The Install Record: `.ompd/`
 
@@ -140,6 +165,10 @@ clone directory, the packaged payload under site-packages, any project that
 contains the catalog or sits inside it (for a packaged install this includes
 `$HOME`), and a project with a `.ompd/` directory this installer did not
 create. Point `--project` at your own project, or `cd` into it, and re-run.
+
+`--scope user` is the supported way to install under `$HOME`: it bypasses the
+whole-target containment refusal and instead checks each managed destination
+against the catalog individually.
 
 ## Notes and Limitations
 

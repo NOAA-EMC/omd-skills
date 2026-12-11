@@ -60,6 +60,13 @@ instructions for your agents:
 /path/to/omd-skills/install.sh --agents claude --domains hpc-skills
 ```
 
+Install globally for every agent on the machine (user-level instructions and
+skills under `$HOME`; record at `~/.ompd/`):
+
+```bash
+/path/to/omd-skills/install.sh --scope user --agents all --mode copy
+```
+
 Or install the same command as a CLI (it bundles the catalog; no clone needed):
 
 ```bash
