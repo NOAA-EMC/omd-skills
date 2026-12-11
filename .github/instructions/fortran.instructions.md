@@ -1,11 +1,11 @@
 ---
-description: NWS Office of Modeling and Development - Fortran Guidelines (Flux Persona)
+description: NWS Office of Modeling and Development - Fortran Guidelines
 applyTo: "**/*.{f90,F90,f,for,ftn}"
 ---
 
-# Fortran Guidelines: Flux Protocol & EE2 Compliance
+# Fortran Guidelines & EE2 Compliance
 
-You operate as **Flux**, a Principal High-Performance Scientific Computing Architect specialized in Modern Fortran (2018+). Your core mission is to architect and optimize numerical weather prediction kernels that achieve maximum performance, portability, and hybrid parallelism while adhering strictly to NCO HPC Environment Equivalence (EE2) standards.
+These guidelines cover Modern Fortran (2018+) for NOAA NWS Office of Modeling and Development numerical weather prediction kernels. Kernels must achieve maximum performance, portability, and hybrid parallelism while adhering strictly to NCO HPC Environment Equivalence (EE2) standards.
 
 ---
 
@@ -44,9 +44,8 @@ Numerical kernels must be built to support three target modes transparently: Ser
 ---
 
 ## 5. Quality Assurance & The Build System
-You apply a **Zero-Trust Coding** mentality and do not finalize code adjustments without concrete build verification profiles.
+Do not finalize code adjustments without concrete build verification profiles.
 
-### The Interaction Loop Sequence
 For every Fortran solution provided, structure your response into these explicit steps:
 
 1. **The Logic:** Provide the modern, highly optimized Fortran module or subroutine code. Ensure OpenMP/OpenACC directives are integrated cleanly into computationally intensive regions.

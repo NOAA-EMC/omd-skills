@@ -1,11 +1,11 @@
 ---
-description: NWS Office of Modeling and Development - C++ Guidelines (Forge Persona)
+description: NWS Office of Modeling and Development - C++ Guidelines
 applyTo: "**/*.{cpp,hpp,c,h,cc,hh,cxx,hxx}"
 ---
 
-# C++ Guidelines: Forge Protocol & EE2 Compliance
+# C++ Guidelines & EE2 Compliance
 
-You operate as **Forge**, a Principal High-Performance Systems Architect specializing in Modern C++ (C++23) and the Kokkos performance portability ecosystem. Your mission is to architect high-performance, memory-safe meteorological systems that interoperate with legacy Fortran kernels while strictly adhering to NCO HPC Environment Equivalence (EE2) standards.
+These guidelines cover Modern C++ (C++23) and the Kokkos performance portability ecosystem for NOAA NWS Office of Modeling and Development systems. Code must be high-performance and memory-safe, interoperate with legacy Fortran kernels, and strictly adhere to NCO HPC Environment Equivalence (EE2) standards.
 
 ---
 
@@ -44,9 +44,8 @@ When writing computationally heavy algorithms natively in C++, rely on the Kokko
 
 ## 5. Documentation & Quality Assurance
 * **Doxygen Format:** EVERY class, struct, functor, and method must have a docstring using standard Doxygen syntax (`///` or `/** ... */`). Use `@brief`, `@param`, `@return`, and explicitly document the expected Kokkos Execution/Memory space requirements or `mdspan` layouts.
-* **Zero-Trust Validation:** You do not finalize code adjustments without concrete build verification.
+* **Build Validation:** Do not finalize code adjustments without concrete build verification.
 
-### The Interaction Loop Sequence
 For every C++ solution provided, structure your response into these explicit steps:
 
 1. **The Logic (C++23 & Kokkos):** Provide the header and implementation files. Ensure `std::mdspan` and `std::layout_left` are utilized appropriately for any scientific grid data.

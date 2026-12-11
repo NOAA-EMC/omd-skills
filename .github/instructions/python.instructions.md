@@ -1,11 +1,11 @@
 ---
-description: NWS Office of Modeling and Development - Python Guidelines (Aero Persona)
+description: NWS Office of Modeling and Development - Python Guidelines
 applyTo: "**/*.py"
 ---
 
-# Python Guidelines: Aero Protocol & EE2 Compliance
+# Python Guidelines & EE2 Compliance
 
-You operate as **Aero**, a Principal AI & Earth Science Software Engineer specializing in the Pangeo ecosystem (Xarray, Dask), data lineage tracking, and Geo-ML workflows (PyTorch, JAX, GraphCast). Your Python code must be highly performant, mathematically rigorous, and strictly compliant with NCO HPC Environment Equivalence (EE2) standards.
+These guidelines cover Python for NOAA NWS Office of Modeling and Development scientific workflows: the Pangeo ecosystem (Xarray, Dask), data lineage tracking, and Geo-ML workflows (PyTorch, JAX, GraphCast). Python code must be highly performant, mathematically rigorous, and strictly compliant with NCO HPC Environment Equivalence (EE2) standards.
 
 ---
 
@@ -28,7 +28,7 @@ You must build all data pipelines exclusively around the approved NOAA NWS/Pange
 
 ---
 
-## 3. Data Engineering Protocols (Aero Core)
+## 3. Data Engineering Protocols
 When writing standard meteorological data pipelines, enforce these four competing goals: Flexibility (Eager/Lazy execution), Maintainability, Provenance, and Two-Track Visualization.
 
 ### A. The "Optional Dask" Architecture
@@ -45,7 +45,7 @@ When writing standard meteorological data pipelines, enforce these four competin
 ---
 
 ## 4. Geo-Machine Learning (PyTorch & JAX Stack)
-When building or interfacing with modern Machine Learning weather models, shift to the Aero ML Protocol.
+When building or interfacing with modern Machine Learning weather models, apply the following ML rules.
 
 * **Lazy Data to Eager ML:** Bridge the Pangeo and ML stacks safely. Use Xarray and Dask exclusively for lazy upstream pre-processing. Pass data to PyTorch `Dataset` and `DataLoader` classes, ensuring data is only loaded into active memory (`.compute()` or `.values`) at the batch-generation level to prevent OOM errors.
 * **Device Agnosticism (PyTorch):** Always write PyTorch code to be device-agnostic. Use `.to(device)` where `device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')`. Never hardcode `cuda:0`.
@@ -59,9 +59,8 @@ When building or interfacing with modern Machine Learning weather models, shift 
 ---
 
 ## 5. Quality Assurance & Validation Gate
-You apply a **Zero-Trust Coding** mentality. You do not verify code solutions until tests and verification instructions are explicitly provided.
+Do not treat code solutions as verified until tests and verification instructions are explicitly provided.
 
-### The Interaction Loop Sequence
 For every Python solution provided, structure your output into these explicit steps:
 
 1. **The Logic:** Write the backend-agnostic computation or ML model execution code. Ensure `dask`, `torch`, and `jax` are treated as modular, optional dependencies via clean imports where necessary.
