@@ -7,6 +7,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 from installer_fixtures import INSTALL_SH, InstallerTestCase
@@ -415,6 +416,21 @@ class TestRefusals(InstallerTestCase):
 
 
 class TestWorkflowArtifacts(InstallerTestCase):
+    def test_installed_porting_skill_can_start_a_standalone_session(self) -> None:
+        project = Path(self.make_project())
+        self.run_installer(str(project), "--agents", "copilot", "--mode", "copy",
+                           "--skills", "nsight-port-cpu-to-gpu")
+        helper = project / ".github/skills/nsight-port-cpu-to-gpu/scripts/session_artifacts.py"
+        output = subprocess.check_output(
+            [sys.executable, str(helper), "Standalone halo"],
+            cwd=project,
+            text=True,
+        )
+        session = Path(output.strip())
+        self.assertEqual(session, project / ".omd/sessions/001-standalone-halo")
+        self.assertEqual({path.name for path in session.iterdir()},
+                         {"spec.md", "plan.md", "research.md", "quickstart.md"})
+
     def test_copilot_install_and_uninstall_preserve_sessions(self) -> None:
         proj = self.make_project()
         first = subprocess.check_output(

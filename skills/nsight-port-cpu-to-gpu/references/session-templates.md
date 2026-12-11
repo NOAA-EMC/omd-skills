@@ -10,8 +10,8 @@ in workflow order. Keep requirement and task IDs stable as the plan changes.
 - **Requirements** · Give each requirement an ID such as `FR-001`. Describe the
   behavior to preserve and include important edge cases, inputs and outputs.
 - **Success criteria** · Give each a stable `SC-001` ID. Specify the reference,
-  metric, threshold, workload and tested configuration. Record how to verify
-  criteria ChiefPort cannot evaluate directly.
+  metric, threshold, workload, tested configuration, and local verification
+  procedure for each criterion.
 - **Assumptions** · Record unknowns that could change scope or acceptance.
 
 ## research.md
@@ -56,9 +56,9 @@ prerequisites ahead of dependent kernels, and make integration explicit.
 ```
 
 Mark an edit or test task complete only after its own completion condition.
-Use ChiefPort's accepted evidence to close the linked verification task if it
-also meets the spec target. Leave failed or unverified checks open. ChiefPort's
-kernel checklist remains available as a separate progress view.
+Close verification tasks when recorded project evidence meets the spec target.
+If a ChiefPort campaign is linked, cite any accepted evidence that meets that
+same target. Leave failed or unverified checks open.
 
 ## Checkpoint and final reports
 
@@ -67,8 +67,8 @@ kernel checklist remains available as a separate progress view.
   under the same workload. Show tradeoffs and run variability when available.
 - **Precision and acceptance evidence** · For each relevant criterion, report
   the observed value, target, and evidence location. Use **Passed**, **Failed**,
-  **Unverified**, or **Deferred** with a reason. Include ChiefPort's results
-  for mapped metrics and cite separate evidence for other criteria.
+  **Unverified**, or **Deferred** with a reason. Cite the matching ChiefPort
+  results for linked metrics when available.
 - **Future considerations and decision** · Summarize unresolved risks,
   deferred work, and the decision needed at this boundary.
 

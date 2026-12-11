@@ -113,6 +113,10 @@ omd-skills session "Halo exchange" --project .
 /path/to/omd-skills/install.sh session "Halo exchange" --project .
 ```
 
+A standalone installation of the porting skill can instead run its bundled
+`scripts/session_artifacts.py` with Python and the same name and `--project`
+arguments. It does not require an MCP server or an installer command on PATH.
+
 The command prints the path, for example `.omd/sessions/001-halo-exchange/`,
 and seeds `spec.md`, `plan.md`, `research.md`, and `quickstart.md`. Resume by reusing
 that folder. Record checkpoint summaries as `checkpoint-001.md` and so on.

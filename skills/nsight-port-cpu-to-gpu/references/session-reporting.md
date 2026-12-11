@@ -1,15 +1,23 @@
-# ChiefPort session artifacts and review
+# OMD port session artifacts and review
 
 ## Artifact location
 
-For a new workflow, use the ChiefPort `artifact_dir` when the server provides
-one. Otherwise run `omd-skills session "short name" --project .` and use the
-returned folder under `.omd/sessions/`. Reuse it on resume. Save the Mermaid
-plan and ordering rationale to `plan.md`, evidence and alternatives to
-`research.md`, and reproducible commands or prerequisites to `quickstart.md`.
-Save user-facing summaries as numbered checkpoint Markdown files and a final
-`report.md`. When ChiefPort contributes files to a shared folder, reference
-its `chiefport-*.md` outputs in the combined review.
+The skill runs the complete workflow with project tools and local evidence.
+ChiefPort is optional. Start a session before selecting targets and store the
+project-relative artifact path as `session_artifact_dir` in the existing
+`.nsight-ai-port/progress.json`. Reuse the saved folder on resume. If an
+older in-progress run has no saved path, allocate one and link any existing
+evidence. The bundled helper needs only Python 3.8+ and works from a copied
+or symlinked skill:
+
+```sh
+python3 /path/to/installed/nsight-port-cpu-to-gpu/scripts/session_artifacts.py "short name" --project .
+```
+
+If installed, `omd-skills session "short name" --project .` calls the same
+helper. Save workflow documents under the printed `.omd/sessions/` path.
+Keep raw profiles, benchmark results, and correctness logs in the existing
+artifact layout. Cite their exact paths and scopes from the review.
 
 ## Session documents
 
@@ -20,8 +28,10 @@ verification and review.
 
 ## Research before the campaign plan
 
-Allocate the session folder before selecting kernels. Share an opening workflow
-overview with the target queue marked pending. Use
+Allocate the session folder before selecting kernels. In `plan.md`, record and
+share the opening workflow, including the profile window to capture, how the
+skill will map dependencies, and the planned approval and verification points.
+Mark the target queue pending until research supports it. Use
 [planning from trace](../orchestrators/nsys/references/planning-from-trace.md)
 to collect representative profile evidence and map hot ranges to source.
 
@@ -58,10 +68,14 @@ validation resources have been accounted for. Give workers separate worktrees
 and build/output directories. Treat shared build edits and integration as
 serial steps, and serialize timing on shared hardware. Keep unknown scopes
 serial until research resolves them. Present this plan under the existing OMD
-plan approval gate.
+plan approval gate. Once approved, turn the steps into `tasks.md` checkboxes
+with stable IDs, prerequisites, and criterion IDs before starting edits.
 
-Discover installed ChiefPort schemas. After plan approval, pass the approved
-queue, checkpoint policy and batch size to `init_campaign`. When available,
+## Optional ChiefPort integration
+
+If the user requests a linked ChiefPort campaign or the selected workflow
+requires one, discover its installed schemas. After plan approval, pass the
+approved queue, checkpoint policy and batch size to `init_campaign`. When available,
 pass `artifact_dir`, `queue_rationale`, `kernel_plan`, `kernel_dependencies`
 (each target mapped to queued prerequisites), `kernel_files` (edit scopes),
 and `parallel_groups` (groups of consecutive independent kernels). Map
@@ -73,34 +87,40 @@ Use `export_port_plan` on resume. When new evidence changes the order, update
 research first, then revise the plan under the existing approval rules.
 Use `revise_port_plan` for changes within the approved kernel set.
 
-## Kernel checklist
+## Execution and review with local evidence
 
-The skill owns the detailed `tasks.md`. Allocate the shared folder before
-initializing ChiefPort so its generated `chiefport-tasks.md` can coexist
-with that execution list. Use the returned `tasks_path` for kernel progress.
-ChiefPort maintains one checkbox per kernel in plan order, including serial
-steps and parallel groups. Submit final evidence to update kernel progress.
-Use the spec target and its accepted measurement to decide whether to close
-the linked verification task.
-On resume, use `get_campaign_status` for durable progress and
-`sync_campaign_tasks` to rebuild a missing or stale checklist. Keep other
-OMD work, such as profiling setup or shared build integration, in the round
-plan and its progress record.
+Use the skill's `porting_plan.json` and `progress.json` to choose and track
+approved work. Use the detailed `tasks.md` for action-level progress. Close
+an edit task when the edit and its listed checks are done. Close a criterion
+task only when its actual project test or benchmark meets the spec target.
+Persist criterion results in `progress.json` under `acceptance_results`, keyed
+by spec ID. Record the tested revision, workload and configuration, observed
+value and unit, threshold, status, and evidence path. Use **Failed** for observed misses,
+**Unverified** when evidence is absent or incomparable, and **Deferred** when
+the work is explicitly postponed. Reopen dependent tasks and invalidate stale
+results if source or test scope changes.
 
-When the tool schema lacks checklist support or ChiefPort is unavailable,
-maintain a local `tasks.md` grouped by the same sequence. Check off a kernel
-only after its required correctness and performance evidence is accepted.
-Reconcile it with the saved round progress on resume and reopen items if
-verification is reset.
+Use the locally persisted `checkpoint_pending` and existing checkpoint policy.
+At each due review, write a single numbered `checkpoint-NNN.md` from the
+recorded results and this round's task changes. Retain the same filename when
+resuming a pending review. For final review, write `report.md` covering every
+criterion. If the final review is also the last checkpoint, use one report.
+Follow the existing approval rules. A task or criterion result never counts
+as user approval.
 
-After each completed session, inspect `get_campaign_status`. While
-`checkpoint_pending` is false, continue approved work and keep full
-`export_report` output for diagnostics on demand. When pending, present
-`review_report` once and wait for explicit user approval before calling
-`acknowledge_checkpoint`. In round mode, call `request_round_checkpoint` at
-assessment unless a checkpoint is already pending. Combine the ChiefPort
-report with the OMD assessment in one review, adding GPU-active percentage,
-timeline whitespace, workload wall-time change, and next-round candidates.
-At campaign completion, use the final campaign report for that review. With
-older ChiefPort versions, build the same summary from session exports at the
-review boundary. Use existing assigned sessions on resume.
+## Reconcile ChiefPort evidence when connected
+
+Use the same session folder and detailed `tasks.md`. ChiefPort's separate
+`chiefport-tasks.md` and accepted evidence can corroborate local results.
+Use `get_campaign_status` and `sync_campaign_tasks` to reconcile those
+kernel statuses after resuming. Record each linked criterion result in the
+local acceptance record. A ChiefPort gate pass and the project's stricter
+criterion can have different outcomes.
+
+For linked campaigns, check ChiefPort's pending status after each completed
+session and honor pending approval across both systems. In round mode, call
+`request_round_checkpoint` at assessment if one is not already pending.
+Combine the ChiefPort report and the OMD assessment in one review, citing
+`chiefport-*.md` within the OMD report. Acknowledge each pending checkpoint
+only after explicit user approval. Keep full session exports available for
+diagnostics.

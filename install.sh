@@ -41,7 +41,7 @@ CATALOG_ROOT="$SCRIPT_DIR"
 TOOLS_DIR="$CATALOG_ROOT/tools/installer"
 if [ "${1:-}" = session ]; then
   shift
-  exec python3 "$TOOLS_DIR/session_artifacts.py" "$@"
+  exec python3 "$CATALOG_ROOT/skills/nsight-port-cpu-to-gpu/scripts/session_artifacts.py" "$@"
 fi
 SKILLS_SRC="$CATALOG_ROOT/skills"
 INSTR_SRC="$CATALOG_ROOT/.github/instructions"
