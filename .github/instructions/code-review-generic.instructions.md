@@ -8,12 +8,6 @@ excludeAgent: ["coding-agent"]
 
 Comprehensive code review guidelines for GitHub Copilot that can be adapted to any project. These instructions follow best practices from prompt engineering and provide a structured approach to code quality, security, testing, and architecture review, with per-language guidance for C, C++, Fortran, Python, and Bash.
 
-> **Reviewing a pull request?** This file holds the passive per-language checks
-> that load while editing. For an end-to-end review of an opened pull request
-> (pinned revisions, existing-comment triage, CI false-confidence checks, and a
-> draft review payload) use the
-> [`pr-review` skill](../../skills/code-review/pr-review/SKILL.md).
-
 ## Review Language
 
 When performing a code review, respond in **English** (or specify your preferred language).
@@ -169,6 +163,7 @@ end module discounts
 def calc(x, y):
     return y * 0.15 if x > 100 else y * 0.10
 
+
 # ✅ GOOD: named constants, type hints, keyword-only where order is ambiguous
 PREMIUM_THRESHOLD_USD = 100.0
 PREMIUM_DISCOUNT_RATE = 0.15
@@ -202,6 +197,7 @@ def process_user(user_id):
         user.process()
     except:
         pass
+
 
 # ✅ GOOD: Explicit error handling
 def process_user(user_id):
@@ -424,7 +420,7 @@ When performing a code review, verify that tests are a deliberate part of the ch
 - **Independence and determinism**: no order dependence, no wall-clock or network reliance, fixed seeds for randomness, temporary files in a scratch directory
 - **Mock at the boundary**: mock external services and filesystems; never mock the logic under test
 - **Numerical honesty**: compare floating-point results with a documented tolerance (`rtol`/`atol`) or bit-reproducibility against a baseline — never with `==`
-- **Parallel and accelerator parity**: when supported, compare results between the serial build and the threaded/MPI/GPU build and across rank and thread counts using appropriate tolerances
+- **Parallel and accelerator parity**: results must match between the serial build and the threaded/MPI/GPU build, and across rank and thread counts
 - **CI enforcement**: tests run in CI on every supported compiler/interpreter version, with warnings-as-errors and, where feasible, a sanitizer build; a failing test blocks merge
 
 ### Examples
@@ -466,9 +462,9 @@ TEST(DiscountTest, AppliesStandardRateBelowPremiumThreshold) {
 
 **Fortran**
 
-- Use the project’s documented build and test commands; for new OMD projects CMake is the usual default when suitable. Alternatives include fpm or a framework: pFUnit (JUnit-style, CMake, MPI-aware), test-drive, or FRUIT; `pytest-fortran` fits teams already living in pytest
+- Use `fpm test` (test executables under `test/`, non-zero exit = failure) or a framework: pFUnit (JUnit-style, CMake, MPI-aware), test-drive, or FRUIT; `pytest-fortran` fits teams already living in pytest
 - Legacy/monolithic codes without a unit-test seam require a **golden-file regression test**: run on a fixed input set, compare against a baseline with documented tolerance, plus a bit-reproducibility check at the same rank count
-- Debug/test builds should enable supported bounds, floating-point, and traceback diagnostics appropriate to the compiler; use the project’s verified flags and test numerical behavior in the production configuration as well
+- Debug/test builds must use `-fcheck=all` (bounds, do, mem, pointer, recursion), `-ffpe-trap=invalid,zero,overflow`, `-warn`, `-traceback` (oneAPI: `-check all -fpe0 -traceback`); tests run against such a build, not only the optimized `-O3 -ffast-math` production build
 - MPI code is tested at `-np 1`, `-np 2`, and a non-square/decomposed rank count, and compared against the serial result
 - Coverage via `gfortran -fprofile-arcs -ftest-coverage` with `gcov`/`gcovr` (line coverage only)
 
@@ -617,7 +613,7 @@ std::string out_path(const std::string &stem) { return stem + ".out"; }
 **Build and tooling**
 
 - Consistent free-form source, file suffixes, and compile flags; interfaces for any `bind(C)` boundary checked against the C declaration
-- Debug/test builds use compiler-supported bounds and floating-point diagnostics; optimized builds must not add `-ffast-math`/`-Ofast` unless the numerical tolerance impact is reviewed and accepted
+- Debug/test builds use `-fcheck=all -ffpe-trap=invalid,zero,overflow -warn all -traceback`; optimized builds must not add `-ffast-math`/`-Ofast` unless the numerical tolerance impact is reviewed and accepted
 
 #### Examples
 
@@ -715,8 +711,11 @@ def load_profiles(paths, results=[]):
             print("failed")
     return results
 
+
 # ✅ GOOD: typed, safe loader, context manager, explicit errors
-def load_profiles(paths: Sequence[Path], *, dtype: np.dtype = np.float64) -> list[np.ndarray]:
+def load_profiles(
+    paths: Sequence[Path], *, dtype: np.dtype = np.float64
+) -> list[np.ndarray]:
     profiles: list[np.ndarray] = []
     for path in paths:
         try:
@@ -737,6 +736,7 @@ def scale(arr, factor):
         for j in range(arr.shape[1]):
             arr[i, j] = arr[i, j] * factor
     return arr
+
 
 # ✅ GOOD: vectorized, no in-place surprise on a caller's view
 def scale(arr: np.ndarray, factor: float) -> np.ndarray:
