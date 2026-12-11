@@ -11,22 +11,45 @@ Save user-facing summaries as numbered checkpoint Markdown files and a final
 `report.md`. When ChiefPort contributes files to a shared folder, reference
 its `chiefport-*.md` outputs in the combined review.
 
+## Research before the campaign plan
+
+Allocate the session folder before selecting kernels. Share an opening workflow
+overview with the target queue marked pending. Use
+[planning from trace](../orchestrators/nsys/references/planning-from-trace.md)
+to collect representative profile evidence and map hot ranges to source.
+
+Complete `research.md` before proposing a kernel queue:
+
+1. Record the active workload, profile window, trace paths, symbol-to-source
+   matches, and measurement gaps. Label source-only findings as hypotheses.
+2. Classify candidates as translation targets, prerequisites or shared
+   utilities, or deferred work. For each target, identify the specific
+   producer, consumer, shared layout, or validation dependency that affects
+   porting order. A runtime call by itself does not require both routines to
+   become targets.
+3. Record each ordering decision with **Decision**, **Rationale and evidence**,
+   and **Alternatives considered**. Compare hotspot order against dependency
+   order. Among independent ready targets, prioritize measured impact and an
+   available reference test. Record unresolved questions and the check needed
+   to answer each one.
+4. End with the recommended queue and a Mermaid dependency diagram. Defer
+   targets whose identity, correctness reference, or prerequisite is unresolved.
+   Keep approval for any profiling or instrumentation that needs it.
+
 ## Campaign plan and review
 
-For a ChiefPort campaign, discover the installed tool schemas first. Pass the
-checkpoint policy and batch size at creation, and assign each session its
-queued `kernel_name`. Share an opening Mermaid workflow and explain why the
-baseline, audit, correctness, and performance gates run in that order. If
-targets still need trace evidence, label the queue as pending and finish the
-Phase 1 plan before assigning kernels. Keep `porting_plan.json` as the round
-plan and follow its existing approval gate.
+Derive the Mermaid `plan.md`, `porting_plan.json`, and validation
+`quickstart.md` from the research. Link the decision records rather than
+repeating them. Present the plan under the existing OMD plan approval gate.
 
-When supported, pass `queue_rationale` and `kernel_plan` to `init_campaign`
-using the selected targets and their evidence requirements. Pass an existing session folder as `artifact_dir` when supported. Present its
-`port_plan` (including the Mermaid diagram) in the same plan review. On resume,
-retrieve it with `export_port_plan`. Use `revise_port_plan` if trace evidence
-changes the order or notes for the same approved kernel set. Changes in scope
-still require the normal OMD Skills plan approval.
+Discover installed ChiefPort schemas. After plan approval, pass the approved
+queue, checkpoint policy and batch size to `init_campaign`. When available,
+pass `artifact_dir`, `queue_rationale`, `kernel_plan`, and
+`kernel_dependencies` (each target mapped to its queued prerequisites).
+Keep the selected profile evidence for ChiefPort's baseline and hotspot gates.
+Use `export_port_plan` on resume. When new evidence changes the order, update
+research first, then revise the plan under the existing approval rules.
+Use `revise_port_plan` for changes within the approved kernel set.
 
 After each completed session, inspect `get_campaign_status`. While
 `checkpoint_pending` is false, continue approved work and keep full

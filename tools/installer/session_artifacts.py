@@ -52,7 +52,7 @@ def main():
         folder = allocate_session(args.project, args.name)
         for filename, content in {
             "plan.md": "# Plan\n\nRecord the workload, stage order, rationale, acceptance checks, and review cadence.\n",
-            "research.md": "# Research\n\nRecord the evidence, hypotheses, alternatives, and open questions.\n",
+            "research.md": "# Research\n\nRecord workload and evidence, then document each decision, rationale, alternatives, and open questions. For a kernel port, finish with dependencies and the recommended queue before drafting the plan.\n",
             "quickstart.md": "# Quickstart\n\nRecord inputs, prerequisites, and how to reproduce baseline and verification runs.\n",
         }.items():
             (folder / filename).write_text(content, encoding="utf-8")

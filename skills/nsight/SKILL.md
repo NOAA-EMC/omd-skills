@@ -38,8 +38,9 @@ Whenever the user asks to port, modernize, or accelerate a Fortran subroutine or
 
 1. **Discover or Initialize First**:
    - Call `chiefport-mcp:list_sessions` (and `list_campaigns` for multi-kernel modules) first so resumed conversations pick up existing work instead of duplicating sessions.
-   - If starting fresh, call `init_session` for standalone work. For shared multi-kernel work, initialize the campaign, present its `port_plan` when available, then initialize each assigned session under the approved plan. If profiling is needed to select the queue, first present the workflow with targets pending.
-   - When supported by the installed schema, pass `queue_rationale` and `kernel_plan` from the approved work plan. Use `export_port_plan` on resume.
+   - If starting fresh, call `init_session` for standalone work. For shared multi-kernel work, collect representative trace evidence and map candidate kernels to source before fixing the queue. In `research.md`, record each ordering decision, evidence, rationale, alternatives, and unresolved prerequisites. Put dependencies ahead of their consumers and use measured impact to prioritize independent kernels.
+   - Present the plan derived from research under the project's approval rules. Initialize the campaign with that queue, then initialize its assigned sessions.
+   - When supported by the installed schema, pass `queue_rationale`, `kernel_plan`, and `kernel_dependencies` from the approved work plan. Use `export_port_plan` on resume.
 2. **Never Edit C++/Fortran Code Early**:
    - Do **not** write or edit ported C++/Kokkos files until `chiefport-mcp` advances the session to `translation` (Stages 1-3—`baseline`, `hotspot`, and `interop_audit`—must pass first).
 3. **Prefer Zero-Trust JSON / JSONL Over Self-Reported Numbers**:
