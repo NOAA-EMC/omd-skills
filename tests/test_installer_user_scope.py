@@ -100,3 +100,67 @@ class UserScopeTestCase(InstallerTestCase):
         home = self.make_home()
         self.run_user(home, "--agents", "codex", *self.DOM,
                       env={"CODEX_HOME": home + "/elsewhere"}, check_rc=3)
+
+
+class UserScopeLifecycleTestCase(UserScopeTestCase):
+    def test_refresh_after_catalog_change(self) -> None:
+        home = self.make_home()
+        cat = self.make_catalog_copy()
+        self.run_user(home, "--agents", "claude", "--mode", "copy", *self.DOM,
+                      install_sh=cat / "install.sh")
+        f = cat / ".github/instructions/ee2-standards.instructions.md"
+        f.write_text(f.read_text() + "\nrefresh-marker\n")
+        p = self.run_user(home, "--agents", "claude", "--mode", "copy", *self.DOM,
+                          install_sh=cat / "install.sh")
+        self.assertIn("refreshed", p.stdout)
+        self.assertIn("refresh-marker", (Path(home) / ".claude/CLAUDE.md").read_text())
+
+    def test_local_edit_protected_non_interactive(self) -> None:
+        home = self.make_home()
+        self.run_user(home, "--agents", "copilot", "--mode", "copy", *self.DOM)
+        dst = Path(home) / ".copilot/instructions/ee2-standards.instructions.md"
+        dst.write_text(dst.read_text() + "\nmy local edit\n")
+        p = self.run_user(home, "--agents", "copilot", "--mode", "copy", *self.DOM,
+                          check_rc=3)
+        self.assertIn("skipped-local-edit", p.stdout)
+        self.assertIn("my local edit", dst.read_text())
+
+    def test_uninstall_shared_skills_untag(self) -> None:
+        home = self.make_home()
+        self.run_user(home, "--agents", "codex,gemini", "--mode", "copy", *self.DOM)
+        self.run_user(home, "--agents", "codex", "--uninstall")
+        entries = self.lock_entries(home)
+        shared = [e for e in entries
+                  if e["type"] == "skill" and e["path"].startswith(".agents/skills/")]
+        self.assertTrue(shared)
+        for e in shared:
+            self.assertEqual(e["agents"], ["gemini"])
+        self.assertFalse((Path(home) / ".codex/AGENTS.md").exists())
+        self.assertTrue((Path(home) / ".gemini/GEMINI.md").is_file())
+        self.run_user(home, "--agents", "all", "--uninstall")
+        self.assertFalse((Path(home) / ".ompd").exists())
+        self.assertFalse((Path(home) / ".agents/skills").exists())
+
+    def test_foreign_ompd_refused(self) -> None:
+        home = self.make_home()
+        ompd = Path(home) / ".ompd"
+        ompd.mkdir()
+        (ompd / "foreign.txt").write_text("not ours\n")
+        self.run_user(home, "--agents", "claude", *self.DOM, check_rc=3)
+        self.assertTrue((ompd / "foreign.txt").is_file())
+
+    def test_destination_inside_catalog_refused(self) -> None:
+        home = self.make_home()
+        cat = self.make_catalog_copy()
+        # Make the catalog root BE ~/.claude so the managed skills destination
+        # (~/.claude/skills) sits inside the catalog tree.
+        inside = Path(home) / ".claude"
+        cat.rename(inside)
+        p = self.run_user(home, "--agents", "claude", *self.DOM,
+                          install_sh=inside / "install.sh", check_rc=3)
+        self.assertIn("is inside the catalog", p.stderr)
+
+    def test_uninstall_without_record_is_noop(self) -> None:
+        home = self.make_home()
+        p = self.run_user(home, "--agents", "all", "--uninstall")
+        self.assertIn("no install record", p.stdout)
