@@ -20,6 +20,7 @@ _USAGE_HINT = (
     "usage: omd-skills [--agents LIST] [--mode copy|symlink] [--project DIR]\n"
     "                [--scope project|user] [--domains LIST] [--no-interactive]\n"
     "                [--list] [uninstall]\n"
+    "       omd-skills session NAME [--project DIR]\n"
     "run 'omd-skills --help' for details"
 )
 

@@ -61,7 +61,7 @@ instructions for your agents:
 ```
 
 Install globally for every agent on the machine (user-level instructions and
-skills under `$HOME`; record at `~/.ompd/`):
+skills under `$HOME`; record at `~/.omd/`):
 
 ```bash
 /path/to/omd-skills/install.sh --scope user --agents all --mode copy
@@ -80,7 +80,7 @@ omd-skills --agents all --mode copy
 Interactive runs detect which agents a project uses and ask before placing
 anything; `--agents`, `--domains`, and `--no-interactive` cover scripting.
 `install.sh --list` previews the catalog. Installs are recorded in the
-project's `.ompd/omd-skills.lock`, so a later re-run refreshes only changed
+project's `.omd/omd-skills.lock`, so a later re-run refreshes only changed
 material, protects files you edited locally, and `--uninstall` removes (or
 partially removes) exactly what was installed. See
 [docs/agent-install.md](docs/agent-install.md) for the per-agent layout, the
@@ -127,6 +127,14 @@ review. If a newly installed skill is not noticed immediately, follow the client
 refresh behavior.
 
 
+### Performance and scientific Python
+
+Choose `nsight` to collect CPU or NVIDIA GPU profiles, `hpc-cpp-perf` to
+diagnose and optimize C++/Kokkos/MPI, `nsight-port-cpu-to-gpu` for an
+application-level GPU port, or `dask` for Dask/Xarray performance. The
+[performance workflow guide](docs/using-skills.md#choose-a-performance-workflow)
+describes the inputs and tool requirements for each.
+
 ### Discovery Helper
 - `skill-search` — Discover and explore available skills by capability
 
@@ -144,7 +152,9 @@ omd-skills/
 │   ├── SKILL.md
 │   └── scripts/skill_search.py
 ├── skills/
+│   ├── chiefport/SKILL.md
 │   ├── code-review/  # pr-review (1)
+│   ├── dask/SKILL.md
 │   ├── doc-maintenance/SKILL.md
 │   ├── documentation-skills/  # diataxis-docs, doxygen-zensical, mermaid-diagrams, sphinx-to-zensical, zensical, zensical-ci-pages (6)
 │   ├── git-commit/SKILL.md
@@ -154,6 +164,7 @@ omd-skills/
 │   ├── github-actions-runtime-upgrade-conventions/SKILL.md
 │   ├── github-issues/SKILL.md
 │   ├── github-release/SKILL.md
+│   ├── hpc-cpp-perf/SKILL.md
 │   ├── hpc-skills/  # pbs, rdhpcs-cloud, rdhpcs-gaea, rdhpcs-hera, rdhpcs-hercules, rdhpcs-mercury, rdhpcs-orion, rdhpcs-ppan, rdhpcs-ursa, slurm (10)
 │   ├── literature-search/SKILL.md
 │   ├── nsight/SKILL.md

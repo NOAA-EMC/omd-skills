@@ -7,12 +7,13 @@
 # Copilot instruction files, translated Cursor .mdc rules, or a managed block in
 # CLAUDE.md / AGENTS.md / GEMINI.md. Re-running refreshes and prunes stale
 # entries; uninstall removes exactly what was installed. Installer state lives
-# in <project>/.ompd/ (nothing else outside the managed paths is touched).
+# in <project>/.omd/ (nothing else outside the managed paths is touched).
 #
 # Usage:
 #   ./install.sh [install] [options] [DOMAIN|SKILL ...]
 #   ./install.sh uninstall [options]
 #   ./install.sh list
+#   ./install.sh session NAME [--project PATH]
 #
 # Options:
 #   --agents LIST        comma list of {claude,codex,opencode,gemini,cursor,
@@ -41,6 +42,10 @@ NL="
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 CATALOG_ROOT="$SCRIPT_DIR"
 TOOLS_DIR="$CATALOG_ROOT/tools/installer"
+if [ "${1:-}" = session ]; then
+  shift
+  exec python3 "$CATALOG_ROOT/skills/nsight-port-cpu-to-gpu/scripts/session_artifacts.py" "$@"
+fi
 SKILLS_SRC="$CATALOG_ROOT/skills"
 INSTR_SRC="$CATALOG_ROOT/.github/instructions"
 
@@ -270,15 +275,15 @@ if [ "$SCOPE" = project ]; then
   esac
 fi
 
-OMPD_DIR="$PROJECT_CANON/.ompd"
-LOCK_FILE="$OMPD_DIR/omd-skills.lock"
-STAGE_DIR="$OMPD_DIR/omd-skills.lock.d"
-export OMPD_DIR LOCK_FILE STAGE_DIR
+OMD_DIR="$PROJECT_CANON/.omd"
+LOCK_FILE="$OMD_DIR/omd-skills.lock"
+STAGE_DIR="$OMD_DIR/omd-skills.lock.d"
+export OMD_DIR LOCK_FILE STAGE_DIR
 
 # Adopt an install record left by the pre-rename release (rename-once, so the
 # per-path hashes and staging tree stay valid; nothing is written under the
 # legacy names). See lock_migrate_legacy in tools/installer/record.sh.
-# The foreign-state check runs first: a .ompd that is not ours must neither be
+# The foreign-state check runs first: a .omd that is not ours must neither be
 # adopted nor have its legacy-looking record moved out from under its owner.
 lock_refuse_foreign
 lock_migrate_legacy
@@ -608,7 +613,7 @@ PFEF
 
 # ---------------------------------------------------------------------------
 # Install orchestration (deferred writes: all planning/preflight above, only
-# apply below touches the project besides our .ompd state)
+# apply below touches the project besides our .omd state)
 # ---------------------------------------------------------------------------
 do_install() {
 
@@ -789,7 +794,7 @@ BLKS
 # Desired rows -> apply + lock entries. Order: prune stale first so a dest
 # freed by pruning is not clobbered, then apply desired rows.
 # ---------------------------------------------------------------------------
-mkdir -p "$OMPD_DIR" "$STAGE_DIR" || die "cannot create state dir under $OMPD_DIR (project not writable?)" 3
+mkdir -p "$OMD_DIR" "$STAGE_DIR" || die "cannot create state dir under $OMD_DIR (project not writable?)" 3
 LOCK_NEW="$TMPB/lock.new"
 : > "$LOCK_NEW"
 SKIPPED_LOCAL=0

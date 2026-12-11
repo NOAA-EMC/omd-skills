@@ -74,7 +74,7 @@ class UserScopeTestCase(InstallerTestCase):
         self.assertFalse((root / ".cursor/rules").exists())
         self.assertIn("cursor: user rules live in the Cursor settings UI", p.stdout)
         # record lives under HOME
-        self.assertTrue((root / ".ompd/omd-skills.lock").is_file())
+        self.assertTrue((root / ".omd/omd-skills.lock").is_file())
 
     def test_scope_user_rejects_project_flag(self) -> None:
         home = self.make_home()
@@ -138,16 +138,16 @@ class UserScopeLifecycleTestCase(UserScopeTestCase):
         self.assertFalse((Path(home) / ".codex/AGENTS.md").exists())
         self.assertTrue((Path(home) / ".gemini/GEMINI.md").is_file())
         self.run_user(home, "--agents", "all", "--uninstall")
-        self.assertFalse((Path(home) / ".ompd").exists())
+        self.assertFalse((Path(home) / ".omd").exists())
         self.assertFalse((Path(home) / ".agents/skills").exists())
 
-    def test_foreign_ompd_refused(self) -> None:
+    def test_foreign_omd_refused(self) -> None:
         home = self.make_home()
-        ompd = Path(home) / ".ompd"
-        ompd.mkdir()
-        (ompd / "foreign.txt").write_text("not ours\n")
+        omd = Path(home) / ".omd"
+        omd.mkdir()
+        (omd / "foreign.txt").write_text("not ours\n")
         self.run_user(home, "--agents", "claude", *self.DOM, check_rc=3)
-        self.assertTrue((ompd / "foreign.txt").is_file())
+        self.assertTrue((omd / "foreign.txt").is_file())
 
     def test_destination_inside_catalog_refused(self) -> None:
         home = self.make_home()
