@@ -63,6 +63,22 @@ Use `export_port_plan` on resume. When new evidence changes the order, update
 research first, then revise the plan under the existing approval rules.
 Use `revise_port_plan` for changes within the approved kernel set.
 
+## Kernel checklist
+
+For a ChiefPort campaign, use the `tasks_path` returned from initialization.
+ChiefPort maintains one checkbox per kernel in plan order, including serial
+steps and parallel groups. Submit final evidence to check off a kernel.
+On resume, use `get_campaign_status` for durable progress and
+`sync_campaign_tasks` to rebuild a missing or stale checklist. Keep other
+OMD work, such as profiling setup or shared build integration, in the round
+plan and its progress record.
+
+When the tool schema lacks checklist support or ChiefPort is unavailable,
+maintain a local `tasks.md` grouped by the same sequence. Check off a kernel
+only after its required correctness and performance evidence is accepted.
+Reconcile it with the saved round progress on resume and reopen items if
+verification is reset.
+
 After each completed session, inspect `get_campaign_status`. While
 `checkpoint_pending` is false, continue approved work and keep full
 `export_report` output for diagnostics on demand. When pending, present
