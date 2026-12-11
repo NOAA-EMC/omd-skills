@@ -248,14 +248,8 @@ target until the user explicitly agrees. Clear pending and reset the counter
 only after approval; if the user stops, leave pending set for resume. A final
 partial batch also requires review.
 
-For a ChiefPort campaign, pass the checkpoint and batch size at creation and
-assign each session its queued `kernel_name`. After each completed session,
-export its report and inspect `get_campaign_status`. Treat ChiefPort's
-`checkpoint_pending` as authoritative for campaign kernel/batch boundaries;
-never start or advance another session while it is pending. Only after the
-user explicitly approves, call `acknowledge_checkpoint`. For round checkpoints,
-call `request_round_checkpoint` at assessment and acknowledge after approval.
-Use existing assigned sessions on resume; never repeat completed work.
+For ChiefPort campaigns, follow [session artifacts and review](references/session-reporting.md).
+Use its pending checkpoint as the review boundary and acknowledge only after explicit approval.
 
 One engagement-driven **default** exists and is not a suppressed gate: on
 an already-completed project, `low` picks "add problem(s)" during
@@ -285,7 +279,7 @@ A run leaves three things in the user's repository:
    profiles/{problem_id}/round_N/  nsys text distillations
    ```
 
-3. **A per-round iteration report in chat**
+3. **A review report at the configured boundary**
    ([template](orchestrators/nsys/references/iteration-report-template.md)):
    GPU-active % of the problem window, remaining whitespace, wall-time
    delta, functions ported, and next-round candidates, ending with the

@@ -4,6 +4,17 @@ Before new measurements or edits, present one **Optimization Plan**. Keep it
 with the existing workflow record and explain revisions when evidence changes
 priorities. For diagnosis-only work, plan inspection and evidence collection.
 
+## Session artifacts
+
+For a new workflow, use the ChiefPort `artifact_dir` when the server provides
+one. Otherwise run `omd-skills session "short name" --project .` and use the
+returned folder under `.omd/sessions/`. Reuse it on resume. Save the Mermaid
+plan and ordering rationale to `plan.md`, evidence and alternatives to
+`research.md`, and reproducible commands or prerequisites to `quickstart.md`.
+Save user-facing summaries as numbered checkpoint Markdown files and a final
+`report.md`. When ChiefPort contributes files to a shared folder, reference
+its `chiefport-*.md` outputs in the combined review.
+
 ## Opening plan
 
 - **Scope and order** — name the dataset, computation, output, and suspected

@@ -21,7 +21,7 @@ cd ~/my-project && omd-skills --agents all
 ```
 
 `omd-skills` takes exactly the arguments of `install.sh` (plus `--version`);
-flags, subcommands, exit codes, and the `.ompd/` record behave identically.
+flags, subcommands, exit codes, and the `.omd/` record behave identically.
 It requires `bash` at run time (Git Bash/WSL on Windows). Refreshing the
 catalog means re-installing the package (`pipx upgrade omd-skills`), unlike
 the clone workflow where `git pull` suffices — prefer a clone for active
@@ -53,7 +53,7 @@ development of the skills themselves.
 | `--list` | Print the installable catalog and exit. |
 
 Exit codes: `0` success · `2` usage error · `3` refusal (collision, foreign
-`.ompd`, your local edits were kept, install into the catalog clone itself) ·
+`.omd`, your local edits were kept, install into the catalog clone itself) ·
 `4` unexpected failure (partially-applied work is rolled back) · `5` duplicate skill names across the catalog.
 
 Interactive mode detects which agents a project already uses
@@ -80,24 +80,47 @@ Domain-level license and attribution material (`LICENSE`, `NOTICE`,
 `ATTRIBUTION.md`) is installed next to each skill in `copy` mode, so flattened
 skills keep their provenance even inside your project.
 
-## The Install Record: `.ompd/`
+## The Install Record: `.omd/`
 
 Installed projects get a small bookkeeping directory:
 
 ```
-.ompd/
+.omd/
 ├── omd-skills.lock       # one JSON line per managed path (add to .gitignore)
 └── omd-skills.lock.d/    # staged copies used for drift detection
 ```
 
-A project installed by an older release keeps a `.ompd/genesis.lock` record and
+Existing projects with a `.ompd/` install record can uninstall using their previous installer before reinstalling. The current installer writes new records under `.omd/`.
+
+An install record named `genesis.lock` under `.omd/` can still have
 `genesis-skills` managed-block markers. The next `install.sh` run adopts them:
 the record is renamed to the names above and each managed block is rewritten
 with the current markers, without touching any other line of the file. Uninstall
 strips either generation of markers.
 
-It is purely local state; deleting it loses the ability to auto-update or
-auto-uninstall, but nothing else. Add `.ompd/` to your project's `.gitignore`.
+The lock and staging files are local installer state. Removing them disables
+managed updates and uninstall. Keep `.omd/sessions/` if you need the reports.
+Ignore the installer state in Git. Track session reports separately if appropriate
+for your project.
+
+### Workflow artifacts
+
+Use Python 3.8 or newer to start a new workflow folder:
+
+```sh
+omd-skills session "Halo exchange" --project .
+# From a clone
+/path/to/omd-skills/install.sh session "Halo exchange" --project .
+```
+
+The command prints the path, for example `.omd/sessions/001-halo-exchange/`,
+and seeds `plan.md`, `research.md`, and `quickstart.md`. Resume by reusing
+that folder. Record checkpoint summaries as `checkpoint-001.md` and so on.
+Use `report.md` for the final summary or combined final checkpoint.
+When ChiefPort creates the folder, use the returned `artifact_dir` instead of
+allocating another. If OMD Skills created the folder first, pass it as
+`artifact_dir` when initializing the corresponding ChiefPort campaign or
+session, and link ChiefPort's generated evidence in the consolidated report.
 
 ### Refresh rules
 
@@ -126,7 +149,7 @@ install.sh --agents all --uninstall          # everything
   marker; a host file that existed before install survives with your prose.
 - Shared paths lose only the named agent's tag until no other agent references
   them.
-- When the last entry goes, `.ompd/` is removed entirely.
+- When the last entry goes, the installer removes its lock and staging files. It preserves `.omd/sessions/` and any other files it does not manage.
 
 ## Coexistence and Collisions
 
@@ -138,7 +161,7 @@ agent set) and re-run.
 Installing into the catalog itself is refused the same way — that covers the
 clone directory, the packaged payload under site-packages, any project that
 contains the catalog or sits inside it (for a packaged install this includes
-`$HOME`), and a project with a `.ompd/` directory this installer did not
+`$HOME`), and a project with a `.omd/` directory this installer did not
 create. Point `--project` at your own project, or `cd` into it, and re-run.
 
 ## Notes and Limitations

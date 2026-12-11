@@ -6,9 +6,10 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 from pathlib import Path
 
-from installer_fixtures import InstallerTestCase
+from installer_fixtures import INSTALL_SH, InstallerTestCase
 
 
 class TestIdempotence(InstallerTestCase):
@@ -201,8 +202,8 @@ class TestUninstall(InstallerTestCase):
         self.run_installer(proj, "--agents", "all", "--uninstall")
         self.assertEqual(baseline, self.tree_hash(proj),
                          "project must be pristine after full uninstall")
-        self.assertFalse((Path(proj) / ".ompd").exists(),
-                         ".ompd must be torn down when the record empties")
+        self.assertFalse((Path(proj) / ".omd").exists(),
+                         ".omd must be torn down when the record empties")
         self.assertTrue((Path(proj) / "README.md").is_file())
 
     def test_t023_agent_filtered_uninstall_keeps_shared_paths(self) -> None:
@@ -251,7 +252,7 @@ class TestUninstall(InstallerTestCase):
         self.assertTrue((d / "user-notes.md").is_file(),
                         "foreign files force directory retention")
         self.assertIn("files kept", p.stderr, "warn on retained foreign dir")
-        lock = Path(proj) / ".ompd" / "omd-skills.lock"
+        lock = Path(proj) / ".omd" / "omd-skills.lock"
         kept_paths = ({e["path"] for e in self.lock_entries(proj)}
                       if lock.is_file() else set())
         self.assertNotIn(".agents/skills/literature-search", kept_paths,
@@ -261,7 +262,7 @@ class TestUninstall(InstallerTestCase):
     def test_uninstall_removes_skill_from_every_agent_dir(self) -> None:
         """The staging copy is shared by all dirs holding one skill.
 
-        Regression: clearing ``.ompd/omd-skills.lock.d/skills/<name>`` inside
+        Regression: clearing ``.omd/omd-skills.lock.d/skills/<name>`` inside
         the record pass meant the ownership check for every later copy of the
         same skill found no reference to compare against, decided the
         directory was foreign, and left it in place -- so ``--agents all``
@@ -300,7 +301,7 @@ class TestUninstall(InstallerTestCase):
         for d in kept:
             self.assertTrue(d.is_dir(), f"{d} is out of scope and must stay")
         paths = {e["path"] for e in self.lock_entries(proj)} \
-            if (Path(proj) / ".ompd" / "omd-skills.lock").is_file() else set()
+            if (Path(proj) / ".omd" / "omd-skills.lock").is_file() else set()
         self.assertFalse(any("git-commit" in p for p in paths))
         self.assertTrue(any("cmake-hpc" in p for p in paths))
 
@@ -378,7 +379,7 @@ class TestRefusals(InstallerTestCase):
         base = self.tree_hash(proj)
         p = self.run_installer(proj, "--agents", "codex", check_rc=3)
         self.assertEqual(base, self.tree_hash(proj))
-        self.assertFalse((Path(proj) / ".ompd" / "omd-skills.lock").exists())
+        self.assertFalse((Path(proj) / ".omd" / "omd-skills.lock").exists())
         self.assertIn("exists", p.stdout + p.stderr)
 
     def test_self_install_refuses(self) -> None:
@@ -405,9 +406,34 @@ class TestRefusals(InstallerTestCase):
         self.assertIn("is inside the catalog", msg)
         self.assertIn(inside, msg)
 
-    def test_foreign_ompd_refuses(self) -> None:
-        proj = self.make_project(files={".ompd/other.lock": "foreign\n"})
-        (Path(proj) / ".ompd" / "omd-skills.lock.d").mkdir(exist_ok=True)
+    def test_foreign_omd_refuses(self) -> None:
+        proj = self.make_project(files={".omd/other.lock": "foreign\n"})
+        (Path(proj) / ".omd" / "omd-skills.lock.d").mkdir(exist_ok=True)
         p = self.run_installer(proj, "--agents", "codex", check_rc=3)
         self.assertIn("was not created by this installer", p.stderr)
-        self.assertTrue((Path(proj) / ".ompd" / "other.lock").is_file())
+        self.assertTrue((Path(proj) / ".omd" / "other.lock").is_file())
+
+
+class TestWorkflowArtifacts(InstallerTestCase):
+    def test_copilot_install_and_uninstall_preserve_sessions(self) -> None:
+        proj = self.make_project()
+        first = subprocess.check_output(
+            ["bash", str(INSTALL_SH), "session", "Halo Exchange", "--project", proj], text=True,
+        )
+        folder = Path(first.strip())
+        self.assertEqual(folder.name, "001-halo-exchange")
+        self.assertEqual({p.name for p in folder.iterdir()}, {"plan.md", "research.md", "quickstart.md"})
+        second = subprocess.check_output(
+            ["bash", str(INSTALL_SH), "session", "Transport", "--project", proj], text=True,
+        )
+        self.assertEqual(Path(second.strip()).name, "002-transport")
+        (folder / "report.md").write_text("Keep this evidence.")
+        args = ("--agents", "copilot", "--mode", "copy", "--skills", "hpc-cpp-perf,dask")
+        self.run_installer(proj, *args)
+        self.run_installer(proj, *args)
+        root = Path(proj)
+        self.assertTrue((root / ".omd/omd-skills.lock").is_file())
+        self.assertTrue((root / ".github/skills/dask/SKILL.md").is_file())
+        self.run_installer(proj, "--agents", "copilot", "--uninstall")
+        self.assertFalse((root / ".omd/omd-skills.lock").exists())
+        self.assertEqual((folder / "report.md").read_text(), "Keep this evidence.")
