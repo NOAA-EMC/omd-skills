@@ -19,6 +19,9 @@
 #                        copilot} or "all". Required with --no-interactive.
 #   --mode {symlink|copy}  symlink (default; stays in sync with this clone)
 #                        or copy (self-contained snapshot).
+#   --scope {project|user}  project (default) installs into the target project;
+#                        user installs globally under $HOME (cannot be
+#                        combined with --project).
 #   --project PATH       target project directory (default: current dir).
 #   --domains LIST       comma list of domain dirs to limit skills (same
 #                        vocabulary as unpack.sh); default: everything.
@@ -60,7 +63,7 @@ SUPPORTED_MSG="(supported: claude, codex, opencode, gemini, cursor, copilot)"
 # ---------------------------------------------------------------------------
 # Arguments
 # ---------------------------------------------------------------------------
-OP="install"; MODE="symlink"; PROJECT="$PWD"
+OP="install"; MODE="symlink"; PROJECT="$PWD"; SCOPE=project; PROJECT_SET=0
 AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0
 POSITIONS=""
 
@@ -73,8 +76,10 @@ while [ $# -gt 0 ]; do
     --agents=*)  AGENTS_IN="${1#*=}"; shift ;;
     --mode)      [ $# -ge 2 ] || die "--mode requires a value" 2; MODE="$2"; shift 2 ;;
     --mode=*)    MODE="${1#*=}"; shift ;;
-    --project)   [ $# -ge 2 ] || die "--project requires a value" 2; PROJECT="$2"; shift 2 ;;
-    --project=*) PROJECT="${1#*=}"; shift ;;
+    --scope)     [ $# -ge 2 ] || die "--scope requires a value" 2; SCOPE="$2"; shift 2 ;;
+    --scope=*)   SCOPE="${1#*=}"; shift ;;
+    --project)   [ $# -ge 2 ] || die "--project requires a value" 2; PROJECT="$2"; PROJECT_SET=1; shift 2 ;;
+    --project=*) PROJECT="${1#*=}"; PROJECT_SET=1; shift ;;
     --domains)   [ $# -ge 2 ] || die "--domains requires a value" 2; DOMAINS_IN="$2"; shift 2 ;;
     --domains=*) DOMAINS_IN="${1#*=}"; shift ;;
     --skills)    [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
@@ -88,6 +93,13 @@ while [ $# -gt 0 ]; do
     *)           POSITIONS="${POSITIONS}${1}${NL}"; shift ;;
   esac
 done
+
+[ "$SCOPE" = project ] || [ "$SCOPE" = user ] || die "--scope must be project or user" 2
+if [ "$SCOPE" = user ]; then
+  [ "$PROJECT_SET" -eq 0 ] || die "--scope user installs under \$HOME; it cannot be combined with --project" 2
+  PROJECT="$HOME"
+fi
+ADAPTER_SCOPE="$SCOPE"
 
 interactive() {
   # OMD_FORCE_INTERACTIVE forces the interactive path in CI/tests. The legacy
@@ -212,6 +224,33 @@ else
   die "--agents is required when not running interactively $SUPPORTED_MSG" 2
 fi
 
+if [ "$SCOPE" = user ]; then
+  kept=""
+  # shellcheck disable=SC2086  # AGENT_IDS is a newline list; splitting intended
+  for a in $AGENT_IDS; do
+    case "$a" in
+      codex)
+        if [ -n "${CODEX_HOME:-}" ] && [ "$CODEX_HOME" != "$HOME/.codex" ]; then
+          warn "scope user: skipping codex (CODEX_HOME=$CODEX_HOME overrides ~/.codex); v1 installs only under \$HOME"
+          continue
+        fi ;;
+      copilot)
+        if [ -n "${COPILOT_HOME:-}" ] && [ "$COPILOT_HOME" != "$HOME/.copilot" ]; then
+          warn "scope user: skipping copilot (COPILOT_HOME=$COPILOT_HOME overrides ~/.copilot); v1 installs only under \$HOME"
+          continue
+        fi ;;
+    esac
+    kept="${kept}${a}${NL}"
+  done
+  AGENT_IDS="$(printf '%s' "$kept" | LC_ALL=C awk 'NF')"
+  [ -n "$AGENT_IDS" ] || die "scope user: every selected agent was skipped by environment overrides" 3
+  if [ "$OP" = install ]; then
+    case ",$(printf '%s' "$AGENT_IDS" | paste -sd, -)," in
+      *,cursor,*) printf 'cursor: user rules live in the Cursor settings UI (User Rules); instructions skipped, skills installed.\n' ;;
+    esac
+  fi
+fi
+
 [ "$MODE" = symlink ] || [ "$MODE" = copy ] || die "--mode must be symlink or copy" 2
 [ -d "$PROJECT" ] || die "project directory not found: $PROJECT" 2
 PROJECT_CANON="$(canonical_dir "$PROJECT")"
@@ -222,12 +261,14 @@ PROJECT_CANON="$(canonical_dir "$PROJECT")"
 if [ "$PROJECT_CANON" = "$CATALOG_ROOT" ]; then
   die "refusing: target project is the catalog itself: $CATALOG_ROOT; install into your own project with --project DIR (or cd into it)" 3
 fi
-case "$CATALOG_ROOT/" in "$PROJECT_CANON"/*)
-  die "refusing: target project $PROJECT_CANON contains the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
-esac
-case "$PROJECT_CANON/" in "$CATALOG_ROOT"/*)
-  die "refusing: target project $PROJECT_CANON is inside the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
-esac
+if [ "$SCOPE" = project ]; then
+  case "$CATALOG_ROOT/" in "$PROJECT_CANON"/*)
+    die "refusing: target project $PROJECT_CANON contains the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
+  esac
+  case "$PROJECT_CANON/" in "$CATALOG_ROOT"/*)
+    die "refusing: target project $PROJECT_CANON is inside the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
+  esac
+fi
 
 OMPD_DIR="$PROJECT_CANON/.ompd"
 LOCK_FILE="$OMPD_DIR/omd-skills.lock"
@@ -303,6 +344,21 @@ AGT1
 DEST_SKILLS="$(printf '%s' "$DEST_SKILLS" | LC_ALL=C awk 'NF' | LC_ALL=C sort -u)"
 BLOCK_FILES="$(printf '%s' "$BLOCK_FILES" | LC_ALL=C awk 'NF' | LC_ALL=C sort -u)"
 FILE_DIRS="$(printf '%s' "$FILE_DIRS" | LC_ALL=C awk 'NF' | LC_ALL=C sort -u)"
+
+# User scope: $HOME may legitimately contain the catalog clone, but no managed
+# destination may overlap it (FR-011 per-destination variant).
+if [ "$SCOPE" = user ]; then
+  # shellcheck disable=SC2086  # table vars are newline lists; splitting intended
+  for d in $DEST_SKILLS $FILE_DIRS $BLOCK_FILES; do
+    dabs="$PROJECT_CANON/$d"
+    case "$CATALOG_ROOT/" in "$dabs"/*)
+      die "refusing: managed destination $d contains the catalog $CATALOG_ROOT" 3 ;;
+    esac
+    case "$dabs/" in "$CATALOG_ROOT"/*)
+      die "refusing: managed destination $d is inside the catalog $CATALOG_ROOT" 3 ;;
+    esac
+  done
+fi
 
 agents_for() { # $1 kind (skillsdir|block|files) $2 value -> csv of selected agents owning it
   local out="" a iv
@@ -545,6 +601,7 @@ PFEF
   lock_commit "$KEPT"
   [ -s "$LOCK_FILE" ] || lock_teardown
   prune_empty_dirs
+  [ "$SCOPE" = user ] && printf 'Uninstall: scope=user (global under %s)\n' "$PROJECT_CANON"
   printf 'Uninstall: project=%s removed=%d shared-untagged=%d\n' "$PROJECT_CANON" "$nremoved" "$nuntagged"
 }
 
@@ -878,6 +935,7 @@ lock_commit "$LOCK_NEW"
 if [ ! -s "$LOCK_FILE" ]; then
   lock_teardown
 fi
+  [ "$SCOPE" = user ] && printf 'install: scope=user (global under %s)\n' "$PROJECT_CANON"
   printf 'install: project=%s mode=%s agents=%s\n' "$PROJECT_CANON" "$MODE" "$(printf '%s' "$AGENT_IDS" | paste -sd, -)"
   if [ -z "$DEST_SKILLS" ]; then
     printf '  skills: skipped (no selected agent has a skills location)\n'
