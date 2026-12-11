@@ -11,6 +11,13 @@ Save user-facing summaries as numbered checkpoint Markdown files and a final
 `report.md`. When ChiefPort contributes files to a shared folder, reference
 its `chiefport-*.md` outputs in the combined review.
 
+## Session documents
+
+Use the [session templates](session-templates.md) to prepare `spec.md`,
+`research.md`, `plan.md`, `quickstart.md`, and `tasks.md`. Begin with the
+scope and acceptance criteria. Reuse criterion IDs through planning,
+verification and review.
+
 ## Research before the campaign plan
 
 Allocate the session folder before selecting kernels. Share an opening workflow
@@ -57,7 +64,10 @@ Discover installed ChiefPort schemas. After plan approval, pass the approved
 queue, checkpoint policy and batch size to `init_campaign`. When available,
 pass `artifact_dir`, `queue_rationale`, `kernel_plan`, `kernel_dependencies`
 (each target mapped to queued prerequisites), `kernel_files` (edit scopes),
-and `parallel_groups` (groups of consecutive independent kernels).
+and `parallel_groups` (groups of consecutive independent kernels). Map
+supported spec metrics with `acceptance_criteria` when the server provides it.
+Read its acceptance evidence section before concluding that an individual
+criterion passed.
 Keep the selected profile evidence for ChiefPort's baseline and hotspot gates.
 Use `export_port_plan` on resume. When new evidence changes the order, update
 research first, then revise the plan under the existing approval rules.
@@ -65,9 +75,13 @@ Use `revise_port_plan` for changes within the approved kernel set.
 
 ## Kernel checklist
 
-For a ChiefPort campaign, use the `tasks_path` returned from initialization.
+The skill owns the detailed `tasks.md`. Allocate the shared folder before
+initializing ChiefPort so its generated `chiefport-tasks.md` can coexist
+with that execution list. Use the returned `tasks_path` for kernel progress.
 ChiefPort maintains one checkbox per kernel in plan order, including serial
-steps and parallel groups. Submit final evidence to check off a kernel.
+steps and parallel groups. Submit final evidence to update kernel progress.
+Use the spec target and its accepted measurement to decide whether to close
+the linked verification task.
 On resume, use `get_campaign_status` for durable progress and
 `sync_campaign_tasks` to rebuild a missing or stale checklist. Keep other
 OMD work, such as profiling setup or shared build integration, in the round

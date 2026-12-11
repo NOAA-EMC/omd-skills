@@ -51,6 +51,10 @@ def main():
     try:
         folder = allocate_session(args.project, args.name)
         for filename, content in {
+            "spec.md": (
+                "# Scope and acceptance\n\n"
+                "Record workload, behaviors to preserve, and measurable criteria with SC-001 IDs.\n"
+            ),
             "plan.md": "# Plan\n\nRecord the workload, stage order, rationale, acceptance checks, and review cadence.\n",
             "research.md": "# Research\n\nRecord workload and evidence, then document each decision, rationale, alternatives, and open questions. For a kernel port, finish with dependencies and the recommended queue before drafting the plan.\n",
             "quickstart.md": "# Quickstart\n\nRecord inputs, prerequisites, and how to reproduce baseline and verification runs.\n",

@@ -422,7 +422,7 @@ class TestWorkflowArtifacts(InstallerTestCase):
         )
         folder = Path(first.strip())
         self.assertEqual(folder.name, "001-halo-exchange")
-        self.assertEqual({p.name for p in folder.iterdir()}, {"plan.md", "research.md", "quickstart.md"})
+        self.assertEqual({p.name for p in folder.iterdir()}, {"spec.md", "plan.md", "research.md", "quickstart.md"})
         second = subprocess.check_output(
             ["bash", str(INSTALL_SH), "session", "Transport", "--project", proj], text=True,
         )

@@ -114,7 +114,7 @@ omd-skills session "Halo exchange" --project .
 ```
 
 The command prints the path, for example `.omd/sessions/001-halo-exchange/`,
-and seeds `plan.md`, `research.md`, and `quickstart.md`. Resume by reusing
+and seeds `spec.md`, `plan.md`, `research.md`, and `quickstart.md`. Resume by reusing
 that folder. Record checkpoint summaries as `checkpoint-001.md` and so on.
 Use `report.md` for the final summary or combined final checkpoint.
 When ChiefPort creates the folder, use the returned `artifact_dir` instead of
