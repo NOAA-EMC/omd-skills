@@ -93,7 +93,7 @@ record lives at `~/.ompd/omd-skills.lock`:
 | OpenCode | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.config/opencode/AGENTS.md` |
 | Gemini CLI | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.gemini/GEMINI.md` |
 | Cursor | `~/.agents/skills/<skill>/` (shared) | Skipped: user rules are managed in the Cursor settings UI (User Rules), not in a file |
-| Copilot | `~/.copilot/skills/<name>/` | `.copilot/instructions/*.instructions.md` (byte-identical; read by Copilot CLI and VS Code) |
+| Copilot | `~/.copilot/skills/<name>/` | `~/.copilot/instructions/*.instructions.md` (byte-identical; read by Copilot CLI and VS Code) |
 
 Notes:
 
