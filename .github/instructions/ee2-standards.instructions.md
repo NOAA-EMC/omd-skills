@@ -6,7 +6,7 @@ applyTo: "**/*"
 # NOAA NWS Office of Modeling and Development - EE2 Standards
 
 ## 1. Core Principles & Error Handling
-* **Strict EE2 Compliance:** All code must strictly conform to the NCO HPC Environment Equivalence (EE2) Implementation Standards.
+* **Strict EE2 Compliance:** Apply these requirements to WCOSS and NCO operational delivery. For other targets, follow the [EE2 review gate](ee2-review-gate.instructions.md) and the project's applicable site requirements.
 * **Reference Documentation:** For authoritative guidance, see the [NWS HPC Standards documentation](https://nws-hpc-standards.readthedocs.io/en/stable/).
 * **Descriptive Error Messages:** Fatal errors must print a descriptive message beginning strictly with `FATAL ERROR:`. Warnings or non-fatal messages must begin with `WARNING:`.
 * **Zero False Errors:** Eliminate false errors in output logs (e.g., suppressing standard "No such file or directory" or syntax errors). Output must be clean.
@@ -21,7 +21,7 @@ applyTo: "**/*"
   * **DEPRECATED PATHS:** Never write to `pcom` (use the `wmo` sub-directory under `com`) or `com-nawips` (use the `gempak` sub-directory under `com`).
 * **No Background Processing:** Never put processes in the background using `&`. The workload manager (PBS Pro/Slurm) loses control of backgrounded processes.
 * **No External Symlinks:** Do not generate code that creates symbolic links pointing outside of the application directory or package. Use variables defined in the version file/ecf script instead.
-* **Restarts:** Any job running longer than 15 minutes MUST have restart/checkpoint capability built-in to pick up exactly where it left off.
+* **Restarts:** NCO production jobs that run longer than 15 minutes must restart from the saved state when rerun. Data assimilation jobs are exempt under the current standards.
 
 ## 3. Operational Scripting Architecture (The "J-Job" Structure)
 Code must adhere strictly to the NCO multi-tiered scripting architecture. Variables must be exported down the chain, never passed as command-line arguments.
@@ -44,9 +44,9 @@ Code must adhere strictly to the NCO multi-tiered scripting architecture. Variab
   * Multiple pieces of `var_info` should be separated by periods (e.g., `gefs.t06z.avg.pres_a.0p50.f006.grib2`).
 
 ## 5. Language & Compilation Specifics
-* **Makefiles:** Shared packages must be backward compatible. All Makefiles MUST include exactly these four targets: `all`, `debug`, `install`, and `clean`.
+* **Makefiles:** Shared packages must be backward compatible. Where required for NCO delivery, provide the standard targets `all`, `debug`, `install`, and `clean`.
 * **Interpreted Scripts (Bash/Python):**
   * Rely on the `prod_util` module to add utilities to the user's `$PATH`.
   * Never alter the `$PATH` by appending `.` or `$USHmodel`.
-  * For Python, suppress `FutureWarnings` to prevent operational log clutter. Never rely on the system Python; always use the module system.
+  * For operational Python, use the approved environment and resolve actionable `FutureWarning` messages. The standards permit these warnings in operations.
 * **Docblocks:** All source files and scripts must include a standard NCO DOCBLOCK header (Program Name, Author, Abstract, History Log, Usage, Input/Output files).
