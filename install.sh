@@ -27,6 +27,7 @@
 #   --domains LIST       comma list of domain dirs to limit skills (same
 #                        vocabulary as unpack.sh); default: everything.
 #   --skills LIST        comma list of individual skill names.
+#   --skills-only        leave instruction files and managed blocks alone.
 #   --no-interactive     never prompt; --agents is then mandatory.
 #   --uninstall          synonym for the uninstall command.
 #   --list               synonym for the list command.
@@ -69,7 +70,7 @@ SUPPORTED_MSG="(supported: claude, codex, opencode, gemini, cursor, copilot)"
 # Arguments
 # ---------------------------------------------------------------------------
 OP="install"; MODE="symlink"; PROJECT="$PWD"; SCOPE=project; PROJECT_SET=0
-AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0
+AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0; SKILLS_ONLY=0
 POSITIONS=""
 
 while [ $# -gt 0 ]; do
@@ -89,6 +90,7 @@ while [ $# -gt 0 ]; do
     --domains=*) DOMAINS_IN="${1#*=}"; shift ;;
     --skills)    [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
     --skills=*)  SKILLS_IN="${1#*=}"; shift ;;
+    --skills-only) SKILLS_ONLY=1; shift ;;
     --no-interactive) NO_INTERACTIVE=1; shift ;;
     --force-collisions) die "--force-collisions is reserved, not implemented; collisions always refuse" 2 ;;
     --uninstall) OP="uninstall"; shift ;;
@@ -114,8 +116,11 @@ interactive() {
 
 hash_init
 [ -d "$SKILLS_SRC" ] || die "skills/ not found next to install.sh ($SKILLS_SRC)" 5
-INSTR_ALL="$(discover_instructions "$INSTR_SRC" | LC_ALL=C sort)"
-[ -n "$INSTR_ALL" ] || die "no instruction files found in $INSTR_SRC" 5
+INSTR_ALL=""
+if [ "$SKILLS_ONLY" -eq 0 ]; then
+  INSTR_ALL="$(discover_instructions "$INSTR_SRC" | LC_ALL=C sort)"
+  [ -n "$INSTR_ALL" ] || die "no instruction files found in $INSTR_SRC" 5
+fi
 
 # ---------------------------------------------------------------------------
 # Skill rows + selection scope (FR-004; default = everything)
@@ -172,8 +177,10 @@ if [ "$OP" = "list" ]; then
   printf '%s\n' "$ROWSEL" | awk -F'\t' '{
       if ($1=="(flat)") printf "  %-34s (flat)\n", $2;
       else             printf "  %-34s [%s]\n", $2, $1 }' | LC_ALL=C sort
-  printf '\ninstruction files (%d):\n' "$(printf '%s\n' "$INSTR_ALL" | grep -c .)"
-  printf '%s\n' "$INSTR_ALL" | sed 's|.*/||; s/^/  /'
+  if [ "$SKILLS_ONLY" -eq 0 ]; then
+    printf '\ninstruction files (%d):\n' "$(printf '%s\n' "$INSTR_ALL" | grep -c .)"
+    printf '%s\n' "$INSTR_ALL" | sed 's|.*/||; s/^/  /'
+  fi
   exit 0
 fi
 
@@ -337,6 +344,7 @@ DEST_SKILLS=""; BLOCK_FILES=""; FILE_DIRS=""; FILE_DIR_FMT=""
 while IFS= read -r a; do
   [ -n "$a" ] || continue
   sdir="$(adapter_skills_dir "$a")"; [ -n "$sdir" ] && DEST_SKILLS="${DEST_SKILLS}${sdir}${NL}"
+  [ "$SKILLS_ONLY" -eq 0 ] || continue
   iv="$(adapter_instruction "$a")"
   case "$iv" in
     block\|*)  BLOCK_FILES="${BLOCK_FILES}${iv#block|}${NL}" ;;
@@ -531,6 +539,10 @@ do_uninstall() {
     [ -n "$line" ] || continue
     pth="$(lock_field_str "$line" path)"
     typ="$(lock_field_str "$line" type)"
+    if [ "$SKILLS_ONLY" -eq 1 ] && [ "$typ" != skill ]; then
+      printf '%s\n' "$line" >> "$KEPT"
+      continue
+    fi
     left=""; keepit=0
     for a in $(printf '%s' "$(agents_csv_of "$line")" | tr ',' ' '); do
       case "$AGENT_IDS_CSV" in

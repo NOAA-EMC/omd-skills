@@ -49,6 +49,7 @@ development of the skills themselves.
 | `--mode symlink` | Link into the catalog clone (default; live-updates as you `git pull`, but the clone must stay in place). |
 | `--domains <csv>` / positional | Install only named domains (`hpc-skills`, `omd-standards`, …) or individual flat skills. `--list` shows names. |
 | `--skills <csv>` | Install only the named individual skills, including skills within a domain. |
+| `--skills-only` | Skip instruction delivery during install or refresh. With `--uninstall`, remove only skills. Existing instruction files, blocks, and ownership records are preserved. |
 | `--no-interactive` | Never prompt; refuse anything ambiguous instead. |
 | `--uninstall` | Remove (or de-tag) everything previously installed for the selected agents. |
 | `--list` | Print the installable catalog and exit. |
@@ -86,10 +87,10 @@ skills keep their provenance even inside your project.
 Install the language skills for the agents you use. They are discovered and loaded through the agent's skill mechanism, separately from the managed instruction block.
 
 ```bash
-omd-skills --scope user --agents codex --mode copy --skills bash-guidance,cpp-guidance,fortran-guidance,python-guidance --no-interactive
+omd-skills --scope user --agents codex --mode copy --skills-only --skills bash-guidance,cpp-guidance,fortran-guidance,python-guidance --no-interactive
 ```
 
-When refreshing an existing install, keep the original scope and agent selection. The installer removes obsolete language instruction files it still owns and preserves local edits. Managed instruction blocks are refreshed from the current catalog.
+When refreshing an existing install, keep the original scope and agent selection. The installer removes obsolete language instruction files it still owns and preserves local edits. Managed instruction blocks are refreshed from the current catalog. Run a regular refresh once to retire obsolete managed instructions, then use `--skills-only` for future skill changes.
 
 ### User scope (`--scope user`)
 

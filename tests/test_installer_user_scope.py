@@ -103,6 +103,36 @@ class UserScopeTestCase(InstallerTestCase):
 
 
 class UserScopeLifecycleTestCase(UserScopeTestCase):
+    def test_skills_only_install_refresh_and_uninstall_preserve_instructions(self) -> None:
+        home = self.make_home()
+        root = Path(home)
+        args = ("--agents", "codex,copilot", "--mode", "copy", "--skills",
+                "literature-search")
+        self.run_user(home, *args, "--skills-only")
+        block = root / ".codex" / "AGENTS.md"
+        instructions = root / ".copilot" / "instructions"
+        skill = root / ".agents" / "skills" / "literature-search" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertFalse(block.exists())
+        self.assertFalse(instructions.exists())
+        self.assertTrue(all(entry["type"] == "skill" for entry in self.lock_entries(home)))
+
+        self.run_user(home, *args)
+        rule = instructions / "ee2-standards.instructions.md"
+        rule.write_text(rule.read_text() + "\nLocal instruction edit.\n")
+        before_block, before_rule = block.read_bytes(), rule.read_bytes()
+        before_records = [entry for entry in self.lock_entries(home)
+                          if entry["type"] != "skill"]
+        self.run_user(home, *args, "--skills-only")
+        self.run_user(home, *args, "--skills-only", "--uninstall")
+
+        self.assertEqual(block.read_bytes(), before_block)
+        self.assertEqual(rule.read_bytes(), before_rule)
+        self.assertEqual(self.lock_entries(home), before_records)
+        self.assertFalse(skill.exists())
+        self.assertFalse((root / ".copilot" / "skills" / "literature-search").exists())
+
+
     def test_refresh_moves_global_language_guidance_into_skills(self) -> None:
         home = self.make_home()
         catalog = self.make_catalog_copy()

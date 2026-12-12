@@ -22,11 +22,9 @@ Skills are markdown files (`SKILL.md`) with YAML frontmatter that teach an AI ag
 
 Agents can select a skill from a natural-language request. Client-specific menus and explicit invocation shortcuts vary by agent.
 
-> **Code review guidance.** OMD's language-aware review checklist for C, C++, Fortran, Python,
-> and Bash lives in [.github/instructions/code-review-generic.instructions.md](.github/instructions/code-review-generic.instructions.md),
-> and VS Code loads it automatically for matching files. To run a full structured review of a
-> pull request — pinned revisions, comment triage, CI false-confidence checks, and a draft
-> (pending) review — use the [pr-review](skills/code-review/pr-review/SKILL.md) skill.
+> **Code review guidance.** Use the [pr-review skill](skills/code-review/pr-review/SKILL.md)
+> for language and topic checklists, pinned PR revisions, and CI verification. It loads
+> the relevant checklists during review.
 
 ---
 

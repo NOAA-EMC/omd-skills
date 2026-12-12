@@ -33,7 +33,7 @@ the tool, decides when the verdict is submitted.
 |---|---|---|
 | 1. Pin | Capture `baseRefOid`/`headRefOid`, fetch both objects, collect diff, comments, CI runs in one `review/` directory | `references/revision-anchoring.md` |
 | 2. Group | Partition changed paths into logical groups; read the full post-change files, not hunks | `references/revision-anchoring.md` |
-| 3. Review | Apply the language review rules, plus domain gates for build, tests, and operations | `references/review-checks.md` |
+| 3. Review | Apply the core checks and read only the language and topic guides relevant to each changed group | `references/review-checks.md` |
 | 4. Triage | Judge earlier submitted and pending comments with evidence-based verdicts | `references/comment-triage.md` |
 | 5. CI gate | Prove each green check actually ran the tests it claims | `references/ci-false-confidence.md` |
 | 6. Compose | Build `review_payload.json` with `scripts/build_review_payload.py` | `references/comment-format.md` |
