@@ -65,5 +65,7 @@ tuning changes the implementation.
 - **Review decision** — state what was kept, what remains blocked, and any
   decision needed. Label unavailable measurements explicitly.
 
-Keep profiler traces and raw timings in the project's existing artifact
-locations.
+Keep profiler traces and raw timings in the project's approved artifact locations.
+The `.omd/sessions/` folder is for local review notes. For WCOSS or NCO production
+runs, write job output and measurement data to the workload's approved paths and
+link to them from the review notes.

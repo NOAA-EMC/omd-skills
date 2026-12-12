@@ -29,6 +29,8 @@ Before reading any pattern, classify the target code into one or more of three s
 
 ## Step 2: Respect MCP, Profiling & Scheduler Boundaries
 
+- **Operational delivery**: For WCOSS or NCO delivery, use the `ee2-standards` skill for the applicable execution, build, restart, and output requirements. Keep performance measurements in approved locations and preserve the delivered workflow. For other targets, follow the project's and site's rules.
+
 - **Scheduler & Cluster Authority**: Agents may edit local source/CMake files and run small local compile/unit/2-4 rank tests, but **must never auto-submit** `sbatch`, `qsub`, or large multi-node `srun` jobs on RDHPCS or WCOSS2 - always propose the exact launcher/job command for the user to review and submit.
 
 - **Profiling evidence**: Use representative measurements from available tools, such as `perf` on the host, `nsys` or `ncu` for GPU kernels, and Score-P or IPM for MPI. Use compiler reports to confirm vectorization or offload decisions. Measure before claiming a speedup.
