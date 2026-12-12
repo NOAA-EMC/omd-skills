@@ -420,7 +420,7 @@ When performing a code review, verify that tests are a deliberate part of the ch
 - **Independence and determinism**: no order dependence, no wall-clock or network reliance, fixed seeds for randomness, temporary files in a scratch directory
 - **Mock at the boundary**: mock external services and filesystems; never mock the logic under test
 - **Numerical honesty**: compare floating-point results with a documented tolerance (`rtol`/`atol`) or bit-reproducibility against a baseline — never with `==`
-- **Parallel and accelerator parity**: results must match between the serial build and the threaded/MPI/GPU build, and across rank and thread counts
+- **Parallel and accelerator parity**: compare supported serial, threaded, MPI, and GPU configurations and relevant rank and thread counts using the project's tolerance or bitwise reproducibility contract
 - **CI enforcement**: tests run in CI on every supported compiler/interpreter version, with warnings-as-errors and, where feasible, a sanitizer build; a failing test blocks merge
 
 ### Examples
@@ -462,9 +462,9 @@ TEST(DiscountTest, AppliesStandardRateBelowPremiumThreshold) {
 
 **Fortran**
 
-- Use `fpm test` (test executables under `test/`, non-zero exit = failure) or a framework: pFUnit (JUnit-style, CMake, MPI-aware), test-drive, or FRUIT; `pytest-fortran` fits teams already living in pytest
+- Run the project's documented build and test commands. Use its existing framework, such as CTest/pFUnit, fpm, test-drive, or FRUIT.
 - Legacy/monolithic codes without a unit-test seam require a **golden-file regression test**: run on a fixed input set, compare against a baseline with documented tolerance, plus a bit-reproducibility check at the same rank count
-- Debug/test builds must use `-fcheck=all` (bounds, do, mem, pointer, recursion), `-ffpe-trap=invalid,zero,overflow`, `-warn`, `-traceback` (oneAPI: `-check all -fpe0 -traceback`); tests run against such a build, not only the optimized `-O3 -ffast-math` production build
+- Use diagnostics supported by the selected compiler. Examples include gfortran `-fcheck=all -ffpe-trap=invalid,zero,overflow` and ifx `-check all -fpe0 -traceback`. Verify the optimized configuration against the numerical baseline too.
 - MPI code is tested at `-np 1`, `-np 2`, and a non-square/decomposed rank count, and compared against the serial result
 - Coverage via `gfortran -fprofile-arcs -ftest-coverage` with `gcov`/`gcovr` (line coverage only)
 
@@ -613,7 +613,7 @@ std::string out_path(const std::string &stem) { return stem + ".out"; }
 **Build and tooling**
 
 - Consistent free-form source, file suffixes, and compile flags; interfaces for any `bind(C)` boundary checked against the C declaration
-- Debug/test builds use `-fcheck=all -ffpe-trap=invalid,zero,overflow -warn all -traceback`; optimized builds must not add `-ffast-math`/`-Ofast` unless the numerical tolerance impact is reviewed and accepted
+- Apply the compiler-specific debug checks above. Preserve the project's floating-point policy in optimized builds and record tolerance validation for any permitted numerical changes.
 
 #### Examples
 
@@ -748,7 +748,7 @@ def scale(arr: np.ndarray, factor: float) -> np.ndarray:
 **Script preamble and safety**
 
 - Interpreter declared explicitly (`#!/usr/bin/env bash` for bash-only scripts, `#!/bin/sh` only when the body is genuinely POSIX); never run a bash script with `sh script.sh`
-- `set -euo pipefail` at the top of every non-trivial script, plus `unset CDPATH` when `cd` is used and `LC_ALL=C` when output is parsed. Review that `set -e` is not defeated by `|| true`, by functions whose failure is silently tolerated, or by `if cmd; then` where the exit status matters
+- Choose shell options for the supported interpreter and check critical statuses explicitly. Consider `unset CDPATH` when `cd` is used and `LC_ALL=C` when output is parsed. Review the failure paths for pipelines and commands used in conditions.
 - Cleanup via `trap cleanup EXIT` (and `INT TERM` for scripts that spawn processes); the variable the trap reads must be declared at **script scope**, not `local` inside a function, or the trap fires after it goes out of scope and `set -u` aborts the cleanup. Background work is tracked in a PID array and `wait`ed on with status checked
 - Functions declare `local`/`declare` for every variable; scripts are sourceable for testing via the `if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then main "$@"; fi` guard
 
@@ -1235,7 +1235,7 @@ When performing a code review, systematically verify:
 - [ ] **C++**: RAII with no owning raw `new`/`delete`; no dangling views; `const`/`noexcept`/`override`; thread-safe shared state
 - [ ] **Fortran**: `implicit none`, modules instead of `COMMON`, kind parameters, `intent`, checked `allocate`, unit-stride loops, tolerance comparisons
 - [ ] **Python**: annotations and static checks clean, no mutable defaults, no bare `except`, context managers, vectorized numerics, no unsafe deserialization
-- [ ] **Bash**: `set -euo pipefail`, quoted expansions, `mktemp` + `trap` cleanup, no `ls` parsing or `eval`, `shellcheck` clean; job-script directives consistent with resources actually used
+- [ ] **Bash**: appropriate shell options, checked failures, quoted expansions, `mktemp` + `trap` cleanup, no `ls` parsing or `eval`, `shellcheck` clean; job-script directives consistent with resources actually used
 - [ ] Compiler/interpreter versions and flags used by the PR match the project's supported matrix
 - [ ] Debug/test build includes bounds, uninitialized-use, and floating-point exception checking
 - [ ] Optimized build flags (`-ffast-math`, `-Ofast`, `-march=`) reviewed for numerical impact

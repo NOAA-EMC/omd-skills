@@ -5,6 +5,8 @@ applyTo: "**/Makefile, **/makefile, **/*.mk, **/GNUmakefile"
 
 # Makefile Development Instructions
 
+Preserve the project's existing build targets and variable overrides. Apply any additional target or install conventions required by the deployment. See the [EE2 review gate](ee2-review-gate.instructions.md) for NCO delivery.
+
 Instructions for writing clean, maintainable, and portable GNU Make Makefiles. These instructions are based on the [GNU Make manual](https://www.gnu.org/software/make/manual/).
 
 ## General Principles

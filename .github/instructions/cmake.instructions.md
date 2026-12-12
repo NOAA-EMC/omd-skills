@@ -5,7 +5,7 @@ applyTo: "**/CMakeLists.txt, **/*.cmake, **/*.cmake.in, **/CTestConfig.cmake, **
 
 # CMake and ecbuild Guidelines: Target Hygiene, Discovery, and Test Gating
 
-Build configuration for the NOAA NWS Office of Modeling and Development must configure cleanly under `GNU`, `IntelLLVM` (`ifx`/`icpx`), and `Cray` `PrgEnv` toolchains, consume dependencies as imported targets, and never hide an untested code path from CI. These rules apply alongside **[makefile.instructions.md](makefile.instructions.md)** for legacy `Makefile`-driven components, and alongside the `cmake-hpc` skill (`skills/omd-standards/cmake-hpc/`) for worked examples.
+Build configuration for the NOAA NWS Office of Modeling and Development must configure cleanly on the project's supported toolchains, consume dependencies as imported targets, and never hide an untested code path from CI. These rules apply alongside **[makefile.instructions.md](makefile.instructions.md)** for legacy `Makefile`-driven components, and alongside the `cmake-hpc` skill (`skills/omd-standards/cmake-hpc/`) for worked examples.
 
 ---
 
@@ -14,7 +14,7 @@ Build configuration for the NOAA NWS Office of Modeling and Development must con
   `if( CMAKE_BINARY_DIR STREQUAL CMAKE_SOURCE_DIR ) message( FATAL_ERROR "in-source builds are not supported" ) endif()`.
   In-tree builds drop generated `.mod` files and objects into the checkout and make reproducibility impossible.
 * **No In-Source Guard From Subdirectories:** one guard at the root is enough; repeating it in component files makes the error message ambiguous.
-* **Minimum Version First:** `cmake_minimum_required( VERSION 3.23 )` (or the project's pinned floor) precedes `project()`, and `project( ... LANGUAGES C CXX Fortran )` lists exactly the languages compiled. Do not let a component silently enable a language through an implicit default.
+* **Minimum Version First:** `cmake_minimum_required()` with the project's supported version floor precedes `project()`, and `project(... LANGUAGES ...)` lists the languages used by the project. Do not let a component silently enable a language through an implicit default.
 * **Pinned Revisions in Bundles:** where the tree vendors a dependency, the pin goes in the file: `ecbuild_bundle( PROJECT x GIT <url> TAG <tag> )`. `ecbuild_bundle` accepts `PROJECT`, `GIT`, and `SOURCE`, and forwards the rest to `ecbuild_git`, whose keywords are `TAG` and `BRANCH` plus the `UPDATE`/`SHALLOW`/`RECURSIVE` options. `SOURCE <path>` symlinks an existing checkout — development only, since a release tree must resolve from the file alone.
 * **No Compiler Probing From Component Files:** Feature detection uses `check_fortran_source_compiles` / `check_c_source_runs`; vendor `if( ..._COMPILER_ID STREQUAL ... )` chains live in a `cmake/` module or toolchain file, never inside a target definition.
 
@@ -40,7 +40,7 @@ Build configuration for the NOAA NWS Office of Modeling and Development must con
 * **Imported Targets Only:** `MPI::MPI_Fortran`, `OpenMP::OpenMP_CXX`, `netCDF::netcdff`, `ESMF::ESMF`, `Kokkos::kokkos`. Do not hand-assemble `-I${NETCDF_PATH}/include -lnetcdff` strings.
 * **Version Floors Must Be Justified:** pin the version only when a required API or bug fix depends on it (e.g. PIO/SCORPIO, ESMF `esmf` CMake config), so `find_package` version checks stay meaningful.
 * **Record Discovery in the Configure Log:** every `find_package` result set (`*_VERSION`, chosen library path, module path) must appear in `message( STATUS ... )` / `ecbuild_print_summary()`. HPC support starts from "which NetCDF did it build against" — the log must answer it.
-* **Cray Wrappers Are Not Compilers:** pass `cc`/`CC`/`ftn` to the toolchain, let MPI/NetCDF discovery work through them, and keep `CRAYPE_LINK_TYPE` explicit (`dynamic` when the job loads modules at run time). Do not patch `-lmpi` or `-L/global/...` into `CMakeLists.txt` to work around a module-stack problem.
+* **Cray Wrappers Are Not Compilers:** when targeting Cray, pass `cc`/`CC`/`ftn` to the toolchain, let MPI/NetCDF discovery work through them, and set `CRAYPE_LINK_TYPE` when required by the site's documented toolchain. Do not patch `-lmpi` or `-L/global/...` into `CMakeLists.txt` to work around a module-stack problem.
 
 ---
 
@@ -56,15 +56,14 @@ Build configuration for the NOAA NWS Office of Modeling and Development must con
 ## 5. Compiler and Linker Flag Hygiene
 * **Generator Expressions per Vendor ID:**
   ```cmake
-  target_compile_options( ufs_physics PRIVATE
-    $<$<COMPILE_LANG_AND_ID:Fortran,GNU>:-ffree-line-length-none>
-    $<$<COMPILE_LANG_AND_ID:Fortran,IntelLLVM>:-Mfree>
-    $<$<COMPILE_LANG_AND_ID:Fortran,Cray>:-Mfree> )
+  set_target_properties(ufs_physics PROPERTIES Fortran_FORMAT FREE)
+  target_compile_options(ufs_physics PRIVATE
+    "$<$<COMPILE_LANG_AND_ID:Fortran,GNU>:-ffree-line-length-none>")
   ```
-  Never emit a bare vendor flag outside `$<...>`; it reaches every configure of every toolchain.
+  Use CMake properties for portable settings such as Fortran source form. Scope vendor flags to the intended compiler and language.
 * **Verify Vendor IDs on the Build Machine:** `CMAKE_<LANG>_COMPILER_ID` for the Cray, AMD, and NVIDIA families (`Cray`, `CrayClang`, `NVHPC`, `PGI`, `AOCl`) has varied across CMake versions. Echo the ID and version in the summary and treat the reported value as authoritative rather than assuming a spelling.
 * **OpenMP/Threading Flags via Targets:** `find_package( OpenMP )` + `OpenMP::OpenMP_Fortran`; do not inject `-fopenmp`/`-qopenmp`/`-homp` strings manually.
-* **Flag Sets Belong to Toolchain Files:** use `CMAKE_<LANG>_FLAGS_<CONFIG>` and `add_compile_options( $<$<CONFIG:Debug>:-fcheck=all> )` for debug checks, so release runs are unaffected and `CMAKE_BUILD_TYPE` stays meaningful.
+* **Scope diagnostic flags:** Select debug flags by compiler, language, and configuration. For example, use `target_compile_options(model PRIVATE "$<$<AND:$<CONFIG:Debug>,$<COMPILE_LANG_AND_ID:Fortran,GNU>>:-fcheck=all>")` for GNU Fortran debug builds.
 * **No Silent Numeric Optimisation:** `-ffast-math`/`-Ofast` and reassociation or contraction changes are a semantics change, not a build flag; require an explicit option (`ecbuild_add_option`) so the resulting binary is identifiable in the run log and reproduceable in a control build.
 
 ---
@@ -81,14 +80,14 @@ Build configuration for the NOAA NWS Office of Modeling and Development must con
   1. **Synthetic micro-fixture:** generate a small deterministic input at configure/build time (`ncgen`, a Python writer, `configure_file`) so the test always runs; keep the large-input case as an explicitly-labelled opt-in.
   2. **Visible skip, loud in CI:** always register the test and have it exit non-zero unless its declared input is present, e.g. `add_test( ... )` with `set_tests_properties( big_case PROPERTIES SKIP_REGULAR_EXPRESSION "DATA-NOT-STAGED" )`; or gate registration on an option whose false branch prints `message( STATUS "big_case NOT configured: -DBIG_CASE_DATA=..." )`.
   3. **Required baseline:** `find_package`/`message( FATAL_ERROR )` when a case the release must certify is missing.
-* **Never Default to "Test Exists" Logic:** a test that skips must be counted by CI (assert `ctest --test-dir build -N` reports `n` tests; a shortfall is a job failure).
+* **Never Default to "Test Exists" Logic:** Use `ctest --test-dir build -N` to confirm registration. Check execution results, such as CTest's JUnit output where supported, for unexpected skipped or not-run required tests.
 * **`ctest` Invocation Standards in CI/Jobs:** `ctest --test-dir build --output-on-failure`, timeout set (`--timeout` or `set_tests_properties( ... TIMEOUT )`), and no `|| true`, no `IGNORE_SKIP` on a test whose pass is meaningful.
 * **Pre-commit/CI Hooks Must Be Automatic:** a formatter or checker that runs only when a human remembers to invoke it is not a gate. Build/test gates belong in a required status check, not in a commented-out step.
 
 ---
 
 ## 7. Verification Before Proposing a Change
-* **Configure Every Toolchain You Claim:** `GNU` and at least one of `IntelLLVM`/`Cray`; each new flag needs a named vendor ID that saw it compile.
+* **Configure Every Toolchain You Claim:** Verify the affected supported toolchains. Record which compiler accepted each vendor flag and report unavailable configurations.
 * **Check the Test Plan, Not Just the Exit Code:** after a change to a `tests/` tree, run `ctest --test-dir build -N` and confirm the expected test names and count are present.
 * **Use the Bundled Gate:**
   ```bash
@@ -96,4 +95,4 @@ Build configuration for the NOAA NWS Office of Modeling and Development must con
     --format json --fail-on any .
   ```
   It reports silent skips, missing `enable_testing()`, global flag and directory mutation, `file( GLOB )` source lists, unguarded vendor flags, and masked `ctest` invocations.
-* **Review Output Format:** state the affected `TARGET`s and files, the toolchains verified, and the configure/`ctest -N` evidence for a test-gating change.
+* **Review Output Format:** state the affected `TARGET`s and files, the toolchains verified, and both registration and execution evidence for a test-gating change.
