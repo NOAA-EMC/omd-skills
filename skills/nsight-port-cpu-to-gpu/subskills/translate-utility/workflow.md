@@ -20,7 +20,10 @@ device-routine / `__device__` / Kokkos patterns.
 
 ## Steps
 
-1. Write or extend `{parent}/{framework}/device_utils.*` per flavor.
+1. Write or extend `{parent}/{framework}/device_utils.*` per flavor, with a
+   Doxygen block per routine (`\brief`, every `\param`, `\return` when
+   applicable, device-residency notes) as required by the
+   [documentation gate](../../references/verification-guide.md#documentation-gate-doxygen).
 2. Write `{parent}/{framework}/test/test_device_utils/`.
 3. Hook build; verify with `USE_{FRAMEWORK}=1`.
 4. Git commit; return to orchestrator.

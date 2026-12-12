@@ -23,8 +23,7 @@ allowed-tools: Read Grep Glob Bash(python3:*)
 # CMake, ecbuild, and CTest for HPC
 
 Modern, target-based build configuration for the NOAA OMD/EMC component
-ecosystem, where `ecbuild` wraps CMake and the same tree must build on WCOSS,
-RDHPCS machines, and CI runners with GNU, IntelLLVM, or Cray compilers.
+ecosystem, where `ecbuild` may wrap CMake. Follow the project's supported CMake version, compiler matrix, and deployment targets.
 
 ## Which reference to load
 
@@ -34,6 +33,7 @@ RDHPCS machines, and CI runners with GNU, IntelLLVM, or Cray compilers.
 | `find_package` for MPI, NetCDF, ESMF, PIO, FMS2, Kokkos; version and component handling | `references/find-packages.md` |
 | `ecbuild_add_project` / `ecbuild_add_executable` / `ecbuild_add_library` / `ecbuild_add_test` | `references/ecbuild.md` |
 | Compiler and linker flags for GNU, IntelLLVM (`ifx`/`icpx`), and Cray | `references/compiler-flags.md` |
+| Cross-cutting build and review checklist | `references/build-review.md` |
 | Silent test skips, `if(EXISTS ...)` gating, and CI false confidence | `references/ci-gating-antipatterns.md` |
 
 ## Core rules (apply to every change)

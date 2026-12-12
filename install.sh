@@ -4,25 +4,30 @@
 #
 # Installs catalog skills into each selected agent's project skills location and
 # catalog code-review instructions in the form each agent consumes them: verbatim
-# Copilot instruction files, translated Cursor .mdc rules, or a managed block in
+# Copilot instruction files, translated Cursor rules or Kiro steering, or a managed block in
 # CLAUDE.md / AGENTS.md / GEMINI.md. Re-running refreshes and prunes stale
 # entries; uninstall removes exactly what was installed. Installer state lives
-# in <project>/.ompd/ (nothing else outside the managed paths is touched).
+# in <project>/.omd/ (nothing else outside the managed paths is touched).
 #
 # Usage:
 #   ./install.sh [install] [options] [DOMAIN|SKILL ...]
 #   ./install.sh uninstall [options]
 #   ./install.sh list
+#   ./install.sh session NAME [--project PATH]
 #
 # Options:
 #   --agents LIST        comma list of {claude,codex,opencode,gemini,cursor,
-#                        copilot} or "all". Required with --no-interactive.
+#                        copilot,kiro} or "all". Required with --no-interactive.
 #   --mode {symlink|copy}  symlink (default; stays in sync with this clone)
 #                        or copy (self-contained snapshot).
+#   --scope {project|user}  project (default) installs into the target project;
+#                        user installs globally under $HOME (cannot be
+#                        combined with --project).
 #   --project PATH       target project directory (default: current dir).
 #   --domains LIST       comma list of domain dirs to limit skills (same
 #                        vocabulary as unpack.sh); default: everything.
 #   --skills LIST        comma list of individual skill names.
+#   --skills-only        leave instruction files and managed blocks alone.
 #   --no-interactive     never prompt; --agents is then mandatory.
 #   --uninstall          synonym for the uninstall command.
 #   --list               synonym for the list command.
@@ -38,6 +43,10 @@ NL="
 SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
 CATALOG_ROOT="$SCRIPT_DIR"
 TOOLS_DIR="$CATALOG_ROOT/tools/installer"
+if [ "${1:-}" = session ]; then
+  shift
+  exec python3 "$CATALOG_ROOT/skills/nsight-port-cpu-to-gpu/scripts/session_artifacts.py" "$@"
+fi
 SKILLS_SRC="$CATALOG_ROOT/skills"
 INSTR_SRC="$CATALOG_ROOT/.github/instructions"
 
@@ -55,13 +64,13 @@ INSTR_SRC="$CATALOG_ROOT/.github/instructions"
 . "$TOOLS_DIR/formats.sh"
 
 usage() { usage_from "${BASH_SOURCE[0]}"; }
-SUPPORTED_MSG="(supported: claude, codex, opencode, gemini, cursor, copilot)"
+SUPPORTED_MSG="(supported: $(printf '%s' "$ADAPTER_IDS" | sed 's/ /, /g'))"
 
 # ---------------------------------------------------------------------------
 # Arguments
 # ---------------------------------------------------------------------------
-OP="install"; MODE="symlink"; PROJECT="$PWD"
-AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0
+OP="install"; MODE="symlink"; PROJECT="$PWD"; SCOPE=project; PROJECT_SET=0
+AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0; SKILLS_ONLY=0
 POSITIONS=""
 
 while [ $# -gt 0 ]; do
@@ -73,12 +82,15 @@ while [ $# -gt 0 ]; do
     --agents=*)  AGENTS_IN="${1#*=}"; shift ;;
     --mode)      [ $# -ge 2 ] || die "--mode requires a value" 2; MODE="$2"; shift 2 ;;
     --mode=*)    MODE="${1#*=}"; shift ;;
-    --project)   [ $# -ge 2 ] || die "--project requires a value" 2; PROJECT="$2"; shift 2 ;;
-    --project=*) PROJECT="${1#*=}"; shift ;;
+    --scope)     [ $# -ge 2 ] || die "--scope requires a value" 2; SCOPE="$2"; shift 2 ;;
+    --scope=*)   SCOPE="${1#*=}"; shift ;;
+    --project)   [ $# -ge 2 ] || die "--project requires a value" 2; PROJECT="$2"; PROJECT_SET=1; shift 2 ;;
+    --project=*) PROJECT="${1#*=}"; PROJECT_SET=1; shift ;;
     --domains)   [ $# -ge 2 ] || die "--domains requires a value" 2; DOMAINS_IN="$2"; shift 2 ;;
     --domains=*) DOMAINS_IN="${1#*=}"; shift ;;
     --skills)    [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
     --skills=*)  SKILLS_IN="${1#*=}"; shift ;;
+    --skills-only) SKILLS_ONLY=1; shift ;;
     --no-interactive) NO_INTERACTIVE=1; shift ;;
     --force-collisions) die "--force-collisions is reserved, not implemented; collisions always refuse" 2 ;;
     --uninstall) OP="uninstall"; shift ;;
@@ -89,6 +101,13 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+[ "$SCOPE" = project ] || [ "$SCOPE" = user ] || die "--scope must be project or user" 2
+if [ "$SCOPE" = user ]; then
+  [ "$PROJECT_SET" -eq 0 ] || die "--scope user installs under \$HOME; it cannot be combined with --project" 2
+  PROJECT="$HOME"
+fi
+ADAPTER_SCOPE="$SCOPE"
+
 interactive() {
   # OMD_FORCE_INTERACTIVE forces the interactive path in CI/tests. The legacy
   # name is still accepted for one release so scripted callers keep working.
@@ -97,8 +116,11 @@ interactive() {
 
 hash_init
 [ -d "$SKILLS_SRC" ] || die "skills/ not found next to install.sh ($SKILLS_SRC)" 5
-INSTR_ALL="$(discover_instructions "$INSTR_SRC" | LC_ALL=C sort)"
-[ -n "$INSTR_ALL" ] || die "no instruction files found in $INSTR_SRC" 5
+INSTR_ALL=""
+if [ "$SKILLS_ONLY" -eq 0 ]; then
+  INSTR_ALL="$(discover_instructions "$INSTR_SRC" | LC_ALL=C sort)"
+  [ -n "$INSTR_ALL" ] || die "no instruction files found in $INSTR_SRC" 5
+fi
 
 # ---------------------------------------------------------------------------
 # Skill rows + selection scope (FR-004; default = everything)
@@ -155,8 +177,10 @@ if [ "$OP" = "list" ]; then
   printf '%s\n' "$ROWSEL" | awk -F'\t' '{
       if ($1=="(flat)") printf "  %-34s (flat)\n", $2;
       else             printf "  %-34s [%s]\n", $2, $1 }' | LC_ALL=C sort
-  printf '\ninstruction files (%d):\n' "$(printf '%s\n' "$INSTR_ALL" | grep -c .)"
-  printf '%s\n' "$INSTR_ALL" | sed 's|.*/||; s/^/  /'
+  if [ "$SKILLS_ONLY" -eq 0 ]; then
+    printf '\ninstruction files (%d):\n' "$(printf '%s\n' "$INSTR_ALL" | grep -c .)"
+    printf '%s\n' "$INSTR_ALL" | sed 's|.*/||; s/^/  /'
+  fi
   exit 0
 fi
 
@@ -212,6 +236,33 @@ else
   die "--agents is required when not running interactively $SUPPORTED_MSG" 2
 fi
 
+if [ "$SCOPE" = user ]; then
+  kept=""
+  # shellcheck disable=SC2086  # AGENT_IDS is a newline list; splitting intended
+  for a in $AGENT_IDS; do
+    case "$a" in
+      codex)
+        if [ -n "${CODEX_HOME:-}" ] && [ "$CODEX_HOME" != "$HOME/.codex" ]; then
+          warn "scope user: skipping codex (CODEX_HOME=$CODEX_HOME overrides ~/.codex); v1 installs only under \$HOME"
+          continue
+        fi ;;
+      copilot)
+        if [ -n "${COPILOT_HOME:-}" ] && [ "$COPILOT_HOME" != "$HOME/.copilot" ]; then
+          warn "scope user: skipping copilot (COPILOT_HOME=$COPILOT_HOME overrides ~/.copilot); v1 installs only under \$HOME"
+          continue
+        fi ;;
+    esac
+    kept="${kept}${a}${NL}"
+  done
+  AGENT_IDS="$(printf '%s' "$kept" | LC_ALL=C awk 'NF')"
+  [ -n "$AGENT_IDS" ] || die "scope user: every selected agent was skipped by environment overrides" 3
+  if [ "$OP" = install ]; then
+    case ",$(printf '%s' "$AGENT_IDS" | paste -sd, -)," in
+      *,cursor,*) printf 'cursor: user rules live in the Cursor settings UI (User Rules); instructions skipped, skills installed.\n' ;;
+    esac
+  fi
+fi
+
 [ "$MODE" = symlink ] || [ "$MODE" = copy ] || die "--mode must be symlink or copy" 2
 [ -d "$PROJECT" ] || die "project directory not found: $PROJECT" 2
 PROJECT_CANON="$(canonical_dir "$PROJECT")"
@@ -222,24 +273,27 @@ PROJECT_CANON="$(canonical_dir "$PROJECT")"
 if [ "$PROJECT_CANON" = "$CATALOG_ROOT" ]; then
   die "refusing: target project is the catalog itself: $CATALOG_ROOT; install into your own project with --project DIR (or cd into it)" 3
 fi
-case "$CATALOG_ROOT/" in "$PROJECT_CANON"/*)
-  die "refusing: target project $PROJECT_CANON contains the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
-esac
-case "$PROJECT_CANON/" in "$CATALOG_ROOT"/*)
-  die "refusing: target project $PROJECT_CANON is inside the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
-esac
+if [ "$SCOPE" = project ]; then
+  case "$CATALOG_ROOT/" in "$PROJECT_CANON"/*)
+    die "refusing: target project $PROJECT_CANON contains the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
+  esac
+  case "$PROJECT_CANON/" in "$CATALOG_ROOT"/*)
+    die "refusing: target project $PROJECT_CANON is inside the catalog $CATALOG_ROOT; choose a project outside the catalog tree with --project DIR" 3 ;;
+  esac
+fi
 
-OMPD_DIR="$PROJECT_CANON/.ompd"
-LOCK_FILE="$OMPD_DIR/omd-skills.lock"
-STAGE_DIR="$OMPD_DIR/omd-skills.lock.d"
-export OMPD_DIR LOCK_FILE STAGE_DIR
+OMD_DIR="$PROJECT_CANON/.omd"
+LOCK_FILE="$OMD_DIR/omd-skills.lock"
+STAGE_DIR="$OMD_DIR/omd-skills.lock.d"
+export OMD_DIR LOCK_FILE STAGE_DIR
 
 # Adopt an install record left by the pre-rename release (rename-once, so the
 # per-path hashes and staging tree stay valid; nothing is written under the
 # legacy names). See lock_migrate_legacy in tools/installer/record.sh.
-# The foreign-state check runs first: a .ompd that is not ours must neither be
+# The foreign-state check runs first: a .omd that is not ours must neither be
 # adopted nor have its legacy-looking record moved out from under its owner.
 lock_refuse_foreign
+lock_migrate_legacy_directory "$PROJECT_CANON/.ompd"
 lock_migrate_legacy
 
 # ---------------------------------------------------------------------------
@@ -290,6 +344,7 @@ DEST_SKILLS=""; BLOCK_FILES=""; FILE_DIRS=""; FILE_DIR_FMT=""
 while IFS= read -r a; do
   [ -n "$a" ] || continue
   sdir="$(adapter_skills_dir "$a")"; [ -n "$sdir" ] && DEST_SKILLS="${DEST_SKILLS}${sdir}${NL}"
+  [ "$SKILLS_ONLY" -eq 0 ] || continue
   iv="$(adapter_instruction "$a")"
   case "$iv" in
     block\|*)  BLOCK_FILES="${BLOCK_FILES}${iv#block|}${NL}" ;;
@@ -303,6 +358,21 @@ AGT1
 DEST_SKILLS="$(printf '%s' "$DEST_SKILLS" | LC_ALL=C awk 'NF' | LC_ALL=C sort -u)"
 BLOCK_FILES="$(printf '%s' "$BLOCK_FILES" | LC_ALL=C awk 'NF' | LC_ALL=C sort -u)"
 FILE_DIRS="$(printf '%s' "$FILE_DIRS" | LC_ALL=C awk 'NF' | LC_ALL=C sort -u)"
+
+# User scope: $HOME may legitimately contain the catalog clone, but no managed
+# destination may overlap it (FR-011 per-destination variant).
+if [ "$SCOPE" = user ]; then
+  # shellcheck disable=SC2086  # table vars are newline lists; splitting intended
+  for d in $DEST_SKILLS $FILE_DIRS $BLOCK_FILES; do
+    dabs="$PROJECT_CANON/$d"
+    case "$CATALOG_ROOT/" in "$dabs"/*)
+      die "refusing: managed destination $d contains the catalog $CATALOG_ROOT" 3 ;;
+    esac
+    case "$dabs/" in "$CATALOG_ROOT"/*)
+      die "refusing: managed destination $d is inside the catalog $CATALOG_ROOT" 3 ;;
+    esac
+  done
+fi
 
 agents_for() { # $1 kind (skillsdir|block|files) $2 value -> csv of selected agents owning it
   local out="" a iv
@@ -469,6 +539,10 @@ do_uninstall() {
     [ -n "$line" ] || continue
     pth="$(lock_field_str "$line" path)"
     typ="$(lock_field_str "$line" type)"
+    if [ "$SKILLS_ONLY" -eq 1 ] && [ "$typ" != skill ]; then
+      printf '%s\n' "$line" >> "$KEPT"
+      continue
+    fi
     left=""; keepit=0
     for a in $(printf '%s' "$(agents_csv_of "$line")" | tr ',' ' '); do
       case "$AGENT_IDS_CSV" in
@@ -545,13 +619,14 @@ PFEF
   lock_commit "$KEPT"
   [ -s "$LOCK_FILE" ] || lock_teardown
   prune_empty_dirs
+  [ "$SCOPE" = user ] && printf 'Uninstall: scope=user (global under %s)\n' "$PROJECT_CANON"
   printf 'Uninstall: project=%s removed=%d shared-untagged=%d\n' "$PROJECT_CANON" "$nremoved" "$nuntagged"
 }
 
 
 # ---------------------------------------------------------------------------
 # Install orchestration (deferred writes: all planning/preflight above, only
-# apply below touches the project besides our .ompd state)
+# apply below touches the project besides our .omd state)
 # ---------------------------------------------------------------------------
 do_install() {
 
@@ -637,7 +712,7 @@ done <<DESTS
 $DEST_SKILLS
 DESTS
 
-# ---- instruction files: verbatim or mdc (US2 files) ----
+# ---- instruction files: Copilot, Cursor, or Kiro (US2 files) ----
 while IFS= read -r fdir; do
   [ -n "$fdir" ] || continue
   fmt="$(fmt_for_dir "$fdir")"
@@ -646,10 +721,19 @@ while IFS= read -r fdir; do
     [ -n "$src" ] || continue
     stem="$(inst_name "$src")"
     rel="${src#"$CATALOG_ROOT"/}"
-    if [ "$fmt" = mdc ]; then dst="$fdir/$stem.mdc"; else dst="$fdir/$stem.instructions.md"; fi
+    case "$fmt" in
+      mdc)      dst="$fdir/$stem.mdc" ;;
+      kiro)     dst="$fdir/omd-$stem.md" ;;
+      verbatim) dst="$fdir/$stem.instructions.md" ;;
+      *)        die "unknown instruction format: $fmt" 4 ;;
+    esac
     staged_src="$STG/instructions/$dst"
     mkdir -p "$(dirname "$staged_src")" || die "cannot create staging directory" 4
-    if [ "$fmt" = mdc ]; then emit_mdc "$src" > "$staged_src"; else cat "$src" > "$staged_src"; fi
+    case "$fmt" in
+      mdc)      emit_mdc "$src" > "$staged_src" ;;
+      kiro)     emit_kiro_steering "$src" > "$staged_src" ;;
+      verbatim) emit_verbatim "$src" "$staged_src" ;;
+    esac
     newhash="$(file_hash "$staged_src")"
     rec="$(record_find_line "$dst" || true)"
     if [ -z "$rec" ]; then
@@ -732,7 +816,7 @@ BLKS
 # Desired rows -> apply + lock entries. Order: prune stale first so a dest
 # freed by pruning is not clobbered, then apply desired rows.
 # ---------------------------------------------------------------------------
-mkdir -p "$OMPD_DIR" "$STAGE_DIR" || die "cannot create state dir under $OMPD_DIR (project not writable?)" 3
+mkdir -p "$OMD_DIR" "$STAGE_DIR" || die "cannot create state dir under $OMD_DIR (project not writable?)" 3
 LOCK_NEW="$TMPB/lock.new"
 : > "$LOCK_NEW"
 SKIPPED_LOCAL=0
@@ -878,6 +962,7 @@ lock_commit "$LOCK_NEW"
 if [ ! -s "$LOCK_FILE" ]; then
   lock_teardown
 fi
+  [ "$SCOPE" = user ] && printf 'install: scope=user (global under %s)\n' "$PROJECT_CANON"
   printf 'install: project=%s mode=%s agents=%s\n' "$PROJECT_CANON" "$MODE" "$(printf '%s' "$AGENT_IDS" | paste -sd, -)"
   if [ -z "$DEST_SKILLS" ]; then
     printf '  skills: skipped (no selected agent has a skills location)\n'

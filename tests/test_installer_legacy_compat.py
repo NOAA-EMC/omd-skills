@@ -1,8 +1,8 @@
 """Pre-rename install state (the Genesis-era names) must still refresh, migrate
 and uninstall.
 
-The installer renamed its project state (``.ompd/genesis.lock`` ->
-``.ompd/omd-skills.lock``) and its managed-block markers (``genesis-skills:``
+The installer renamed its project state (``.omd/genesis.lock`` ->
+``.omd/omd-skills.lock``) and its managed-block markers (``genesis-skills:``
 -> ``omd-skills:``) to match the package name. Legacy names are recognized
 only: they are migrated on the next refresh and stripped on uninstall, and are
 never written again. ``InstallerTestCase.legacy_install`` builds a genuine
@@ -37,7 +37,7 @@ class TestLegacyStateMigration(InstallerTestCase):
 
         # the state is adopted under the current names only
         self.assertEqual(self.state_names(proj), {self.LOCK_NAME, self.LOCK_NAME + ".d"})
-        self.assertFalse((self.ompd(proj) / self.LEGACY_LOCK_NAME).exists())
+        self.assertFalse((self.omd(proj) / self.LEGACY_LOCK_NAME).exists())
         self.assertEqual(len(self.lock_entries(proj)), entry_count,
                          "the record must carry over as-is")
         for path in block_paths:
@@ -75,6 +75,43 @@ class TestLegacyStateMigration(InstallerTestCase):
         self.assertIn("totally mine", skill.read_text())
 
 
+class TestLegacyDirectoryMigration(InstallerTestCase):
+    def test_refresh_preserves_sessions_and_uninstalls_migrated_copies(self) -> None:
+        proj = self.make_project()
+        args = ("--agents", "claude", "--mode", "copy", "--domains", "literature-search")
+        self.run_installer(proj, *args)
+        entries = self.lock_entries(proj)
+        skill_paths = self.paths_in(proj, "skill")
+        old_dir = Path(proj) / ".ompd"
+        self.omd(proj).rename(old_dir)
+        session = self.omd(proj) / "sessions" / "report.md"
+        session.parent.mkdir(parents=True)
+        session.write_text("keep this report\n")
+
+        self.run_installer(proj, *args)
+
+        self.assertEqual(self.lock_entries(proj), entries)
+        self.assertFalse(old_dir.exists())
+        self.assertEqual(session.read_text(), "keep this report\n")
+        self.run_installer(proj, "--agents", "claude", "--uninstall")
+        for path in skill_paths:
+            self.assertFalse((Path(proj) / path).exists(), path)
+        self.assertEqual(session.read_text(), "keep this report\n")
+
+    def test_uninstall_migrates_genesis_state_from_old_directory(self) -> None:
+        proj = self.legacy_install()
+        skill_paths = self.paths_in(proj, "skill")
+        old_dir = Path(proj) / ".ompd"
+        self.omd(proj).rename(old_dir)
+
+        self.run_installer(proj, "--agents", "claude", "--uninstall")
+
+        self.assertFalse(old_dir.exists())
+        self.assertFalse(self.omd(proj).exists())
+        for path in skill_paths:
+            self.assertFalse((Path(proj) / path).exists(), path)
+
+
 class TestLegacyUninstall(InstallerTestCase):
     """Uninstall strips either marker generation and tears the state down."""
 
@@ -83,7 +120,7 @@ class TestLegacyUninstall(InstallerTestCase):
         self.run_installer(proj, *self.legacy_args)
         path = sorted(self.paths_in(proj, "rules-block"))[0]
         self.run_installer(proj, "--agents", "claude", "--uninstall")
-        self.assertFalse(self.ompd(proj).exists(), ".ompd must be torn down")
+        self.assertFalse(self.omd(proj).exists(), ".omd must be torn down")
         text = (Path(proj) / path).read_text()
         self.assertNotIn("omd-skills:", text)
         self.assertNotIn("genesis-skills:", text)
@@ -98,32 +135,32 @@ class TestLegacyUninstall(InstallerTestCase):
             text = (Path(proj) / path).read_text()
             self.assertNotIn("skills:begin", text, path)
             self.assertIn("# keep me", text, f"{path}: lost user prose")
-        self.assertFalse(self.ompd(proj).exists())
-        self.assertFalse((self.ompd(proj).parent / "genesis.lock").exists())
-        self.assertFalse((self.ompd(proj).parent / "genesis.lock.d").exists())
+        self.assertFalse(self.omd(proj).exists())
+        self.assertFalse((self.omd(proj).parent / "genesis.lock").exists())
+        self.assertFalse((self.omd(proj).parent / "genesis.lock.d").exists())
 
 
 class TestForeignStateRefusals(InstallerTestCase):
     """Adopting legacy names must not weaken the refusal of foreign state."""
 
     def test_foreign_lock_refuses_alongside_legacy_staging(self) -> None:
-        proj = self.make_project(files={".ompd/other.lock": "foreign\n"})
-        (Path(proj) / ".ompd" / "genesis.lock.d").mkdir()
+        proj = self.make_project(files={".omd/other.lock": "foreign\n"})
+        (Path(proj) / ".omd" / "genesis.lock.d").mkdir()
         p = self.run_installer(proj, "--agents", "codex", check_rc=3)
         self.assertIn("was not created by this installer", p.stderr)
 
     def test_foreign_lock_refuses_alongside_legacy_lock(self) -> None:
-        proj = self.make_project(files={".ompd/other.lock": "foreign\n",
-                                       ".ompd/genesis.lock": '{"v":1}\n'})
+        proj = self.make_project(files={".omd/other.lock": "foreign\n",
+                                       ".omd/genesis.lock": '{"v":1}\n'})
         p = self.run_installer(proj, "--agents", "codex", check_rc=3)
         self.assertIn("was not created by this installer", p.stderr)
-        self.assertTrue((Path(proj) / ".ompd" / "genesis.lock").is_file(),
+        self.assertTrue((Path(proj) / ".omd" / "genesis.lock").is_file(),
                         "a foreign dir's legacy-looking record is not ours to adopt")
 
     def test_crashed_legacy_install_resumes(self) -> None:
         """A legacy lock plus its own legacy staging tree is ours to migrate."""
         proj = self.legacy_install()
-        stage = self.ompd(proj) / "genesis.lock.d"
+        stage = self.omd(proj) / "genesis.lock.d"
         self.assertTrue(stage.is_dir(), "seed must leave a legacy staging tree")
         entry_count = len(self.lock_entries(proj, self.LEGACY_LOCK_NAME))
         self.run_installer(proj, *self.legacy_args)

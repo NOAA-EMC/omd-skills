@@ -59,6 +59,11 @@ with code that cannot run on a GPU or cannot be tested in isolation:
   header for the `.cu` wrapper)
 - Update all callers when changing function signatures
 - Update `#include` statements and declarations for moved code
+- Keep Doxygen blocks accurate: update `@param` entries for changed
+  signatures, add a complete block (`@brief`, every `@param`,
+  `@return` if applicable) to each extracted function, and never delete
+  an upstream block. See the
+  [documentation gate](../../references/verification-guide.md#documentation-gate-doxygen)
 
 **DO NOT:**
 - Add any GPU or framework code

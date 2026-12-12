@@ -4,11 +4,13 @@ This page explains how to keep OMD Skills instructions useful across ocean and a
 
 ## Choose guidance for the target
 
-Start with the project’s own conventions: supported compiler and libraries, build and test commands, scheduler, and deployment target. Existing project requirements take precedence. For an OMD project without an established build system, CMake is the usual default when it fits. Fortran instructions do not assume fpm, a GPU framework, or a particular parallel model.
+Start with the project’s own conventions: supported compiler and libraries, build and test commands, scheduler, and deployment target. Existing project requirements take precedence. For an OMD project without an established build system, CMake is the usual default when it fits. Fortran projects should use their established build and test workflow. Select parallel and accelerator techniques for the supported targets and workload.
 
-Apply NCO/WCOSS requirements only when preparing that delivery. The [NCEP WCOSS implementation standards](https://nws-hpc-standards.readthedocs.io/en/stable/) describe production requirements; RDHPCS and research environments have their own systems and rules. Do not describe work as EE2-compliant without checking the target requirements. When the target materially changes the advice and is unknown, ask or state the uncertainty.
+The [NCEP WCOSS implementation standards](https://nws-hpc-standards.readthedocs.io/en/stable/) describe production requirements. The `ee2-standards` skill holds the detailed references and review checklist. `ee2-standards.instructions.md` and `ee2-review-gate.instructions.md` summarize the same scope: use the relevant EE2 requirements for WCOSS or NCO delivery, and use portable principles alongside local requirements for other targets. When the target materially changes the advice and is unknown, ask or state the uncertainty.
 
 ## Add or revise an instruction
+
+General language guidance belongs in a skill so it can be loaded on demand in project or user installs. Keep installed instructions focused on rules that need to apply independent of skill invocation.
 
 Place installable instruction files in `.github/instructions/` and name them `*.instructions.md`. Include a short `description` and an `applyTo` glob that matches intended files. Keep rules focused, distinguish required rules from recommendations, and make environment-specific instructions explicit. Link volatile operational details to authoritative sources and verify them before changing advice.
 
