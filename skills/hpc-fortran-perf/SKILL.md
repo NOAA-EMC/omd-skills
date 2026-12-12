@@ -16,7 +16,7 @@ Before reading any pattern, classify the target code into one or more of three s
    - **Never** assume whole-array syntax (`out = a + scale*b + tend`) is free: chained array expressions commonly create temporaries and extra memory passes (see `patterns/array-temporaries.md`).
    - Read `library/portability-guardrails.md` whenever editing or authoring directive-based GPU code.
 2. **GPU-Offloaded Fortran** (`!$acc parallel` OpenACC, `!$omp target` OpenMP offload, legacy CUDA Fortran `cudafor`):
-   - **Never** copy data host<->device per kernel inside a timestep loop; hoist one `!$acc data` / `!$omp target data` region and use `present(...)` / `use_device_addr` inside it (see `patterns/gpu-data-movement.md`).
+   - Keep data resident across kernels when lifetimes and dependencies permit. Use an enclosing `!$acc data` or `!$omp target data` region, and transfer data at genuine host/device consumption points (see `patterns/gpu-data-movement.md`).
    - **Never** hand a non-contiguous assumed-shape section or derived-type component array to a device kernel as if it were contiguous (see `patterns/missing-intent-contiguous.md`).
    - One source must still compile and run correctly on the host: directives are comments to a host-only compiler, so kernel code between them must remain valid host Fortran.
 3. **Distributed MPI / Hybrid MPI+OpenMP** (halo exchanges, collectives, `mpi_f08` or legacy `mpif.h`):

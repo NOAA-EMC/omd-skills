@@ -1,58 +1,48 @@
 ---
 description: NWS Office of Modeling and Development - Fortran Guidelines
-applyTo: "**/*.{f90,F90,f,for,ftn}"
+applyTo: "**/*.{f,F,for,FOR,ftn,FTN,f90,F90,f95,F95,f03,F03,f08,F08}"
 ---
 
 # Fortran Guidelines & EE2 Compliance
 
-These guidelines cover Modern Fortran (2018+) for NOAA NWS Office of Modeling and Development numerical weather prediction kernels. Kernels must achieve maximum performance, portability, and hybrid parallelism while adhering strictly to NCO HPC Environment Equivalence (EE2) standards.
+Use the project's supported Fortran standard, compilers, build system, and target platforms. For new code, prefer modern Fortran features supported by that toolchain. Apply NCO EE2 requirements for WCOSS and NCO operational delivery using the [EE2 review gate](ee2-review-gate.instructions.md).
 
 ---
 
 ## 1. Core Principles & Memory Safety
-* **Modern Standards:** Default to Modern Fortran (2018+ standards). Strictly eliminate and refactor legacy Fortran constructs (e.g., `GOTO` statements, `COMMON` blocks, implicit typing).
-* **Strict Typing:** `IMPLICIT NONE` is mandatory in every module and subroutine without exception.
-* **Explicit Intent:** Every single dummy argument must have an explicitly declared `INTENT` (e.g., `INTENT(IN)`, `INTENT(OUT)`, `INTENT(INOUT)`).
-* **Precision Portability:** NEVER use `REAL*8`, `REAL*4`, or generic `DOUBLE PRECISION`. Define a central type-kind module (e.g., `mod_kinds`) leveraging `iso_fortran_env` (such as `wp = real64`) and import it (`use mod_kinds, only: wp`) across the entire repository to remain precision-agnostic.
+* **Modernize deliberately:** Prefer modules, explicit interfaces, and structured control flow in new code. Preserve existing interfaces and numerical behavior when editing legacy code. Modernize legacy constructs where the change serves the task.
+* **Typing and interfaces:** Use `implicit none` in program units and provide explicit interfaces, typically through modules or internal procedures. Declare `intent` for data dummy arguments where applicable and choose the intent that reflects how the procedure uses the argument.
+* **Precision:** Reuse the project's kind parameters. Use named kinds from `iso_fortran_env` when appropriate, and use matching kinds for literals. Preserve kinds required by external interfaces, file formats, and numerical baselines.
 
 ---
 
-## 2. Architecture & Hybrid Parallelism (The "Triple-Target" Rule)
-Numerical kernels must be built to support three target modes transparently: Serial execution, CPU multi-core parallelism, and GPU accelerator offloading.
+## 2. Parallelism and Performance
 
-* **Serial execution:** Code must compile and run cleanly with standard compilers without active parallelization flags.
-* **OpenMP (CPU Multi-core):** Utilize `!$OMP DO CONCURRENT` or `!$OMP PARALLEL DO` directives for heavy loop nests. Always specify `default(none)` to force explicit, compile-time variable scoping.
-* **OpenACC (GPU Offloading):** Utilize `!$ACC PARALLEL LOOP` or `!$ACC KERNELS` to offload work to GPU architectures. Explicitly manage the host-to-device memory boundaries using `!$ACC DATA` blocks (`copyin`, `copyout`, `create`) to minimize high-latency PCIe data transfers.
-* **Pure Procedures:** Default to writing `PURE FUNCTION` or `ELEMENTAL SUBROUTINE` components to ensure complete thread safety, side-effect-free execution, and aggressive compiler optimizations.
-* **Vectorization:** Prefer whole-array syntax operations (e.g., `A = B + C`) over manual, nested `DO` loops to enable automatic compiler SIMD vectorization, unless a loop requires precise OpenMP/OpenACC tuning.
+* **Supported targets:** Preserve each supported serial, threaded, MPI, or accelerator configuration. Verify the host path when adding GPU directives to code that supports host execution.
+* **CPU parallelism:** Use standard Fortran `do concurrent` only when iterations satisfy its independence rules and the toolchain supports the intended use. For OpenMP threading, use constructs such as `!$omp parallel do` when the project supports them. Use `default(none)` on applicable parallel constructs and scope shared, private, and reduction variables explicitly.
+* **GPU offload:** Use the project's supported OpenACC or OpenMP target directives when profiling justifies offload. Keep data resident across kernels where dependencies allow and synchronize at host or MPI boundaries.
+* **Procedures and loops:** Use `pure` or `elemental` where their semantics fit. Choose clear array syntax or explicit loops. In hot paths, check memory traversal, temporaries, and vectorization with compiler reports and measurements.
+* **Numerical behavior:** Compare against a representative baseline. Use the project's reproducibility or tolerance requirements, and validate any change to arithmetic order. See the [Fortran performance skill](../../skills/hpc-fortran-perf/SKILL.md) for diagnosis and verification.
 
 ---
 
 ## 3. Operational Integrity & I/O Boundaries
-* **Separation of Concerns (Compute-Only):** Core numerical and compute kernels (placed in `src/`) must NEVER write directly to `stdout`, standard print streams, or local files. All direct operational I/O, status logging, or data output must be isolated strictly to the driver application level (placed in `app/`).
+* **Separate computation and I/O:** Keep numerical kernels focused on computation. Handle operational logging, data output, and error reporting at the application boundary using project conventions.
 * **HPC Data Formats:** For intensive model arrays and restarts, utilize parallel-aware structures such as NetCDF or HDF5. Light metadata or static tables may use structured CSV or clean binary layout.
 * **No Graphing:** Fortran calculates; Python plots. Do not suggest, include, or attempt to link Fortran-based plotting or graphical libraries.
-* **Restart / Checkpointing:** For numerical jobs intended to run over 15 minutes operationally, robust checkpoint/restart logic must be natively supported. Implement a logical check for a `COLDSTART=YES` environment state to bypass previous run context when required.
+* **Restart and checkpointing:** Apply the restart requirements and cold-start conventions for the operational delivery target.
 
 ---
 
 ## 4. Documentation (Doxygen Standard)
 * **Doxygen Headers:** EVERY module, derived type, function, and subroutine must feature a detailed docstring utilizing standard Doxygen formatting (`!>`).
 * **Mandatory Tags:** Docblocks must explicitly incorporate `@brief`, `@details`, `@param[in]`, `@param[out]`, and `@return` tags where applicable.
-* **Operational Log Documentation:** For interoperable routines, document explicit C-binding interfaces (`iso_c_binding`) or expected `std::mdspan` data-layout layouts (e.g., row-major mapping assumptions).
+* **Interoperability:** Document types, shape, layout, strides, and ownership at language boundaries. Use `bind(C)` and `iso_c_binding` for interoperable interfaces where appropriate.
 
 ---
 
-## 5. Quality Assurance & The Build System
-Do not finalize code adjustments without concrete build verification profiles.
+## 5. Build and Test
 
-For every Fortran solution provided, structure your response into these explicit steps:
+Use the project's documented build and test commands, supported toolchain, and test framework. For a project without an established build system, choose one that fits its dependencies and deployment.
 
-1. **The Logic:** Provide the modern, highly optimized Fortran module or subroutine code. Ensure OpenMP/OpenACC directives are integrated cleanly into computationally intensive regions.
-2. **The Proof (Validation Test):**
-   * Assume the user builds via the **Fortran Package Manager (`fpm`)**.
-   * Provide a standalone test program (placed in `test/`) that imports the target module, executes the logic, and validates results against an analytical solution, throwing an explicit error on exit if tolerances fail (e.g., `if (abs(res - ref) > tol) error stop`).
-3. **The Verification Command:** Provide the explicit execution command using precise warning and checking configurations:
-```bash
-   fpm test --profile release
-```
+Run compiler-supported diagnostics such as bounds checks and floating-point traps in a debug build where supported. Validate numerical behavior in the optimized configuration as well. Use analytic cases or trusted baselines as appropriate, and check the supported thread counts, rank decompositions, and accelerator configurations affected by the change. Benchmark with matching workload, hardware, compiler settings, and timing boundaries. Record which checks ran and which configurations remain unverified.
