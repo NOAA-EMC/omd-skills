@@ -42,7 +42,7 @@ development of the skills themselves.
 
 | Flag | Meaning |
 | --- | --- |
-| `--agents <ids>` | Comma list of `claude`, `codex`, `opencode`, `gemini`, `cursor`, `copilot`, or `all`. Required with `--no-interactive`. |
+| `--agents <ids>` | Comma list of `claude`, `codex`, `opencode`, `gemini`, `cursor`, `copilot`, `kiro`, or `all`. Required with `--no-interactive`. |
 | `--project <dir>` | Target project (default: current directory). |
 | `--scope user` | Install globally under `$HOME` instead of a project (cannot be combined with `--project`). Same selection, refresh, and uninstall rules. |
 | `--mode copy` | Snapshot the content into the project (safe if you will move or delete the clone later). |
@@ -72,6 +72,7 @@ confirmation before writing anything.
 | Gemini CLI | `.agents/skills/<skill>/` (shared) | Managed block in `GEMINI.md` |
 | Cursor | `.agents/skills/<skill>/` (shared) | `.cursor/rules/*.mdc` (translated `applyTo:` → `globs:`, `alwaysApply` set false) |
 | Copilot | `.github/skills/<name>/` (verbatim catalog tree) | `.github/instructions/*.instructions.md` (byte-identical to the catalog) |
+| Kiro | `.kiro/skills/<skill>/` | `.kiro/steering/omd-*.md` (translated to Kiro steering) |
 
 Skills from several clients share one path when the agent documentation agrees
 on it (e.g. Codex, OpenCode, Gemini CLI, and Cursor all read
@@ -114,6 +115,7 @@ record lives at `~/.omd/omd-skills.lock`:
 | Gemini CLI | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.gemini/GEMINI.md` |
 | Cursor | `~/.agents/skills/<skill>/` (shared) | Skipped: user rules are managed in the Cursor settings UI (User Rules), not in a file |
 | Copilot | `~/.copilot/skills/<name>/` | `~/.copilot/instructions/*.instructions.md` (byte-identical; read by Copilot CLI and VS Code) |
+| Kiro | `~/.kiro/skills/<skill>/` | `~/.kiro/steering/omd-*.md` |
 
 Notes:
 
@@ -226,4 +228,5 @@ against the catalog individually.
   copied unchanged to `.github/instructions/`.
 - Cursor rules are generated with `alwaysApply: false` so they act as
   suggested instructions on matching files, not forced context.
+- Kiro receives universal instructions as `inclusion: always` and scoped instructions as `inclusion: fileMatch`. Use `--scope user --agents kiro --skills-only --skills git-commit,pr-review` for a small global install. See Kiro's [skills](https://kiro.dev/docs/skills/) and [steering](https://kiro.dev/docs/steering/) documentation.
 - The tool is offline by design: it reads only the catalog clone.

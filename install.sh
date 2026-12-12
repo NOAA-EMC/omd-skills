@@ -4,7 +4,7 @@
 #
 # Installs catalog skills into each selected agent's project skills location and
 # catalog code-review instructions in the form each agent consumes them: verbatim
-# Copilot instruction files, translated Cursor .mdc rules, or a managed block in
+# Copilot instruction files, translated Cursor rules or Kiro steering, or a managed block in
 # CLAUDE.md / AGENTS.md / GEMINI.md. Re-running refreshes and prunes stale
 # entries; uninstall removes exactly what was installed. Installer state lives
 # in <project>/.omd/ (nothing else outside the managed paths is touched).
@@ -17,7 +17,7 @@
 #
 # Options:
 #   --agents LIST        comma list of {claude,codex,opencode,gemini,cursor,
-#                        copilot} or "all". Required with --no-interactive.
+#                        copilot,kiro} or "all". Required with --no-interactive.
 #   --mode {symlink|copy}  symlink (default; stays in sync with this clone)
 #                        or copy (self-contained snapshot).
 #   --scope {project|user}  project (default) installs into the target project;
@@ -64,7 +64,7 @@ INSTR_SRC="$CATALOG_ROOT/.github/instructions"
 . "$TOOLS_DIR/formats.sh"
 
 usage() { usage_from "${BASH_SOURCE[0]}"; }
-SUPPORTED_MSG="(supported: claude, codex, opencode, gemini, cursor, copilot)"
+SUPPORTED_MSG="(supported: $(printf '%s' "$ADAPTER_IDS" | sed 's/ /, /g'))"
 
 # ---------------------------------------------------------------------------
 # Arguments
@@ -712,7 +712,7 @@ done <<DESTS
 $DEST_SKILLS
 DESTS
 
-# ---- instruction files: verbatim or mdc (US2 files) ----
+# ---- instruction files: Copilot, Cursor, or Kiro (US2 files) ----
 while IFS= read -r fdir; do
   [ -n "$fdir" ] || continue
   fmt="$(fmt_for_dir "$fdir")"
@@ -721,10 +721,19 @@ while IFS= read -r fdir; do
     [ -n "$src" ] || continue
     stem="$(inst_name "$src")"
     rel="${src#"$CATALOG_ROOT"/}"
-    if [ "$fmt" = mdc ]; then dst="$fdir/$stem.mdc"; else dst="$fdir/$stem.instructions.md"; fi
+    case "$fmt" in
+      mdc)      dst="$fdir/$stem.mdc" ;;
+      kiro)     dst="$fdir/omd-$stem.md" ;;
+      verbatim) dst="$fdir/$stem.instructions.md" ;;
+      *)        die "unknown instruction format: $fmt" 4 ;;
+    esac
     staged_src="$STG/instructions/$dst"
     mkdir -p "$(dirname "$staged_src")" || die "cannot create staging directory" 4
-    if [ "$fmt" = mdc ]; then emit_mdc "$src" > "$staged_src"; else cat "$src" > "$staged_src"; fi
+    case "$fmt" in
+      mdc)      emit_mdc "$src" > "$staged_src" ;;
+      kiro)     emit_kiro_steering "$src" > "$staged_src" ;;
+      verbatim) emit_verbatim "$src" "$staged_src" ;;
+    esac
     newhash="$(file_hash "$staged_src")"
     rec="$(record_find_line "$dst" || true)"
     if [ -z "$rec" ]; then

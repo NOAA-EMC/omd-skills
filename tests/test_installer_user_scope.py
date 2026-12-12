@@ -56,7 +56,7 @@ class UserScopeTestCase(InstallerTestCase):
         root = Path(home)
         self.assertIn("install: scope=user (global under", p.stdout)
         # skills dirs per the global adapter table
-        for sdir in (".claude/skills", ".agents/skills", ".copilot/skills"):
+        for sdir in (".claude/skills", ".agents/skills", ".copilot/skills", ".kiro/skills"):
             self.assertTrue((root / sdir).is_dir(), sdir)
         self.assertTrue(any((root / ".claude/skills").glob("*/SKILL.md")))
         # managed blocks per agent
@@ -70,11 +70,21 @@ class UserScopeTestCase(InstallerTestCase):
         src = CATALOG / ".github" / "instructions" / "ee2-standards.instructions.md"
         dst = root / ".copilot/instructions/ee2-standards.instructions.md"
         self.assertEqual(dst.read_bytes(), src.read_bytes())
+        self.assertIn("inclusion: always",
+                      (root / ".kiro/steering/omd-base.md").read_text())
         # cursor: skills only, instructions skipped with guidance
         self.assertFalse((root / ".cursor/rules").exists())
         self.assertIn("cursor: user rules live in the Cursor settings UI", p.stdout)
         # record lives under HOME
         self.assertTrue((root / ".omd/omd-skills.lock").is_file())
+
+    def test_kiro_user_skills_only(self) -> None:
+        home = self.make_home()
+        self.run_user(home, "--agents", "kiro", "--mode", "copy",
+                      "--skills-only", "--skills", "literature-search")
+        root = Path(home)
+        self.assertTrue((root / ".kiro/skills/literature-search/SKILL.md").is_file())
+        self.assertFalse((root / ".kiro/steering").exists())
 
     def test_scope_user_rejects_project_flag(self) -> None:
         home = self.make_home()

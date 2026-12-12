@@ -56,6 +56,8 @@ instructions for your agents:
 /path/to/omd-skills/install.sh --agents all --mode copy
 # or target one client:
 /path/to/omd-skills/install.sh --agents claude --domains hpc-skills
+# or install project skills and steering for Kiro:
+/path/to/omd-skills/install.sh --agents kiro --skills fortran-guidance,pr-review
 ```
 
 For a small global setup, install only the skills you use across repositories.
