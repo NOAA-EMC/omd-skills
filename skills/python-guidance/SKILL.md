@@ -1,11 +1,11 @@
 ---
-description: NWS Office of Modeling and Development - Python Guidelines
-applyTo: "**/*.py"
+name: python-guidance
+description: Use when writing, editing, or reviewing Python tools, scientific workflows, or model code. Covers project environments, eager and lazy data, array contracts, ML backends, and tests.
 ---
 
 # Python guidance
 
-Use the project's supported Python version, environment, dependencies, and conventions. Apply the [EE2 review gate](ee2-review-gate.instructions.md) for the deployment target. Use the site's documented environment for HPC jobs. Investigate actionable deprecation warnings and preserve useful diagnostics.
+Use the project's supported Python version, environment, dependencies, and conventions. Apply the `ee2-standards` skill for the deployment target. Use the site's documented environment for HPC jobs. Investigate actionable deprecation warnings and preserve useful diagnostics.
 
 ## Scientific data
 
@@ -21,4 +21,4 @@ Use the project's supported Python version, environment, dependencies, and conve
 
 ## Validation
 
-Run the project's documented checks as described in the [pre-commit and coverage guidance](pre-commit.instructions.md). If the code supports both eager and lazy execution, validate representative inputs on both using the project's numerical tolerances. For model changes, verify shapes and expected numerical outputs on the affected configurations.
+Run the project's documented checks and configured pre-commit and coverage gates. If the code supports both eager and lazy execution, validate representative inputs on both using the project's numerical tolerances. For model changes, verify shapes and expected numerical outputs on the affected configurations.

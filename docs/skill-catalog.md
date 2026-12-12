@@ -2,6 +2,32 @@
 
 Choose a skill by task. The examples are starting points; adapt them to your project and agent. Some workflows need external tools, access, or a supported client. Review the linked instructions and verify outputs. For installation, see [Getting Started](getting_started.md). Each result is a proposed answer, review, or change appropriate to the request; inspect the linked instructions for exact outputs and tool requirements. Skills that operate on external systems require access and the appropriate authorization. HPC and scientific outputs require verification against current operator guidance and project evidence.
 
+## Language guidance
+
+### bash-guidance
+
+Use when writing, editing, or reviewing Bash and POSIX shell scripts, command-line helpers, or job wrappers. Covers shell compatibility, quoting, status propagation, temporary files, and validation.
+
+**Details:** [Bash and shell guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/bash-guidance/SKILL.md).
+
+### cpp-guidance
+
+Use when writing, editing, or reviewing C and C++ code. Covers project toolchains, ownership, interfaces, Fortran interoperability, parallel code, and build and test checks.
+
+**Details:** [C and C++ guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/cpp-guidance/SKILL.md).
+
+### fortran-guidance
+
+Use when writing, editing, or reviewing Fortran modules, kernels, or model code. Covers modern Fortran, interfaces, precision, OpenMP and OpenACC, numerical validation, and project build conventions.
+
+**Details:** [Fortran guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/fortran-guidance/SKILL.md).
+
+### python-guidance
+
+Use when writing, editing, or reviewing Python tools, scientific workflows, or model code. Covers project environments, eager and lazy data, array contracts, ML backends, and tests.
+
+**Details:** [Python guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/python-guidance/SKILL.md).
+
 ## Documentation
 
 ### doc-maintenance

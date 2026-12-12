@@ -103,6 +103,40 @@ class UserScopeTestCase(InstallerTestCase):
 
 
 class UserScopeLifecycleTestCase(UserScopeTestCase):
+    def test_refresh_moves_global_language_guidance_into_skills(self) -> None:
+        home = self.make_home()
+        catalog = self.make_catalog_copy()
+        old_rules = ("bash", "cpp", "fortran", "python")
+        new_skills = tuple(f"{name}-guidance" for name in old_rules)
+        sources = catalog / ".github" / "instructions"
+        for name in old_rules:
+            (sources / f"{name}.instructions.md").write_text(
+                "---\ndescription: Old language guidance\napplyTo: '**/*'\n---\n"
+                "Old passive language guidance\n",
+            )
+        args = ("--agents", "codex,copilot", "--mode", "copy", "--skills",
+                ",".join(new_skills))
+        self.run_user(home, *args, install_sh=catalog / "install.sh")
+        root = Path(home)
+        installed = root / ".copilot" / "instructions"
+        for name in old_rules:
+            self.assertTrue((installed / f"{name}.instructions.md").is_file())
+            (sources / f"{name}.instructions.md").unlink()
+        edited = installed / "python.instructions.md"
+        edited.write_text("User-owned Python guidance\n")
+
+        self.run_user(home, *args, install_sh=catalog / "install.sh")
+
+        for name in old_rules[:-1]:
+            self.assertFalse((installed / f"{name}.instructions.md").exists())
+        self.assertEqual(edited.read_text(), "User-owned Python guidance\n")
+        block = (root / ".codex" / "AGENTS.md").read_text()
+        self.assertNotIn("Old passive language guidance", block)
+        self.assertIn("ee2-standards.instructions.md", block)
+        for name in new_skills:
+            for dest in (".agents", ".copilot"):
+                self.assertTrue((root / dest / "skills" / name / "SKILL.md").is_file())
+
     def test_refresh_after_catalog_change(self) -> None:
         home = self.make_home()
         cat = self.make_catalog_copy()

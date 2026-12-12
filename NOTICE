@@ -58,6 +58,9 @@ Known subtrees with separate licensing at the time of this writing:
                                     skills/hpc-cpp-perf/THIRD_PARTY_NOTICES.md
                                     and skills/hpc-cpp-perf/ATTRIBUTION.md.
 
+  skills/{bash,cpp,fortran,python}-guidance/
+                                    OMD language guidance, covered by the root LICENSE.
+
   skills/hpc-fortran-perf/        Unified Fortran/OpenMP/OpenACC/MPI
                                     performance skill (Fortran sibling of
                                     hpc-cpp-perf). OMD-original Fortran

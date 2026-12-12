@@ -28,9 +28,9 @@ class TestAdapterPlacement(InstallerTestCase):
         self.run_installer(proj, "--agents", "all", "--mode", "copy", *self.DOM)
         root = Path(proj)
         markers = {
-            "ee2-standards": "NCEP",
+            "ee2-standards": "Operational checks",
             "hpc-libraries": "ESMF",
-            "ee2-review-gate": "FATAL ERROR:",
+            "ee2-review-gate": "Performance advice",
             "pre-commit": "pre-commit run --all-files",
             "github-actions": "pull_request_target",
             "rdhpcs-hpc": "HPSS",
@@ -89,7 +89,7 @@ class TestAdapterPlacement(InstallerTestCase):
         self.run_installer(proj, "--agents", "cursor", "--mode", "copy",
                            *self.DOM)
         rules = Path(proj) / ".cursor" / "rules"
-        mdc = rules / "python.mdc"
+        mdc = rules / "rdhpcs-hpc.mdc"
         self.assertTrue(mdc.is_file())
         self.assertEqual(sorted(x.name for x in rules.glob("*.mdc")),
                          sorted(x.name[:-len(".instructions.md")] + ".mdc"
@@ -104,7 +104,7 @@ class TestAdapterPlacement(InstallerTestCase):
         self.assertNotIn("applyTo:", head)
         self.assertIn("alwaysApply: false", head)
         # body bytes pass through untouched relative to source body
-        src = (CATALOG / ".github" / "instructions" / "python.instructions.md").read_text()
+        src = (CATALOG / ".github" / "instructions" / "rdhpcs-hpc.instructions.md").read_text()
         srclines = src.splitlines()
         src_body = "\n".join(srclines[srclines.index("---", 1) + 1:])
         self.assertEqual(body.rstrip("\n"), src_body.rstrip("\n"))

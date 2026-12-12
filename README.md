@@ -153,11 +153,14 @@ omd-skills/
 │   ├── SKILL.md
 │   └── scripts/skill_search.py
 ├── skills/
+│   ├── bash-guidance/SKILL.md
 │   ├── chiefport/SKILL.md
 │   ├── code-review/  # pr-review (1)
+│   ├── cpp-guidance/SKILL.md
 │   ├── dask/SKILL.md
 │   ├── doc-maintenance/SKILL.md
 │   ├── documentation-skills/  # diataxis-docs, doxygen-zensical, mermaid-diagrams, sphinx-to-zensical, zensical, zensical-ci-pages (6)
+│   ├── fortran-guidance/SKILL.md
 │   ├── git-commit/SKILL.md
 │   ├── git-flow-branch-creator/SKILL.md
 │   ├── github-actions-efficiency/SKILL.md
@@ -172,7 +175,8 @@ omd-skills/
 │   ├── nsight/SKILL.md
 │   ├── nsight-port-cpu-to-gpu/SKILL.md
 │   ├── omd-standards/  # cmake-hpc, ee2-standards (2)
-│   └── prompt-optimizer/SKILL.md
+│   ├── prompt-optimizer/SKILL.md
+│   └── python-guidance/SKILL.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── NOTICE                     # third-party licensing and attribution inventory

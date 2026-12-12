@@ -81,6 +81,16 @@ Domain-level license and attribution material (`LICENSE`, `NOTICE`,
 `ATTRIBUTION.md`) is installed next to each skill in `copy` mode, so flattened
 skills keep their provenance even inside your project.
 
+### Install language guidance as skills
+
+Install the language skills for the agents you use. They are discovered and loaded through the agent's skill mechanism, separately from the managed instruction block.
+
+```bash
+omd-skills --scope user --agents codex --mode copy --skills bash-guidance,cpp-guidance,fortran-guidance,python-guidance --no-interactive
+```
+
+When refreshing an existing install, keep the original scope and agent selection. The installer removes obsolete language instruction files it still owns and preserves local edits. Managed instruction blocks are refreshed from the current catalog.
+
 ### User scope (`--scope user`)
 
 With `--scope user` the same engine installs under `$HOME`, and the install

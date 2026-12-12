@@ -1,11 +1,11 @@
 ---
-description: NWS Office of Modeling and Development - Fortran Guidelines
-applyTo: "**/*.{f,F,for,FOR,ftn,FTN,f90,F90,f95,F95,f03,F03,f08,F08}"
+name: fortran-guidance
+description: Use when writing, editing, or reviewing Fortran modules, kernels, or model code. Covers modern Fortran, interfaces, precision, OpenMP and OpenACC, numerical validation, and project build conventions.
 ---
 
-# Fortran Guidelines & EE2 Compliance
+# Fortran guidance
 
-Use the project's supported Fortran standard, compilers, build system, and target platforms. For new code, prefer modern Fortran features supported by that toolchain. Apply NCO EE2 requirements for WCOSS and NCO operational delivery using the [EE2 review gate](ee2-review-gate.instructions.md).
+Use the project's supported Fortran standard, compilers, build system, and target platforms. For new code, prefer modern Fortran features supported by that toolchain. Apply NCO EE2 requirements for WCOSS and NCO operational delivery using the `ee2-standards` skill.
 
 ---
 
@@ -22,7 +22,7 @@ Use the project's supported Fortran standard, compilers, build system, and targe
 * **CPU parallelism:** Use standard Fortran `do concurrent` only when iterations satisfy its independence rules and the toolchain supports the intended use. For OpenMP threading, use constructs such as `!$omp parallel do` when the project supports them. Use `default(none)` on applicable parallel constructs and scope shared, private, and reduction variables explicitly.
 * **GPU offload:** Use the project's supported OpenACC or OpenMP target directives when profiling justifies offload. Keep data resident across kernels where dependencies allow and synchronize at host or MPI boundaries.
 * **Procedures and loops:** Use `pure` or `elemental` where their semantics fit. Choose clear array syntax or explicit loops. In hot paths, check memory traversal, temporaries, and vectorization with compiler reports and measurements.
-* **Numerical behavior:** Compare against a representative baseline. Use the project's reproducibility or tolerance requirements, and validate any change to arithmetic order. See the [Fortran performance skill](../../skills/hpc-fortran-perf/SKILL.md) for diagnosis and verification.
+* **Numerical behavior:** Compare against a representative baseline. Use the project's reproducibility or tolerance requirements, and validate any change to arithmetic order. See the `hpc-fortran-perf` skill for diagnosis and verification.
 
 ---
 

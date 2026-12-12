@@ -10,6 +10,8 @@ The [NCEP WCOSS implementation standards](https://nws-hpc-standards.readthedocs.
 
 ## Add or revise an instruction
 
+General language guidance belongs in a skill so it can be loaded on demand in project or user installs. Keep installed instructions focused on rules that need to apply independent of skill invocation.
+
 Place installable instruction files in `.github/instructions/` and name them `*.instructions.md`. Include a short `description` and an `applyTo` glob that matches intended files. Keep rules focused, distinguish required rules from recommendations, and make environment-specific instructions explicit. Link volatile operational details to authoritative sources and verify them before changing advice.
 
 Update references and tests when changing filenames or scope. Installer tests should assert expected filenames explicitly; deriving expectations from the same discovery glob can hide a missing file. For rename/removal behavior, verify that only selected adapters are pruned, locally edited managed files survive, and user-owned files remain untouched.

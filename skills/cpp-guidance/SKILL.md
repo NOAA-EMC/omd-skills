@@ -1,11 +1,11 @@
 ---
-description: NWS Office of Modeling and Development - C++ Guidelines
-applyTo: "**/*.{cpp,hpp,c,h,cc,hh,cxx,hxx}"
+name: cpp-guidance
+description: Use when writing, editing, or reviewing C and C++ code. Covers project toolchains, ownership, interfaces, Fortran interoperability, parallel code, and build and test checks.
 ---
 
 # C and C++ guidance
 
-Follow the project's language standard, supported compilers, dependencies, public interfaces, and build system. Apply the [EE2 review gate](ee2-review-gate.instructions.md) for the deployment target.
+Follow the project's language standard, supported compilers, dependencies, public interfaces, and build system. Apply the `ee2-standards` skill for the deployment target.
 
 ## Ownership and interfaces
 
@@ -15,7 +15,7 @@ Follow the project's language standard, supported compilers, dependencies, publi
 
 ## Parallel performance
 
-- Use the project's supported CPU and accelerator models. In Kokkos projects, follow the configured execution and memory spaces and applicable view ownership conventions. See the [C++ performance skill](../../skills/hpc-cpp-perf/SKILL.md) for profile-driven tuning.
+- Use the project's supported CPU and accelerator models. In Kokkos projects, follow the configured execution and memory spaces and applicable view ownership conventions. See the `hpc-cpp-perf` skill for profile-driven tuning.
 - Measure representative performance and validate synchronization, numerical accuracy, and behavior on the supported targets after parallel changes.
 - Keep numerical kernels focused on computation. Follow the application conventions for operational logging, output, documentation, and error reporting.
 
