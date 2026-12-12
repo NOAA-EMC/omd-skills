@@ -1,19 +1,10 @@
 ---
-description: Mandatory post-implementation pre-commit and test coverage gate execution
+description: Run the project's documented pre-commit, test, and coverage gates
 applyTo: "**/*"
 ---
 
-# Post-Implementation Pre-Commit & Coverage Gate Rule
+# Repository verification gates
 
-After completing any code, configuration, skill, rule, or documentation implementation in a repository that configures these gates, you MUST execute the repository's pre-commit hooks and test/coverage gate before concluding your turn or committing changes:
+Use the project's documented verification commands and runner. Run the configured pre-commit hooks and test checks appropriate to the change. Use the full-repository hook invocation when required by project policy. For example, a project may document `uv run pre-commit run --all-files`.
 
-1. **Run Pre-Commit Hooks Across All Files**:
-   ```bash
-   pre-commit run --all-files
-   ```
-   - Use the project's documented runner (for example `uv run pre-commit run --all-files` in uv-managed projects).
-   - If any hook modifies files or fails, resolve all issues and re-run the hooks until every hook passes cleanly.
-
-2. **Run the Project's Test Suite & Configured Coverage Gate**:
-   - Run the project's documented test command (for example `pytest` or `python3 tools/run_tests.py`).
-   - When a coverage gate is configured (e.g. `--cov-fail-under` in the project's pytest/coverage configuration), meet the project's configured threshold; do not invent or lower one.
+Use the project's configured coverage threshold where applicable. Review any hook-generated changes before committing. Report which gates passed, failed, or could not run.

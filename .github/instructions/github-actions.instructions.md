@@ -34,13 +34,13 @@ In GitHub Actions workflows (`.github/workflows/*.yml`), **`${{ <expr> }}` is ex
 ### Privileged Triggers & Untrusted Code Execution
 
 - Classification of trigger trust:
-  - `pull_request` (from fork): Runs with a **read-only token** and **no secrets access**.
-  - `pull_request_target`, `workflow_run`, `issue_comment`: Run in the context of the **base repository with write tokens and full secrets access**.
-- **Critical Violation**: Never check out and execute fork code (`ref: ${{ github.event.pull_request.head.sha }}`) under a privileged trigger (`pull_request_target` or `workflow_run`).
+  - `pull_request` from a fork typically receives a read-only token and no repository secrets. Check repository and organization settings, especially for private repositories.
+  - `pull_request_target`, `workflow_run`, and `issue_comment` can run in a trusted repository context. Actual token scopes and secret availability depend on the event, repository settings, job permissions, and environment protections. Treat data originating from untrusted contributions as untrusted after a trigger boundary.
+- **Critical Violation**: Never check out and execute fork code (`ref: ${{ github.event.pull_request.head.sha }}`) in a privileged workflow. Apply the same trust boundary to artifacts, caches, and other inputs consumed by that workflow.
 
 ### Third-Party Action Pinning (Supply Chain Safety)
 
-- Third-party actions (`uses:` not starting with `actions/*` or `github/*`) MUST be pinned to a full 40-character commit SHA, not a mutable tag (`@v1`) or branch (`@main`).
+- Follow the repository or organization pinning policy. Pin third-party actions to a verified full commit SHA from the action's repository. Prefer full SHA pins for all external actions and reusable workflows.
 - Append a human-readable comment with the release version:
 
   ```yaml
@@ -58,6 +58,8 @@ In GitHub Actions workflows (`.github/workflows/*.yml`), **`${{ <expr> }}` is ex
 
 ---
 
+References: [GitHub Actions events](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows), [setup-python](https://github.com/actions/setup-python), and [setup-uv](https://github.com/astral-sh/setup-uv).
+
 ## 2. CI Efficiency & Cost Optimization
 
 - **Concurrency Cancellation**: Cancel superseded in-flight runs on PR branches:
@@ -69,7 +71,7 @@ In GitHub Actions workflows (`.github/workflows/*.yml`), **`${{ <expr> }}` is ex
   ```
 
 - **Dependency Caching**: Cache dependencies using lockfile-keyed hashes:
-  - Python: `actions/setup-python` with `cache: 'pip'` or `cache: 'uv'`.
+  - Python: use `actions/setup-python` with `cache: 'pip'` for pip. For uv, use `astral-sh/setup-uv` with `enable-cache: true` and a `cache-dependency-glob` matching the project's lockfile, such as `uv.lock`.
   - CMake / Cpp: Cache build tools with hash keys derived from CMakeLists.txt or spack.lock.
 - **5 Efficiency Guardrails**:
   1. Never hide required validation (release, schema, or integration tests).
