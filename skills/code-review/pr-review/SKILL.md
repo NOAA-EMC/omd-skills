@@ -58,6 +58,10 @@ the tool, decides when the verdict is submitted.
 5. **Nothing is submitted, approved, requested, merged, or resolved** by this
    skill. Draft threads stay unresolved; resolution belongs to the author.
 
+## Concise findings
+
+When the user requests a brief or Caveman-style review, use the concise presentation in `references/comment-format.md`. Apply the same review checks and evidence requirements.
+
 ## Stage commands
 
 Stage 1 collects everything once (read-only; safe to re-run):
