@@ -1,6 +1,6 @@
 # Design Document: `hpc-fortran-perf`
 
-This document records the architectural conventions for `skills/hpc-fortran-perf/`, mirroring the three-tier progressive-loading architecture of the sibling `hpc-cpp-perf` skill (itself adapted from `intel/intel-performance-skills`) while replacing every C++/Kokkos concept with its Fortran-native equivalent for OMD's CPU + GPU scientific HPC workflows.
+This document records the architectural conventions for `skills/hpc-fortran-perf/`, mirroring the three-tier progressive-loading architecture of the sibling `hpc-cpp-perf` skill (itself adapted from `intel/intel-performance-skills`) for OMD's Fortran CPU, GPU, and MPI optimization workflows.
 
 ## Core Goals
 
@@ -16,22 +16,6 @@ This document records the architectural conventions for `skills/hpc-fortran-perf
    4. `## Verification`
    5. `## Presenting this to the user`
 4. **Two-File Split Rule**: If a pattern's `## The fix` section grows beyond ~150 lines of templates/edge cases, split into `patterns/<name>.md` (detection + root cause + summary) and `patterns/<name>-impl.md` (full implementation templates).
-
-## Fortran Translation Map (from `hpc-cpp-perf`)
-
-| `hpc-cpp-perf` concept | `hpc-fortran-perf` equivalent |
-| :--- | :--- |
-| Kokkos `View` layout / coalescing | Column-major array layout and loop order (`loop-order-column-major.md`) |
-| `Kokkos::MemoryTraits<Kokkos::Restrict>` / `__restrict__` | `INTENT` + `CONTIGUOUS` dummies; no copy-in/copy-out sections (`missing-intent-contiguous.md`) |
-| `Kokkos::parallel_reduce` / host reductions | OpenMP `reduction(+:)`; multi-accumulator loops; intrinsic choice (`parallel-accumulator.md`, `slow-intrinsics.md`) |
-| `Kokkos::Experimental::simd` / AVX intrinsics | Compiler auto-vectorization + `!$omp simd` / `!$acc loop` hints (`simd-vectorization-blockers.md`) |
-| `TeamPolicy` hierarchy / scratch tiling | `gang/worker/vector` (OpenACC) and `teams/distribute/thread` mapping; cache-blocking (`gpu-kernel-launch-overhead.md`, `cache-blocking.md`) |
-| `deep_copy` / `fence()` in loops | `!$acc update` / data clauses per kernel; async queue waits (`gpu-data-movement.md`) |
-| `std::atomic` / `Kokkos::atomic_add` counters | `!$omp atomic` / `!$omp critical` in hot loops (`per-thread-stats.md`) |
-| Host locks / spinlocks | `!$omp critical` around diagnostics; prefer reductions (`per-thread-stats.md`) |
-| Runtime ISA dispatch (`target_clones`) | Build-time arch selection + compiler reports; no portable in-source dispatch (`library/compiler-and-vectorization.md`) |
-
-MPI patterns (`mpi-halo-overlap.md`, `mpi-collective-bottlenecks.md`, `mpi-persistent-partitioned.md`, `mpi-mesh-halo-patterns.md`, `mpi-io-and-rank0-serialization.md`, `mpi-thread-safety-and-placement.md`, `mpi-gpu-aware-staging.md`) keep their sibling names and semantics, rewritten for Fortran syntax, the `mpi_f08` binding, and OpenACC/OpenMP-target device buffers.
 
 ## Pattern Naming Convention
 

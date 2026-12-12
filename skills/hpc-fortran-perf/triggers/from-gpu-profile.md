@@ -2,7 +2,7 @@
 
 Use this file when you have **NVIDIA Nsight Systems (`nsys`)**, **Nsight Compute (`ncu`)**, **AMD rocprof**, or a **`nvfortran -Minfo=accel,vect`** report for a Fortran application using **OpenACC**, **OpenMP target**, or legacy **CUDA Fortran**.
 
-Read the quick-match table, confirm using the matching paragraph below, and open **only** the matched `patterns/<name>.md` file(s). If `ncu` roofline data has not yet been collected for a single hot kernel, consult `../../nsight/references/ncu-kernel-roofline.md`. For application-level porting decisions (which kernels to offload first), use the sibling `nsight-port-cpu-to-gpu` skill; this skill tunes already-offloaded kernels.
+Read the quick-match table, confirm using the matching paragraph below, and open **only** the matched `patterns/<name>.md` file(s). Use the available GPU profiler to collect missing measurements for the hot Fortran kernel. For OpenACC or OpenMP target, compare kernel time and host-device transfers against the baseline.
 
 ## Quick-Match Table
 

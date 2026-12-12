@@ -9,17 +9,8 @@ host Fortran CPU kernels (column-major layout, array temporaries, intrinsics,
 OpenMP), GPU offload (OpenACC, OpenMP target, legacy CUDA Fortran), and
 distributed MPI (halo overlap, MPI-4 persistent/partitioned comms, collective
 triage, parallel MPI-IO via the Fortran NetCDF/HDF5 APIs), routed from GPU,
-MPI, or CPU profiling output or directly from source code. It is the Fortran
-sibling of `hpc-cpp-perf`; for C++/Kokkos code use that skill instead.
-
-## Relation to the `nsight` and `hpc-cpp-perf` skills
-
-This skill owns Fortran diagnosis and code optimization. Profiling collection
-(`nsys`, `ncu`) stays in the sibling `nsight` skill; the gated ChiefPort
-Fortran-to-Kokkos porting workflow also lives there. Once a ChiefPort session
-has translated a routine to C++/Kokkos, further optimization of that code
-belongs to `hpc-cpp-perf`. Cross-references such as
-`../nsight/references/ieee754-compiler-flags.md` assume that sibling layout.
+MPI, or CPU profiling output or directly from source code. The skill follows
+the optimization workflow of `hpc-cpp-perf`.
 
 ## Third-party patterns
 

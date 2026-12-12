@@ -1,6 +1,6 @@
 # Library: Host + GPU Portability Guardrails (Fortran Directives)
 
-Every OMD Fortran kernel must compile and achieve strong performance as **host code** and, when offloaded, on **GPU** via OpenACC (`!$acc`) or OpenMP target (`!$omp target`). There is no Kokkos in Fortran: portability means *one source, directives ignored by a host-only compiler, correct results everywhere*.
+Every OMD Fortran kernel must compile and achieve strong performance as **host code** and, when offloaded, on **GPU** via OpenACC (`!$acc`) or OpenMP target (`!$omp target`). Keep the directive regions valid as host Fortran and verify correctness on each supported target.
 
 ## Hard Prohibitions in Directive-Based Kernels
 

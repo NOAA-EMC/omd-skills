@@ -1,6 +1,6 @@
 # Library: IEEE 754 & Floating-Point Reproducibility Checks (Fortran)
 
-Scientific optimizations in OMD must never trade numerical validity for speed. Cross-reference `../../nsight/references/ieee754-compiler-flags.md` for full toolchain flags and CMake presets.
+Scientific optimizations in OMD must never trade numerical validity for speed. Verify the floating-point options for the installed Fortran compiler and record them with the baseline and candidate results.
 
 ## 1. Strictly Forbidden Compiler Flags (All Benchmarks & Validation Builds)
 
@@ -21,7 +21,7 @@ Also keep production builds free of runtime-check flags that silently reorder or
 
 > **Fortran-specific trap**: Whole-array expressions and intrinsics (`SUM`, `DOT_PRODUCT`, `MATMUL`) may evaluate in any order the standard permits and compilers routinely reassociate them under optimization. Replacing an explicit loop with `SUM(a*b)` - or the reverse - is an FP-reordering change even though the source looks equivalent. Classify it, then validate it.
 
-## 3. ULP & Tolerance Guidelines (Aligned with `chiefport-mcp`)
+## 3. ULP & Tolerance Guidelines
 
 - **Pointwise loops** (no reductions/atomics, strict IEEE 754 flags with FMA contraction policy matched): `0-16 ULP` (`<= 1e-12` abs error in FP64; ideally `0 ULP`).
 - **Reductions** (`reduction(+:)` clauses, multi-accumulator loops, `SUM`/`DOT_PRODUCT`, `!$omp simd` reductions): `<= 4096 ULP` (scales with `sqrt(N)` and condition number; use Kahan/compensated summation if catastrophic cancellation occurs on ill-conditioned atmospheric/ocean integrals).

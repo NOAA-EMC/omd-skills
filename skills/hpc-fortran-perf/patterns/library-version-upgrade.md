@@ -5,7 +5,7 @@
 ## When to apply
 
 - **CPU profiling signals (`perf report`)**: A high percentage of samples appears in an external `.so` DSO (`libmkl_*`, `libopenblas`, `libfftw3`, `libhdf5`, `libnetcdff`, `libz`, `libzstd`, `libesmf`).
-- **GPU profiling signals (`nsys` / `ncu`)**: Dominant kernel time is inside `cublas`/`cufft`/`rocblas`/`kokkoskernels` rather than user kernels.
+- **GPU profiling signals (`nsys` / `ncu`)**: Dominant kernel time is inside `cublas`/`cufft`/`rocblas` rather than user kernels.
 
 ## Why this is slow
 

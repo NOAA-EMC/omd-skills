@@ -90,7 +90,7 @@ Diagnose and optimize existing or new C++, Kokkos, and MPI code using GPU, CPU, 
 
 ### hpc-fortran-perf
 
-Diagnose and optimize existing or new Fortran code — host CPU kernels (column-major layout, array temporaries, intrinsics), OpenACC/OpenMP-target GPU offload (data clauses, launch overhead), and distributed MPI (`mpi_f08` halos, collectives, parallel NetCDF-4 I/O) — using GPU, CPU, or MPI profiles or source inspection. The skill routes to relevant Fortran patterns with IEEE 754 checks; profiling collection is covered by `nsight` or another appropriate profiler, and C++/Kokkos code goes to `hpc-cpp-perf`.
+Diagnose and optimize existing or new Fortran code — host CPU kernels (column-major layout, array temporaries, intrinsics), OpenACC/OpenMP-target GPU offload (data clauses, launch overhead), and distributed MPI (`mpi_f08` halos, collectives, parallel NetCDF-4 I/O) — using GPU, CPU, or MPI profiles or source inspection. The skill follows the `hpc-cpp-perf` workflow to match evidence to Fortran optimization patterns, verify numerical results, and measure changes against a baseline.
 
 **Try asking:** “Review this OpenACC physics kernel and its `nsys` profile for performance bottlenecks; preserve numerical correctness.”
 

@@ -7,14 +7,12 @@ and profiling. Follow any existing project or scheduler approval requirements.
 
 ## Session artifacts
 
-For a new workflow, use the ChiefPort `artifact_dir` when the server provides
-one. Otherwise run `omd-skills session "short name" --project .` and use the
+For a new workflow, run `omd-skills session "short name" --project .` and use the
 returned folder under `.omd/sessions/`. Reuse it on resume. Save the Mermaid
 plan and ordering rationale to `plan.md`, evidence and alternatives to
 `research.md`, and reproducible commands or prerequisites to `quickstart.md`.
 Save user-facing summaries as numbered checkpoint Markdown files and a final
-`report.md`. When ChiefPort contributes files to a shared folder, reference
-its `chiefport-*.md` outputs in the combined review.
+`report.md`.
 
 ## Opening plan
 
@@ -68,7 +66,4 @@ tuning changes the implementation.
   decision needed. Label unavailable measurements explicitly.
 
 Keep profiler traces and raw timings in the project's existing artifact
-locations. When working inside ChiefPort, use its pending campaign review as
-the same reporting boundary and add these workload-specific results to it.
-Record reusable validated Fortran findings through the existing ChiefPort tool
-(`perf_tip`); repeated C++/Kokkos findings belong to `hpc-cpp-perf`.
+locations.

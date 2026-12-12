@@ -5,7 +5,7 @@ description: Use when diagnosing or optimizing Fortran (F90-F2018) HPC performan
 
 # HPC Fortran, OpenMP/OpenACC & MPI Performance Patterns
 
-Unified performance diagnosis and optimization router for OMD scientific Fortran codebases (MOM6, FV3, WW3, ESMF-based models, and host Fortran kernels). Uses three-tier progressive loading: read **only** the trigger or guideline file matching the current context, then demand-load **only** the matched pattern file(s). For C++/Kokkos code, use the sibling `hpc-cpp-perf` skill instead.
+Unified performance diagnosis and optimization router for OMD scientific Fortran codebases (MOM6, FV3, WW3, ESMF-based models, and host Fortran kernels). Uses three-tier progressive loading: read **only** the trigger or guideline file matching the current context, then demand-load **only** the matched pattern file(s). The workflow follows the three-tier structure of `hpc-cpp-perf` and keeps performance changes in Fortran. Use OpenACC or OpenMP directives where supported and justified by profiling.
 
 ## Step 1: Identify Scope & Guardrails (Always Apply)
 
@@ -15,7 +15,7 @@ Before reading any pattern, classify the target code into one or more of three s
    - Fortran storage is **column-major**: the first array index varies fastest. Never suggest a loop order whose innermost loop is not the unit-stride (first) dimension without profiling evidence (see `patterns/loop-order-column-major.md`).
    - **Never** assume whole-array syntax (`out = a + scale*b + tend`) is free: chained array expressions commonly create temporaries and extra memory passes (see `patterns/array-temporaries.md`).
    - Read `library/portability-guardrails.md` whenever editing or authoring directive-based GPU code.
-2. **GPU-Offloaded Fortran** (`!$acc parallel/target` OpenACC, `!$omp target` OpenMP offload, legacy CUDA Fortran `cudafor`):
+2. **GPU-Offloaded Fortran** (`!$acc parallel` OpenACC, `!$omp target` OpenMP offload, legacy CUDA Fortran `cudafor`):
    - **Never** copy data host<->device per kernel inside a timestep loop; hoist one `!$acc data` / `!$omp target data` region and use `present(...)` / `use_device_addr` inside it (see `patterns/gpu-data-movement.md`).
    - **Never** hand a non-contiguous assumed-shape section or derived-type component array to a device kernel as if it were contiguous (see `patterns/missing-intent-contiguous.md`).
    - One source must still compile and run correctly on the host: directives are comments to a host-only compiler, so kernel code between them must remain valid host Fortran.
@@ -31,14 +31,12 @@ Before reading any pattern, classify the target code into one or more of three s
 
 - **Scheduler & Cluster Authority**: Agents may edit local source/CMake files and run small local compile/unit/2-4 rank tests, but **must never auto-submit** `sbatch`, `qsub`, or large multi-node `srun` jobs on RDHPCS or WCOSS2 - always propose the exact launcher/job command for the user to review and submit.
 
-- **Profiling collection** stays in the sibling `nsight` skill (`nsys`, `ncu` for OpenACC/OpenMP-target kernels), `linux-perf` (`perf record`/`stat`/`c2c` on host Fortran), or MPI profilers (`nsys --trace=mpi`, Score-P, IPM, CrayPAT). Do not invent metrics; request or collect a profile before claiming speedup.
-- **ChiefPort sessions (`chiefport-mcp`)**: If operating inside an active Fortran-to-Kokkos porting session, log validated Fortran-side wins with `chiefport-mcp:log_finding(category="perf_tip", ...)`; once translation (Stage 4) has produced C++/Kokkos source, route edits there to `hpc-cpp-perf`, not here.
+- **Profiling evidence**: Use representative measurements from available tools, such as `perf` on the host, `nsys` or `ncu` for GPU kernels, and Score-P or IPM for MPI. Use compiler reports to confirm vectorization or offload decisions. Measure before claiming a speedup.
 - **API docs (`omd-mcp`)**: Query `omd-mcp` read-only for ESMF/NUOPC Fortran signatures and verify MPI Fortran bindings (`mpi_f08` types vs legacy `mpif.h` handles) against the installed MPI - do not guess derived-datatype or subarray argument order.
 
 Before starting a performance investigation, present the opening plan from
 [optimization reporting](references/optimization-reporting.md). Use its Mermaid
-workflow, acceptance criteria, and review cadence for both local optimization
-and ChiefPort-backed work.
+workflow, acceptance criteria, and review cadence for Fortran optimization.
 
 ## Step 3: Route to Exactly One Tier-2 File
 

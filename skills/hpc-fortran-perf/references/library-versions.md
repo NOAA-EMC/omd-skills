@@ -23,7 +23,7 @@ Used by `patterns/library-version-upgrade.md` when a profile (`perf report` or `
 
 1. **Resolve the actual loaded `.so` from your binary**:
    ```bash
-   ldd ./build/model_exe | grep -E 'mkl|openblas|fftw|hdf5|netcdf|libz|zstd|esmf|kokkos'
+   ldd ./build/model_exe | grep -E 'mkl|openblas|fftw|hdf5|netcdf|libz|zstd|esmf'
    readlink -f /path/to/libfoo.so.N
    ```
 2. **Check active `spack-stack` module versions**:
