@@ -58,12 +58,16 @@ instructions for your agents:
 /path/to/omd-skills/install.sh --agents claude --domains hpc-skills
 ```
 
-Install globally for every agent on the machine (user-level instructions and
-skills under `$HOME`; record at `~/.omd/`):
+For a small global setup, install only the skills you use across repositories.
+For example, install review and commit skills for Codex:
 
 ```bash
-/path/to/omd-skills/install.sh --scope user --agents all --mode copy
+/path/to/omd-skills/install.sh --scope user --agents codex --mode copy \
+  --skills-only --skills git-commit,pr-review
 ```
+
+Install language, build, and HPC skills in the projects that need them. See
+[installation patterns](docs/agent-install.md#keep-a-small-global-skill-set).
 
 Or install the same command as a CLI (it bundles the catalog; no clone needed):
 
@@ -170,11 +174,13 @@ omd-skills/
 │   ├── hpc-fortran-perf/SKILL.md
 │   ├── hpc-skills/  # pbs, rdhpcs-cloud, rdhpcs-gaea, rdhpcs-hera, rdhpcs-hercules, rdhpcs-mercury, rdhpcs-orion, rdhpcs-ppan, rdhpcs-ursa, slurm (10)
 │   ├── literature-search/SKILL.md
+│   ├── make-guidance/SKILL.md
 │   ├── nsight/SKILL.md
 │   ├── nsight-port-cpu-to-gpu/SKILL.md
 │   ├── omd-standards/  # cmake-hpc, ee2-standards (2)
 │   ├── prompt-optimizer/SKILL.md
-│   └── python-guidance/SKILL.md
+│   ├── python-guidance/SKILL.md
+│   └── scientific-libraries/SKILL.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── NOTICE                     # third-party licensing and attribution inventory

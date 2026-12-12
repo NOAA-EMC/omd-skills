@@ -82,15 +82,24 @@ Domain-level license and attribution material (`LICENSE`, `NOTICE`,
 `ATTRIBUTION.md`) is installed next to each skill in `copy` mode, so flattened
 skills keep their provenance even inside your project.
 
-### Install language guidance as skills
+### Keep a small global skill set
 
-Install the language skills for the agents you use. They are discovered and loaded through the agent's skill mechanism, separately from the managed instruction block.
+Start with the skills you reuse across repositories. Use `--skills-only` to skip managed instructions. Each installed skill still adds a discovery entry in clients that expose skills to the model.
 
 ```bash
-omd-skills --scope user --agents codex --mode copy --skills-only --skills bash-guidance,cpp-guidance,fortran-guidance,python-guidance --no-interactive
+omd-skills --scope user --agents codex --mode copy \
+  --skills-only --skills git-commit,pr-review --no-interactive
 ```
 
-When refreshing an existing install, keep the original scope and agent selection. The installer removes obsolete language instruction files it still owns and preserves local edits. Managed instruction blocks are refreshed from the current catalog. Run a regular refresh once to retire obsolete managed instructions, then use `--skills-only` for future skill changes.
+Add language, build, and domain skills in the projects where you use them. For example, from a Fortran model checkout:
+
+```bash
+omd-skills --agents codex --mode copy \
+  --skills fortran-guidance,hpc-fortran-perf,cmake-hpc,scientific-libraries \
+  --no-interactive
+```
+
+A scoped global install preserves skills outside the selection. To trim an existing global setup, use `--scope user --skills-only --uninstall --skills NAME[,NAME...]` with your agent selection to remove the skills you no longer need. A regular refresh in the original scope replaces unedited managed instructions with shorter versions and preserves local edits.
 
 ### User scope (`--scope user`)
 

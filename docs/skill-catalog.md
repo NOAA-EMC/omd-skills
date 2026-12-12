@@ -28,6 +28,20 @@ Use when writing, editing, or reviewing Python tools, scientific workflows, or m
 
 **Details:** [Python guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/python-guidance/SKILL.md).
 
+## Build and scientific libraries
+
+### make-guidance
+
+Use when writing or reviewing GNU Makefiles and .mk files. Covers dependencies, recipes, variable overrides, parallel builds, portability, and verification.
+
+**Details:** [Make guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/make-guidance/SKILL.md).
+
+### scientific-libraries
+
+Use when working with ESMF coupling, PIO, parallel NetCDF, Zarr, or NCEPLIBS. Covers API and version checks, parallel I/O, chunk ownership, and operational integration.
+
+**Details:** [Scientific library guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/scientific-libraries/SKILL.md).
+
 ## Documentation
 
 ### doc-maintenance
