@@ -75,6 +75,43 @@ class TestLegacyStateMigration(InstallerTestCase):
         self.assertIn("totally mine", skill.read_text())
 
 
+class TestLegacyDirectoryMigration(InstallerTestCase):
+    def test_refresh_preserves_sessions_and_uninstalls_migrated_copies(self) -> None:
+        proj = self.make_project()
+        args = ("--agents", "claude", "--mode", "copy", "--domains", "literature-search")
+        self.run_installer(proj, *args)
+        entries = self.lock_entries(proj)
+        skill_paths = self.paths_in(proj, "skill")
+        old_dir = Path(proj) / ".ompd"
+        self.omd(proj).rename(old_dir)
+        session = self.omd(proj) / "sessions" / "report.md"
+        session.parent.mkdir(parents=True)
+        session.write_text("keep this report\n")
+
+        self.run_installer(proj, *args)
+
+        self.assertEqual(self.lock_entries(proj), entries)
+        self.assertFalse(old_dir.exists())
+        self.assertEqual(session.read_text(), "keep this report\n")
+        self.run_installer(proj, "--agents", "claude", "--uninstall")
+        for path in skill_paths:
+            self.assertFalse((Path(proj) / path).exists(), path)
+        self.assertEqual(session.read_text(), "keep this report\n")
+
+    def test_uninstall_migrates_genesis_state_from_old_directory(self) -> None:
+        proj = self.legacy_install()
+        skill_paths = self.paths_in(proj, "skill")
+        old_dir = Path(proj) / ".ompd"
+        self.omd(proj).rename(old_dir)
+
+        self.run_installer(proj, "--agents", "claude", "--uninstall")
+
+        self.assertFalse(old_dir.exists())
+        self.assertFalse(self.omd(proj).exists())
+        for path in skill_paths:
+            self.assertFalse((Path(proj) / path).exists(), path)
+
+
 class TestLegacyUninstall(InstallerTestCase):
     """Uninstall strips either marker generation and tears the state down."""
 

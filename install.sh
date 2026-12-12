@@ -286,6 +286,7 @@ export OMD_DIR LOCK_FILE STAGE_DIR
 # The foreign-state check runs first: a .omd that is not ours must neither be
 # adopted nor have its legacy-looking record moved out from under its owner.
 lock_refuse_foreign
+lock_migrate_legacy_directory "$PROJECT_CANON/.ompd"
 lock_migrate_legacy
 
 # ---------------------------------------------------------------------------

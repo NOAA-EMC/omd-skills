@@ -48,6 +48,42 @@ record_json_agents() { # "a,b" -> "\"a\",\"b\"" (validated ids only, no escaping
 }
 
 # --- locking & commit ------------------------------------------------------
+# Move the staging tree before the record so an interrupted migration can resume.
+lock_migrate_legacy_directory() {
+  local old_dir="$1" old_record old_stage line
+  [ -e "$old_dir/omd-skills.lock" ] || [ -L "$old_dir/omd-skills.lock" ] || \
+    [ -e "$old_dir/genesis.lock" ] || [ -L "$old_dir/genesis.lock" ] || return 0
+  [ ! -L "$old_dir" ] || die "$old_dir is a symlink; refusing to migrate it" 3
+
+  old_record="$old_dir/omd-skills.lock"
+  if [ ! -e "$old_record" ] && [ ! -L "$old_record" ]; then
+    old_record="$old_dir/genesis.lock"
+  fi
+  old_stage="$old_record.d"
+  [ -f "$old_record" ] && [ ! -L "$old_record" ] || \
+    die "$old_record is not a regular install record; refusing to migrate it" 3
+  while IFS= read -r line || [ -n "$line" ]; do
+    [ -n "$line" ] || continue
+    lock_is_malformed "$line" || die "$old_record contains a malformed install record" 4
+  done < "$old_record"
+
+  if [ -e "$LOCK_FILE" ] || [ -L "$LOCK_FILE" ] || \
+     [ -e "$OMD_DIR/genesis.lock" ] || [ -L "$OMD_DIR/genesis.lock" ]; then
+    die "install records exist in both $old_dir and $OMD_DIR; resolve the conflict before retrying" 3
+  fi
+  [ ! -L "$old_stage" ] && [ ! -L "$STAGE_DIR" ] || \
+    die "staging tree is a symlink; refusing to migrate $old_dir" 3
+  mkdir -p "$OMD_DIR" || die "cannot create $OMD_DIR" 4
+  if [ -e "$old_stage" ]; then
+    [ -d "$old_stage" ] && [ ! -e "$STAGE_DIR" ] || \
+      die "cannot migrate staging tree $old_stage to $STAGE_DIR" 3
+    mv -- "$old_stage" "$STAGE_DIR" || die "cannot migrate staging tree $old_stage" 4
+  fi
+  mv -- "$old_record" "$LOCK_FILE" || die "cannot migrate install record $old_record" 4
+  rmdir -- "$old_dir" 2>/dev/null || true
+  warn "migrated the previous install record from $old_dir"
+}
+
 # One-time, one-way rename of pre-rename state names onto the current ones.
 # Legacy paths are recognized only here; nothing new is ever written under the
 # old names. Content is untouched, so recorded hashes stay valid.

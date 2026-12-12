@@ -38,15 +38,17 @@ subroutine check_close(ref, got, atol, rtol, n_bad, max_abs)
   real(real64), intent(in) :: atol, rtol
   integer,      intent(out) :: n_bad
   real(real64), intent(out) :: max_abs
+  real(real64) :: abs_error
   integer :: i
   n_bad = 0
   max_abs = 0.0_real64
   do i = 1, min(size(ref), size(got))
     if (.not. ieee_is_finite(got(i)) .or. .not. ieee_is_finite(ref(i))) then
       n_bad = n_bad + 1
-    else if (abs(got(i) - ref(i)) > atol + rtol*abs(ref(i))) then
-      n_bad = n_bad + 1
-      max_abs = max(max_abs, abs(got(i) - ref(i)))
+    else
+      abs_error = abs(got(i) - ref(i))
+      max_abs = max(max_abs, abs_error)
+      if (abs_error > atol + rtol*abs(ref(i))) n_bad = n_bad + 1
     end if
   end do
   if (size(ref) /= size(got)) n_bad = n_bad + 1

@@ -49,13 +49,13 @@ end do
 !$acc end data
 ```
 
-OpenMP target equivalent: one `!$omp target data map(alloc:q,tend)` region enclosing the loop; kernels become `!$omp target teams distribute parallel do` with `use_device_addr` where MPI needs the pointer (see `patterns/mpi-gpu-aware-staging.md`); `!$omp target update to/from(...)` only at genuine host-consumption points.
+OpenMP target equivalent: one `!$omp target data map(tofrom:q) map(to:tend)` region enclosing the loop; kernels become `!$omp target teams distribute parallel do` with `use_device_addr` where MPI needs the pointer (see `patterns/mpi-gpu-aware-staging.md`); `!$omp target update to/from(...)` only at genuine host-consumption points.
 
 ### 2. Overlap Copies and Kernels on Async Queues
 
 - Producer/consumer chains that must stay ordered on one queue need no `wait` between kernels - delete defensive waits.
 - Independent chains (halo pack vs. interior compute) go on different queues: `async(1)` for halo work while interior runs on the default queue; `!$acc wait(1)` only before MPI/host consumption. MPI interplay is in `patterns/mpi-gpu-aware-staging.md`.
-- Scalar results consumed on host every step (convergence norms) force a sync per step by nature - batch them: compute the norm on device, test every N steps.
+- Scalar results consumed on host every step (convergence norms) force a sync per step by nature; compute the norm on the device and transfer only the scalar. Preserve the convergence check cadence unless the project explicitly accepts and validates a change to the stopping rule.
 
 ### Unified Memory Caveat
 

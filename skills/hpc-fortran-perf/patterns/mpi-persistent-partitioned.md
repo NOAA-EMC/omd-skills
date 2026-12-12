@@ -70,10 +70,10 @@ call MPI_Psend_init(sendbuf, n_parts, int(part_cnt, MPI_COUNT_KIND), MPI_DOUBLE_
 call MPI_Start(precv_req, ierr)
 call MPI_Start(psend_req, ierr)
 
-!$omp parallel do schedule(static)
+!$omp parallel do schedule(static) private(ierr)
 do p = 1, n_parts
   call pack_partition(p, sendbuf((p-1)*part_cnt+1 : p*part_cnt))
-  call MPI_Pready(p, psend_req, ierr)   ! MPI_THREAD_MULTIPLE required here!
+  call MPI_Pready(p-1, psend_req, ierr) ! MPI partition indices start at zero
 end do
 !$omp end parallel do
 
@@ -82,7 +82,7 @@ call MPI_Wait(precv_req, MPI_STATUS_IGNORE, ierr)
 call MPI_Wait(psend_req, MPI_STATUS_IGNORE, ierr)
 ```
 
-*(Once `MPI_Pready(p, ...)` is called, do not modify partition `p` until `MPI_Wait` completes, and always use fixed-address persistent buffers - never reallocate inside the loop! Note the `mpi_f08` typed `MPI_Status` dummy (`MPI_STATUS_IGNORE` is provided for this purpose).)*
+*(Once `MPI_Pready(p-1, ...)` is called, do not modify the slice packed by iteration `p` until `MPI_Wait` completes, and always use fixed-address persistent buffers - never reallocate inside the loop! Note the `mpi_f08` typed `MPI_Status` dummy (`MPI_STATUS_IGNORE` is provided for this purpose).)*
 
 > **Binding verification (do not skip)**: partitioned-communication signatures differ across stacks in ways a runtime version check cannot fix. Verified against Open MPI 5.0.11 `mpi_f08`: the per-partition `count` argument is `MPI_COUNT_KIND`, and the `info` argument is **absent** from the `mpi_f08` binding (the MPI-4 standard and Open MPI 6 include `MPI_INFO_NULL` there). Grep your installed `mpi_f08` man pages / test-compile a 5-line probe before adopting Level 2 - and remember `MPI_Get_version` reports the *standard level* the library claims (Open MPI 5.0 reports 3.1 while shipping several MPI-4 bindings), so a `>= 4.0` runtime guard is necessary but not sufficient evidence that a binding exists.
 
