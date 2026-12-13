@@ -14,6 +14,7 @@ templates against both passing baselines and injected defects:
 4. Negative Fortran uninitialized `real(c_double)` signaling-NaN `SIGFPE` canary.
 5. Sanitized `pybind11` + `Hypothesis` differential oracle positive pass and
    negative `1e-10` trace-scale dead-zero-kernel canary.
+6. GNU C++/Fortran production coverage data and numerical oracle regressions.
 """
 
 from __future__ import annotations
@@ -321,6 +322,23 @@ add_mpi_gtest(
     assert native_fpe or asan_fpe, combined_fpe
     print("  PASS: all three negative compiled canaries failed CTest as required")
 
+    run_cmd(["cmake", "--preset", "coverage"], cwd=proj)
+    run_cmd(["cmake", "--build", "--preset", "coverage"], cwd=proj)
+    coverage_dir = proj / "build" / "coverage"
+    run_cmd(
+        [
+            "ctest", "--test-dir", str(coverage_dir), "--no-tests=error",
+            "-R", "CppLibraryCleanAndOobCanary|FortranRuntimeTrapCanary",
+        ],
+        cwd=proj,
+    )
+    for source in ("kernel.cpp", "fortran_kernel.F90"):
+        for suffix in ("gcno", "gcda"):
+            assert any(coverage_dir.rglob(f"{source}.{suffix}")), (
+                f"No production {suffix} data for {source}"
+            )
+    print("  PASS: GNU coverage recorded in C++ and Fortran production sources")
+
 
 def check_sanitized_pybind_differential(skill_dir: Path, work_dir: Path) -> None:
     """Build ASan pybind11 module and run positive + negative Hypothesis suite."""
@@ -336,6 +354,48 @@ def check_sanitized_pybind_differential(skill_dir: Path, work_dir: Path) -> None
         skill_dir / "templates" / "test_pybind_differential.py",
         py_proj / "tests" / "test_pybind_differential.py",
     )
+    (py_proj / "tests" / "test_numerical_oracle.py").write_text(
+        """import numpy as np
+import pytest
+
+
+@pytest.mark.parametrize(
+    "before, after, weight, message",
+    [
+        ([1.0], [np.inf], 1.0, "conservation fields"),
+        ([1.0], [1.0], np.nan, "conservation weights"),
+        ([0.5], [2.0], 1e308, "weighted conservation fields"),
+        ([0.0, 0.0], [1e308, 1e308], 1.0, "conservation total"),
+        ([9e307, -9e307], [9e307, -9e307], 1.0, "conservation total"),
+        ([1e308], [-1e308], 1.0, "conservation total"),
+    ],
+)
+def test_conservation_rejects_nonfinite(num_oracle, before, after, weight, message):
+    with pytest.raises(AssertionError, match=message):
+        num_oracle.assert_conserved(np.array(before), np.array(after), weights=weight)
+
+
+def test_float32_conservation(num_oracle):
+    before = np.array([1e8, 1, -1e8], dtype=np.float32)
+    num_oracle.assert_conserved(before, before[[0, 2, 1]])
+    with pytest.raises(AssertionError, match="Conservation violated"):
+        num_oracle.assert_conserved(before, 2 * np.abs(before))
+
+
+def test_float32_adjoint(num_oracle):
+    rng = np.random.default_rng(42)
+    matrix = rng.normal(size=(3, 5)).astype(np.float32)
+    dx = rng.normal(size=5).astype(np.float32)
+    dy = rng.normal(size=3).astype(np.float32)
+    num_oracle.assert_adjoint_identity(lambda v: matrix @ v, lambda v: matrix.T @ v, dx, dy)
+    with pytest.raises(AssertionError, match="Adjoint dot-product identity failed"):
+        num_oracle.assert_adjoint_identity(lambda v: matrix @ v, lambda v: np.zeros_like(dx), dx, dy)
+""",
+        encoding="utf-8",
+    )
+    run_cmd([sys.executable, "-m", "pytest", "-q", "tests/test_numerical_oracle.py"], cwd=py_proj)
+    print("  PASS: nonfinite and float32 numerical oracle regressions")
+
     runner_sh = (skill_dir / "scripts" / "run_sanitized_pytest.sh").resolve()
 
     (py_proj / "my_cpp_ext.cpp").write_text(

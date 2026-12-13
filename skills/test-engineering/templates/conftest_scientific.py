@@ -47,6 +47,20 @@ settings.register_profile(
 settings.load_profile(os.getenv("HYPOTHESIS_PROFILE", "ci"))
 
 
+def _roundoff_epsilon(*values: np.ndarray | np.generic) -> float:
+    """Use the coarsest floating-point precision in the calculation."""
+    return float(
+        max(
+            (
+                np.finfo(value.dtype).eps
+                for value in values
+                if np.issubdtype(value.dtype, np.inexact)
+            ),
+            default=np.finfo(np.float64).eps,
+        )
+    )
+
+
 @dataclass(frozen=True)
 class NumericalOracle:
     """Scale-preserving floating-point, conservation, adjoint, and TLM verifier."""
@@ -115,25 +129,33 @@ class NumericalOracle:
             f"Conservation shape mismatch: before {qb.shape} != after {qa.shape}"
         )
 
-        resolved_dtype = np.result_type(qb.dtype, qa.dtype, np.float64)
-        eps = float(np.finfo(resolved_dtype).eps)
-        tiny = float(np.finfo(resolved_dtype).tiny)
-
-        weighted_before = qb * weights
-        weighted_after = qa * weights
-        total_before = float(np.sum(weighted_before))
-        total_after = float(np.sum(weighted_after))
-
-        l1_mag = max(
-            float(np.sum(np.abs(weighted_before))),
-            float(np.sum(np.abs(weighted_after))),
+        assert np.all(np.isfinite(qb)) and np.all(np.isfinite(qa)), (
+            "Nonfinite values in conservation fields"
         )
-        q_scale = l1_mag if l1_mag > 0.0 else tiny
-        n_terms = max(1, qb.size)
-        accum_factor = float(n_terms) if worst_case_linear else 1.0
-        atol = self.safety_factor * accum_factor * eps * q_scale
+        assert np.all(np.isfinite(weights)), "Nonfinite conservation weights"
 
-        drift = abs(total_after - total_before)
+        with np.errstate(over="ignore", invalid="ignore"):
+            weighted_before = qb * weights
+            weighted_after = qa * weights
+            assert np.all(np.isfinite(weighted_before)) and np.all(
+                np.isfinite(weighted_after)
+            ), "Nonfinite weighted conservation fields"
+
+            total_before = np.sum(weighted_before)
+            total_after = np.sum(weighted_after)
+            q_scale = max(
+                np.sum(np.abs(weighted_before)),
+                np.sum(np.abs(weighted_after)),
+            )
+            eps = _roundoff_epsilon(qb, qa, weighted_before, weighted_after)
+            n_terms = max(1, weighted_before.size)
+            accum_factor = n_terms if worst_case_linear else 1
+            atol = self.safety_factor * accum_factor * eps * q_scale
+            drift = abs(total_after - total_before)
+
+        assert np.all(np.isfinite([total_before, total_after, q_scale, atol, drift])), (
+            "Nonfinite conservation total, drift, or tolerance"
+        )
         assert drift <= atol, (
             f"Conservation violated: before={total_before:.16e}, "
             f"after={total_after:.16e}, |drift|={drift:.3e} > atol={atol:.3e} "
@@ -163,21 +185,22 @@ class NumericalOracle:
         lhs = np.vdot(m_dx.ravel(), dy_arr.ravel())
         rhs = np.vdot(dx_arr.ravel(), mt_dy.ravel())
 
-        resolved_dtype = np.result_type(m_dx.dtype, mt_dy.dtype, np.float64)
-        eps = float(np.finfo(resolved_dtype).eps)
-        tiny = float(np.finfo(resolved_dtype).tiny)
+        eps = _roundoff_epsilon(dx_arr, dy_arr, m_dx, mt_dy, lhs, rhs)
 
         n_terms = max(dx_arr.size, dy_arr.size, 1)
         cauchy_scale = max(
             float(np.linalg.norm(m_dx.ravel()) * np.linalg.norm(dy_arr.ravel())),
             float(np.linalg.norm(dx_arr.ravel()) * np.linalg.norm(mt_dy.ravel())),
         )
-        scale = cauchy_scale if cauchy_scale > 0.0 else tiny
-        atol = self.safety_factor * float(np.sqrt(n_terms)) * eps * scale
+        atol = self.safety_factor * float(np.sqrt(n_terms)) * eps * cauchy_scale
+        drift = abs(lhs - rhs)
+        assert np.all(np.isfinite([lhs, rhs, drift, atol])), (
+            "Nonfinite adjoint dot product, difference, or tolerance"
+        )
 
-        assert abs(lhs - rhs) <= atol, (
+        assert drift <= atol, (
             f"Adjoint dot-product identity failed: <M dx, dy>={lhs:.16e}, "
-            f"<dx, M^T dy>={rhs:.16e}, |diff|={abs(lhs - rhs):.3e} > atol={atol:.3e}"
+            f"<dx, M^T dy>={rhs:.16e}, |diff|={drift:.3e} > atol={atol:.3e}"
         )
 
     def assert_tangent_linear_taylor(

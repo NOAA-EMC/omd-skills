@@ -74,7 +74,9 @@ The bundled CMake module is an example for a compatible C/C++ toolchain. Attach 
 
 ### Instrument Production Libraries, Not Just the Test Runner
 
-A classic CMake mistake is linking `-fsanitize=address,undefined` or `--coverage` only to the test executable while leaving production libraries uninstrumented. Include `templates/TestingAndMPI.cmake` in the **root** `CMakeLists.txt` *before* `add_subdirectory(src)` (or call `instrument_target(<prod_lib>)` on production targets) so memory errors, UB, and branch coverage are tracked inside the actual library code.
+Include `templates/TestingAndMPI.cmake` in the root `CMakeLists.txt` and call `instrument_target(<prod_lib>)` for each production library under test after its target is created. The GoogleTest helpers attach the same instrumentation settings to the test runners. Check a production source's compile line in the verification build for the requested flags.
+
+The coverage template requires one coverage runtime across the enabled languages. Use GNU compilers for C/C++/Fortran coverage, or Clang, AppleClang, or IntelLLVM for LLVM coverage in C/C++ builds. Mixed coverage runtimes and unsupported compiler/language combinations fail at configure time.
 
 ### Standalone CMake vs. JEDI `ecbuild`
 

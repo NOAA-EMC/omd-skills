@@ -13,7 +13,7 @@ Uninitialized reals, out-of-bounds array slices (`q(i, k+1)`), array-temporary a
 | **`GNU` (`gfortran`)** | `-O1 -g -fbacktrace -fcheck=all -ffpe-trap=invalid,zero,overflow -finit-real=snan -finit-integer=-99999999` | Array bounds, mismatched array dummy shapes, pointer/allocatable misuse, division by zero, `NaN` generation, and some uses of uninitialized local reals initialized to signaling NaN. This does not cover every storage class or read. |
 | **`IntelLLVM` (`ifx`) / `Intel`** | `-O0 -g -traceback -check all,nouninit -fpe0 -ftrapuv` | Bounds, shape, arg_temp_created checks, floating-point invalid/div-by-zero/overflow (`-fpe0`), and stack uninitialized-variable NaN poisoning (`-ftrapuv`). *(Omit `,nouninit` only on `ifx` versions where `-check uninit` does not trigger OpenMP runtime false positives.)* |
 
-*Note on `TestingAndMPI.cmake`:* Setting `-DENABLE_FORTRAN_CHECKS=ON` applies these flags automatically across Fortran library and test targets.
+With `templates/TestingAndMPI.cmake`, configure with `-DENABLE_FORTRAN_CHECKS=ON` and call `instrument_target(<target>)` on every Fortran library and native Fortran test target that needs the checks. Verify the flags on the production sources under test.
 
 ---
 

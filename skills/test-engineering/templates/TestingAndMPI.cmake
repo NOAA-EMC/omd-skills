@@ -37,7 +37,7 @@ add_library(test_instrumentation_flags INTERFACE)
 
 # Language-scoped C/C++ sanitizer flags so mixed C/C++/Fortran builds never pass
 # unsupported C++ UBSan flags to gfortran/ifx compilation steps.
-if((ENABLE_SANITIZERS OR ENABLE_TSAN OR ENABLE_COVERAGE) AND NOT
+if((ENABLE_SANITIZERS OR ENABLE_TSAN) AND NOT
    CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU|IntelLLVM")
   message(FATAL_ERROR "Use a supported C++ compiler or adapt the instrumentation flags.")
 endif()
@@ -53,17 +53,40 @@ if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU|IntelLLVM")
     target_link_options(test_instrumentation_flags INTERFACE "$<$<LINK_LANGUAGE:C,CXX>:-fsanitize=thread>")
   endif()
 
-  if(ENABLE_COVERAGE)
-    if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|IntelLLVM")
-      set(_cov_compile "$<$<COMPILE_LANGUAGE:C,CXX>:-fprofile-instr-generate;-fcoverage-mapping;-O0;-g>")
-      target_compile_options(test_instrumentation_flags INTERFACE "${_cov_compile}")
-      target_link_options(test_instrumentation_flags INTERFACE -fprofile-instr-generate -fcoverage-mapping)
-    else()
-      set(_cov_compile "$<$<COMPILE_LANGUAGE:C,CXX,Fortran>:--coverage;-O0;-g>")
-      target_compile_options(test_instrumentation_flags INTERFACE "${_cov_compile}")
-      target_link_options(test_instrumentation_flags INTERFACE --coverage)
+endif()
+
+if(ENABLE_COVERAGE)
+  # Instrumented objects need the matching runtime even when another language
+  # drives the final link. This template supports one coverage runtime per build.
+  set(_coverage_runtime "")
+  foreach(_lang IN ITEMS C CXX Fortran)
+    if(NOT CMAKE_${_lang}_COMPILER_LOADED)
+      continue()
     endif()
-  endif()
+    set(_compiler "${CMAKE_${_lang}_COMPILER_ID}")
+    if(_compiler STREQUAL "GNU")
+      set(_runtime "gcov")
+      set(_coverage_compile --coverage)
+      set(_coverage_link --coverage)
+    elseif(NOT _lang STREQUAL "Fortran" AND
+           _compiler MATCHES "^(Clang|AppleClang|IntelLLVM)$")
+      set(_runtime "LLVM")
+      set(_coverage_compile -fprofile-instr-generate -fcoverage-mapping)
+      set(_coverage_link -fprofile-instr-generate)
+    else()
+      message(FATAL_ERROR
+        "ENABLE_COVERAGE does not support ${_lang} compiler '${_compiler}'. Adapt the coverage flags or disable coverage.")
+    endif()
+    if(_coverage_runtime AND NOT _coverage_runtime STREQUAL _runtime)
+      message(FATAL_ERROR
+        "ENABLE_COVERAGE does not support mixing ${_coverage_runtime} and ${_runtime} coverage runtimes in one build. Use one coverage toolchain or adapt the runtime linkage.")
+    endif()
+    set(_coverage_runtime "${_runtime}")
+    target_compile_options(test_instrumentation_flags INTERFACE
+      "$<$<COMPILE_LANGUAGE:${_lang}>:${_coverage_compile};-O0;-g>")
+    target_link_options(test_instrumentation_flags INTERFACE
+      "$<$<LINK_LANGUAGE:${_lang}>:${_coverage_link}>")
+  endforeach()
 endif()
 
 # Fortran runtime bounds, uninitialized signaling-NaN, and FPE traps
