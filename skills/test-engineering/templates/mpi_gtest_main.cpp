@@ -1,3 +1,4 @@
+#include <atomic>
 #include <cstdio>
 
 #include <gtest/gtest.h>
@@ -11,10 +12,19 @@ class NonRootFailureListener : public ::testing::EmptyTestEventListener {
  public:
   explicit NonRootFailureListener(int rank) : rank_(rank) {}
 
+  void OnTestStart(const ::testing::TestInfo& info) override {
+    current_test_.store(&info);
+  }
+
+  void OnTestEnd(const ::testing::TestInfo&) override {
+    current_test_.store(nullptr);
+  }
+
   void OnTestPartResult(const ::testing::TestPartResult& result) override {
     if (result.failed()) {
-      const auto* info =
-          ::testing::UnitTest::GetInstance()->current_test_info();
+      // GoogleTest holds the UnitTest mutex while reporting assertion results.
+      // Calling current_test_info() here tries to take that same mutex again.
+      const auto* info = current_test_.load();
       std::fprintf(
           stderr,
           "\n[MPI Rank %d FAILURE] %s.%s (%s:%d)\n%s\n",
@@ -30,6 +40,7 @@ class NonRootFailureListener : public ::testing::EmptyTestEventListener {
 
  private:
   int rank_;
+  std::atomic<const ::testing::TestInfo*> current_test_{nullptr};
 };
 
 }  // namespace mpi_gtest

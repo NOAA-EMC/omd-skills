@@ -294,7 +294,8 @@ add_mpi_gtest(
         env={"CANARY_FAIL_RANK2": "1"},
         expect_success=False,
     )
-    assert "MPI Rank 2 FAILURE" in (rank2_fail.stdout + rank2_fail.stderr)
+    rank2_output = rank2_fail.stdout + rank2_fail.stderr
+    assert "MPI Rank 2 FAILURE" in rank2_output, rank2_output
 
     oob_fail = run_cmd(
         ["ctest", "--preset", "unit-fast", "-R", "CppLibraryCleanAndOobCanary"],
@@ -302,7 +303,8 @@ add_mpi_gtest(
         env={"CANARY_TRIGGER_LIB_OOB": "1"},
         expect_success=False,
     )
-    assert "AddressSanitizer: heap-buffer-overflow" in (oob_fail.stdout + oob_fail.stderr)
+    oob_output = oob_fail.stdout + oob_fail.stderr
+    assert "AddressSanitizer: heap-buffer-overflow" in oob_output, oob_output
 
     fpe_fail = run_cmd(
         ["ctest", "--preset", "unit-fast", "-R", "FortranRuntimeTrapCanary"],
@@ -311,10 +313,12 @@ add_mpi_gtest(
         expect_success=False,
     )
     combined_fpe = fpe_fail.stdout + fpe_fail.stderr
-    assert any(
+    native_fpe = any(
         marker in combined_fpe
         for marker in ("SIGFPE", "Floating-point exception", "Exception: Numerical")
-    ), combined_fpe
+    )
+    asan_fpe = "AddressSanitizer: FPE" in combined_fpe and "f_traced_sum" in combined_fpe
+    assert native_fpe or asan_fpe, combined_fpe
     print("  PASS: all three negative compiled canaries failed CTest as required")
 
 
