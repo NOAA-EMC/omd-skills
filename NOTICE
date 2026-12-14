@@ -55,6 +55,10 @@ Known subtrees with separate licensing at the time of this writing:
                                     Metadata was adapted for Agent Skills;
                                     the upstream signature is not retained.
 
+  skills/test-engineering/         Test design guidance and templates integrated from
+                                    the supplied draft. The templates use external test
+                                    frameworks that are installed separately.
+
 Upstream provenance
 
   `skills/hpc-skills/pbs`, `skills/hpc-skills/slurm`, and

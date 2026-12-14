@@ -152,7 +152,8 @@ omd-skills/
 │   ├── nsight/SKILL.md
 │   ├── nsight-port-cpu-to-gpu/SKILL.md
 │   ├── omd-standards/  # cmake-hpc, ee2-standards (2)
-│   └── prompt-optimizer/SKILL.md
+│   ├── prompt-optimizer/SKILL.md
+│   └── test-engineering/SKILL.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── NOTICE                     # third-party licensing and attribution inventory

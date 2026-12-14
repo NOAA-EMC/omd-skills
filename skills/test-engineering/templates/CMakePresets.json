@@ -1,0 +1,147 @@
+{
+  "version": 4,
+  "cmakeMinimumRequired": {
+    "major": 3,
+    "minor": 23,
+    "patch": 0
+  },
+  "configurePresets": [
+    {
+      "name": "debug-sanitizers",
+      "displayName": "Debug + ASan/UBSan + Fortran Runtime Checks",
+      "description": "Fast debug optimization (-O1 -g) with C/C++ ASan/UBSan and Fortran bounds/FPE/sNaN checks enabled across libraries and tests.",
+      "binaryDir": "${sourceDir}/build/asan-ubsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O1 -g -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O1 -g -fno-omit-frame-pointer",
+        "CMAKE_Fortran_FLAGS_RELWITHDEBINFO": "-O1 -g",
+        "BUILD_TESTING": "ON",
+        "ENABLE_SANITIZERS": "ON",
+        "ENABLE_FORTRAN_CHECKS": "ON",
+        "ENABLE_TSAN": "OFF",
+        "ENABLE_COVERAGE": "OFF"
+      }
+    },
+    {
+      "name": "debug-tsan",
+      "displayName": "Debug + ThreadSanitizer",
+      "description": "ThreadSanitizer build for OpenMP/thread data-race and concurrency verification.",
+      "binaryDir": "${sourceDir}/build/tsan",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O1 -g -fno-omit-frame-pointer",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O1 -g -fno-omit-frame-pointer",
+        "CMAKE_Fortran_FLAGS_RELWITHDEBINFO": "-O1 -g",
+        "BUILD_TESTING": "ON",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_FORTRAN_CHECKS": "OFF",
+        "ENABLE_TSAN": "ON",
+        "ENABLE_COVERAGE": "OFF"
+      }
+    },
+    {
+      "name": "coverage",
+      "displayName": "Debug + Branch Coverage",
+      "description": "Unoptimized build with branch and line coverage counters across libraries and tests for generator gap analysis.",
+      "binaryDir": "${sourceDir}/build/coverage",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "BUILD_TESTING": "ON",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_FORTRAN_CHECKS": "ON",
+        "ENABLE_TSAN": "OFF",
+        "ENABLE_COVERAGE": "ON"
+      }
+    },
+    {
+      "name": "release-checked",
+      "displayName": "Release (-O3) with Assertions Active",
+      "description": "Full optimizer/SIMD vectorization (-O3) while keeping assertions active (-UNDEBUG) to catch UB/aliasing bugs.",
+      "binaryDir": "${sourceDir}/build/release-checked",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_C_FLAGS_RELWITHDEBINFO": "-O3 -g -UNDEBUG",
+        "CMAKE_CXX_FLAGS_RELWITHDEBINFO": "-O3 -g -UNDEBUG",
+        "CMAKE_Fortran_FLAGS_RELWITHDEBINFO": "-O3 -g",
+        "BUILD_TESTING": "ON",
+        "ENABLE_SANITIZERS": "OFF",
+        "ENABLE_FORTRAN_CHECKS": "OFF"
+      }
+    }
+  ],
+  "buildPresets": [
+    {
+      "name": "debug-sanitizers",
+      "configurePreset": "debug-sanitizers",
+      "jobs": 4
+    },
+    {
+      "name": "debug-tsan",
+      "configurePreset": "debug-tsan",
+      "jobs": 4
+    },
+    {
+      "name": "coverage",
+      "configurePreset": "coverage",
+      "jobs": 4
+    },
+    {
+      "name": "release-checked",
+      "configurePreset": "release-checked",
+      "jobs": 4
+    }
+  ],
+  "testPresets": [
+    {
+      "name": "unit-fast",
+      "displayName": "Fast Serial Unit & PBT Suite (ASan/UBSan)",
+      "configurePreset": "debug-sanitizers",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": 4,
+        "noTestsAction": "error",
+        "stopOnFailure": false,
+        "timeout": 60
+      },
+      "filter": {
+        "include": {
+          "label": "unit"
+        }
+      }
+    },
+    {
+      "name": "mpi-parallel",
+      "displayName": "MPI Decomposition & Parallel Suite (ASan/UBSan)",
+      "configurePreset": "debug-sanitizers",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": 4,
+        "noTestsAction": "error",
+        "timeout": 120
+      },
+      "filter": {
+        "include": {
+          "label": "mpi"
+        }
+      }
+    },
+    {
+      "name": "all-sanitized",
+      "displayName": "Full Test Suite (ASan/UBSan)",
+      "configurePreset": "debug-sanitizers",
+      "output": {
+        "outputOnFailure": true
+      },
+      "execution": {
+        "jobs": 4,
+        "noTestsAction": "error",
+        "timeout": 120
+      }
+    }
+  ]
+}
