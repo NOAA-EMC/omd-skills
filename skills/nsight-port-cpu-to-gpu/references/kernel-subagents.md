@@ -36,7 +36,7 @@ serial workflow. Record any fallback in the next progress update.
    kernel's base SHA, worktree, session ID when applicable and status. On
    resume, reconcile it with the actual worktrees and checkpoint state before
    retrying. The lead creates or resumes one canonical ChiefPort session
-   per kernel when ChiefPort is available.
+   per kernel for a linked ChiefPort campaign.
 
 ## Worker handoff
 
@@ -58,8 +58,9 @@ performance profiling on the same GPU.
 
 The lead inspects each handoff, checks scope and conflicts, and integrates
 accepted patches in approved dependency order. Run the required standalone
-and combined checks on the integrated tree. Collect fresh evidence there
-for ChiefPort and submit it from the campaign's canonical project path.
+and combined checks on the integrated tree. Record fresh evidence in the OMD
+session. For a linked ChiefPort campaign, also submit it from the campaign's
+canonical project path.
 Keep worker artifacts as supporting records. If integration or verification
 fails, keep the kernel in progress and use the existing retry and blocker
 rules. Record reusable findings with their source and applicable backend.

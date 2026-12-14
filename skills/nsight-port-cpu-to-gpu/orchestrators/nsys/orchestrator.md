@@ -64,7 +64,7 @@ canonical phase is realized for nsys. Read each round:
 | 2 Refactor | refactor-task subskill (this round's `refactor_tasks[]`). |
 | 3 Device utils | translate-utility subskill (this round's `device_utilities[]`). |
 | 4 Translate | translate-function subskill, per target. |
-| 5 Assess | **Re-profile** the problem (GPU build when ready), then write the **performance assessment** — GPU-active % of the problem window and remaining timeline whitespace — and present the [iteration report](references/iteration-report-template.md). |
+| 5 Assess | **Re-profile** the problem (GPU build when ready), then write the **performance assessment** — GPU-active % of the problem window and remaining timeline whitespace — and prepare the [iteration report](references/iteration-report-template.md) for the router's review boundary. |
 
 After each Phase 4 translate, re-run **`run_correctness`** for
 numerical correctness. The Phase 5 re-profile builds with
@@ -73,7 +73,9 @@ profiling-guide
 [Performance Assessment](references/profiling-guide.md#performance-assessment-post-translate)).
 
 The continue gate (Phase 5 → checkpoint or approved continuation) is the router's; the
-iteration report is its presentation form. Record the round in both
+iteration report is its presentation form. If ChiefPort has a pending
+checkpoint, include its review summary alongside this assessment in one
+user-facing report. Record the round in both
 `progress.json:rounds[]` (router) and `profile_rounds[]` (nsys profile
 artifacts). In `sequence` mode, tag each round record with the active
 `problem` id and store artifacts under

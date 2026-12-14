@@ -45,7 +45,7 @@ class InstallerTestCase(unittest.TestCase):
         # macOS: /var resolves under /private; canonicalize like install.sh
         return os.popen(f'cd "{root}" && pwd -P').read().strip()
 
-    # -- tree hashing (SC-003: excludes .ompd/ and .git/) ------------------
+    # -- tree hashing (SC-003: excludes .omd/ and .git/) ------------------
     @staticmethod
     def tree_hash(root: str) -> str:
         import hashlib
@@ -55,7 +55,7 @@ class InstallerTestCase(unittest.TestCase):
         for p in sorted(base.rglob("*")):
             rel = p.relative_to(base).as_posix()
             parts = rel.split("/")
-            if parts[0] in (".ompd", ".git"):
+            if parts[0] in (".omd", ".git"):
                 continue
             if p.is_dir():
                 continue
@@ -144,8 +144,8 @@ class InstallerTestCase(unittest.TestCase):
     MARK_END = "<!-- omd-skills:end -->"
     LEGACY_MARK_END = "<!-- genesis-skills:end -->"
 
-    def ompd(self, project: str) -> Path:
-        return Path(project) / ".ompd"
+    def omd(self, project: str) -> Path:
+        return Path(project) / ".omd"
 
     def skill_dirs(self, project: str, name: str) -> list[Path]:
         """Project directories an install placed skill `name` in."""
@@ -154,9 +154,9 @@ class InstallerTestCase(unittest.TestCase):
     def lock_entries(self, project: str, name: str | None = None) -> list[dict]:
         """Install-record entries. With no `name`, reads whichever generation
         the project currently has, so pre-rename state can be inspected."""
-        lock = self.ompd(project) / (name or self.LOCK_NAME)
+        lock = self.omd(project) / (name or self.LOCK_NAME)
         if name is None and not lock.is_file():
-            lock = self.ompd(project) / self.LEGACY_LOCK_NAME
+            lock = self.omd(project) / self.LEGACY_LOCK_NAME
         self.assertTrue(lock.is_file(), f"no install record at {lock}")
         return [json.loads(line) for line in lock.read_text().splitlines() if line.strip()]
 
@@ -176,7 +176,7 @@ class InstallerTestCase(unittest.TestCase):
         the manufactured legacy state is internally consistent with itself --
         exactly what a real pre-rename install left behind.
         """
-        lock = self.ompd(project) / self.LOCK_NAME
+        lock = self.omd(project) / self.LOCK_NAME
         self.assertTrue(lock.is_file(), "seed_helper needs a finished install")
         for rel in entry_files:
             p = Path(project) / rel
@@ -198,13 +198,13 @@ class InstallerTestCase(unittest.TestCase):
                 rec["block_hash"] = "sha256:" + hashlib.sha256(inner.encode()).hexdigest()
             out.append(json.dumps(rec, separators=(",", ":")))
         lock.write_text("\n".join(out) + "\n")
-        lock.rename(self.ompd(project) / self.LEGACY_LOCK_NAME)
-        stage = self.ompd(project) / (self.LOCK_NAME + ".d")
+        lock.rename(self.omd(project) / self.LEGACY_LOCK_NAME)
+        stage = self.omd(project) / (self.LOCK_NAME + ".d")
         if stage.is_dir():
-            stage.rename(self.ompd(project) / (self.LEGACY_LOCK_NAME + ".d"))
+            stage.rename(self.omd(project) / (self.LEGACY_LOCK_NAME + ".d"))
 
     def state_names(self, project: str) -> set[str]:
-        d = self.ompd(project)
+        d = self.omd(project)
         return {p.name for p in d.iterdir()} if d.is_dir() else set()
 
     def block_text(self, project: str, name: str) -> tuple[str, str]:

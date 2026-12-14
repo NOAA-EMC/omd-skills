@@ -15,7 +15,7 @@ From your project directory, use the catalog installer to install only this skil
   --no-interactive
 ```
 
-Replace `codex` with a supported client from [the installation reference](agent-install.md). Use the `--list` option to check available skill names. The installer preserves local edits and records managed files under `.ompd/` so updates and removal are safe.
+Replace `codex` with a supported client from [the installation reference](agent-install.md). Use the `--list` option to check available skill names. The installer preserves local edits and records managed files under `.omd/` so updates and removal are safe.
 
 ## Choose a document form
 

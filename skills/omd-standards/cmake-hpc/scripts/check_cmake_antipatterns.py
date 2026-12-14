@@ -80,7 +80,7 @@ COMPILE_OPTS = re.compile(r"^\s*(?:add_compile_options|target_compile_options)\s
 FIND_PKG = re.compile(r"^\s*find_package\s*\(", re.I)
 REQUIRED = re.compile(r"\bREQUIRED\b", re.I)
 
-SKIP_DIRS = {".git", "node_modules", "__pycache__", ".ompd", ".specify"}
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".omd", ".specify"}
 
 
 def is_cmake_file(path: Path) -> bool:

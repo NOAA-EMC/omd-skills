@@ -1,10 +1,11 @@
 # Planning from Trace
 
-After NVTX instrumentation and at least one instrumented profile, build
-`porting_plan.json` from the distilled trace and your best judgment.
-Read source to map symbols, classify callees, and fill gaps the trace
-does not settle. Do not skip the profile and plan from a whole-tree
-read instead.
+After NVTX instrumentation and at least one instrumented profile, research the
+kernel order using the distilled trace and targeted source inspection. Resolve
+symbols, callees, dependencies, and gaps the trace does not settle. Record
+decisions in `research.md` using the [research workflow](../../../references/session-reporting.md#research-before-the-campaign-plan).
+Derive `porting_plan.json` from those decisions. Do not skip profiling and
+plan from a whole-tree read instead.
 
 Plan for the **active problem** only. In `sequence` mode, re-plan
 against the current (already partially-ported) tree: functions already
