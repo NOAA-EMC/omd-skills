@@ -93,11 +93,57 @@ _tree_rows() { # $1=canonical dir -> "relpath<TAB>digest" lines on stdout
       printf '\n'
     done )
 }
-tree_hash() { # $1=dir -> sha256:<hex> (sentinel for missing; callers guard)
+legacy_tree_hash() { # Hash used by existing v1 install records.
   [ -d "$1" ] || { printf 'sha256:MISSING'; return; }
   local d
   d="$(cd -P -- "$1" && pwd -P)"
   printf 'sha256:%s' "$(_tree_rows "$d" | _h)"
+}
+
+tree_hash() { # Versioned hash of paths, file bytes, executable bits and links.
+  [ -d "$1" ] || { printf 'sha256-tree-v2:MISSING'; return; }
+  local d
+  d="$(cd -P -- "$1" && pwd -P)"
+  printf 'sha256-tree-v2:%s' "$(
+    cd "$d" && find . \
+      ! -path . ! -path '*/__pycache__/*' ! -name '__pycache__' \
+      ! \( -type f -name '*.py[cod]' \) ! -name '.DS_Store' \
+      -print0 | while IFS= read -r -d '' f; do
+        if [ -L "$f" ]; then
+          { printf 'link\0%s\0' "${f#./}"; readlink "$f"; } | _h
+        else
+          # ls -ld is portable to BSD and GNU systems; columns 4, 7, and 10
+          # encode the owner/group/other execute bits (including set-id).
+          # Only the fixed-width mode prefix is parsed, not the filename.
+          # shellcheck disable=SC2012
+          perms="$(LC_ALL=C ls -ld "$f" | awk 'NR==1 {print substr($0,4,1) substr($0,7,1) substr($0,10,1)}')"
+          if [ -d "$f" ]; then
+            printf 'dir\0%s\0%s\0' "${f#./}" "$perms" | _h
+          elif [ -f "$f" ]; then
+            printf 'file\0%s\0%s\0%s\0' "${f#./}" "$perms" "$(file_hash "$f")" | _h
+          else
+            # Special entries must also change the tree hash; never open a FIFO.
+            # shellcheck disable=SC2012
+            kind="$(LC_ALL=C ls -ld "$f" | awk 'NR==1 {print substr($0,1,1)}')"
+            printf 'special\0%s\0%s\0%s\0' "${f#./}" "$kind" "$perms" | _h
+          fi
+        fi
+      done | LC_ALL=C sort | _h
+  )"
+}
+
+tree_matches_record() { # installed tree, recorded hash, prior staging tree
+  local installed="$1" recorded="$2" staged="$3"
+  [ -d "$installed" ] && [ ! -L "$installed" ] || return 1
+  case "$recorded" in
+    sha256-tree-v2:*) [ "$(tree_hash "$installed")" = "$recorded" ] ;;
+    sha256:*)
+      # Legacy hashes omit links and modes. Only migrate if the old hash and
+      # the full staged snapshot both match; absent staging is ambiguous.
+      [ -d "$staged" ] && [ "$(legacy_tree_hash "$installed")" = "$recorded" ] && \
+        [ "$(tree_hash "$installed")" = "$(tree_hash "$staged")" ] ;;
+    *) return 1 ;;
+  esac
 }
 
 now_iso() { date -u +%Y-%m-%dT%H:%M:%SZ; }

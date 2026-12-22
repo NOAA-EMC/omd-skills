@@ -116,7 +116,7 @@ stage_sync_skill() { # $1 = skill name, $2 = source dir (copy, minus caches)
   local dest="$STAGE_DIR/skills/$1"
   rm -Rf "$dest"
   mkdir -p "$dest"
-  cp -R "$2/." "$dest/"
+  cp -pR "$2/." "$dest/"
   prune_caches "$dest"
 }
 

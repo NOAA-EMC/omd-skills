@@ -126,6 +126,13 @@ def _write_valid_fixture(root: Path) -> None:
 
 
 class RepoPolicyValidatorTests(unittest.TestCase):
+    def test_policy_workflow_has_no_path_filter(self) -> None:
+        workflow = (ROOT / '.github/workflows/repo-policy.yml').read_text(encoding='utf-8')
+        events = workflow.split('\npermissions:', 1)[0]
+        self.assertIn('  pull_request:', events)
+        self.assertIn('  push:', events)
+        self.assertNotRegex(events, r'(?m)^\s+paths(?:-ignore)?:')
+
     def test_rejects_old_name_and_missing_catalog_entry(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)

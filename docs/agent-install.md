@@ -98,6 +98,11 @@ strips either generation of markers.
 
 It is purely local state; deleting it loses the ability to auto-update or
 auto-uninstall, but nothing else. Add `.ompd/` to your project's `.gitignore`.
+Keep the staging directory with the lock: older skill hashes did not record
+symlinks or executable permissions, so the installer needs the staged snapshot
+to verify an old copy before upgrading its hash. If the snapshot is missing or
+differs, the installer treats the copy as locally edited instead of replacing
+or deleting it. New skill hashes also track symlink targets and executable bits.
 
 ### Refresh rules
 
