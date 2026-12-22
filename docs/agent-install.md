@@ -137,7 +137,10 @@ Installed projects get a small bookkeeping directory:
 └── omd-skills.lock.d/    # staged copies used for drift detection
 ```
 
-Existing projects with a `.ompd/` install record can uninstall using their previous installer before reinstalling. The current installer writes new records under `.omd/`.
+On the next install, refresh, or uninstall, a recognized `.ompd/` install
+record and its staged files are migrated to `.omd/`. Other files, including
+session reports, are preserved. If both directories contain install records,
+the installer refuses the migration until the conflict is resolved.
 
 An install record named `genesis.lock` under `.omd/` can still have
 `genesis-skills` managed-block markers. The next `install.sh` run adopts them:
