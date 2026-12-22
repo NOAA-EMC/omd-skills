@@ -117,10 +117,10 @@ lock_field_bool() { # $1=line $2=key -> true|false
   printf '%s' "$1" | sed -nE "s/.*\"$2\":(true|false).*/\1/p"
 }
 lock_agents_has() { # $1=line $2=agent-id
-  printf '%s' "$1" | grep -q "\"agents\":\\[[^]]*\"$2\""
+  grep -q "\"agents\":\\[[^]]*\"$2\"" <<< "$1"
 }
 lock_is_malformed() { # a usable lock line must carry type+path; nonzero rc => malformed
-  printf '%s' "$1" | grep -q '"type":' && printf '%s' "$1" | grep -q '"path":'
+  grep -q '"type":' <<< "$1" && grep -q '"path":' <<< "$1"
 }
 idx_of() {
   local key="$1"; shift

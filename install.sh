@@ -23,6 +23,8 @@
 #   --domains LIST       comma list of domain dirs to limit skills (same
 #                        vocabulary as unpack.sh); default: everything.
 #   --skills LIST        comma list of individual skill names.
+#   --instructions       install global instructions even with --skills.
+#   --no-instructions    remove managed global instructions for selected agents.
 #   --no-interactive     never prompt; --agents is then mandatory.
 #   --uninstall          synonym for the uninstall command.
 #   --list               synonym for the list command.
@@ -62,7 +64,7 @@ SUPPORTED_MSG="(supported: claude, codex, opencode, gemini, cursor, copilot)"
 # ---------------------------------------------------------------------------
 OP="install"; MODE="symlink"; PROJECT="$PWD"
 AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0
-POSITIONS=""
+POSITIONS=""; INSTRUCTIONS="auto"; SKILLS_SPECIFIED=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -77,8 +79,10 @@ while [ $# -gt 0 ]; do
     --project=*) PROJECT="${1#*=}"; shift ;;
     --domains)   [ $# -ge 2 ] || die "--domains requires a value" 2; DOMAINS_IN="$2"; shift 2 ;;
     --domains=*) DOMAINS_IN="${1#*=}"; shift ;;
-    --skills)    [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
-    --skills=*)  SKILLS_IN="${1#*=}"; shift ;;
+    --skills)    SKILLS_SPECIFIED=1; [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
+    --skills=*)  SKILLS_SPECIFIED=1; SKILLS_IN="${1#*=}"; shift ;;
+    --instructions) [ "$INSTRUCTIONS" != no ] || die "conflicting instruction flags" 2; INSTRUCTIONS=yes; shift ;;
+    --no-instructions) [ "$INSTRUCTIONS" != yes ] || die "conflicting instruction flags" 2; INSTRUCTIONS=no; shift ;;
     --no-interactive) NO_INTERACTIVE=1; shift ;;
     --force-collisions) die "--force-collisions is reserved, not implemented; collisions always refuse" 2 ;;
     --uninstall) OP="uninstall"; shift ;;
@@ -141,8 +145,8 @@ source_in_scope() { # lock entry source (skills/... form); instruction sources a
   [ "$UNFILTERED" -eq 1 ] && return 0
   case "$1" in skills/*) : ;; *) return 0 ;; esac
   rel="${1#skills/}"
-  printf '%s\n' "$SCOPE_D" | grep -qxF -- "${rel%%/*}" || \
-    printf '%s\n' "$SCOPE_N" | grep -qxF -- "${rel##*/}"
+  grep -qxF -- "${rel%%/*}" <<< "$SCOPE_D" || \
+    grep -qxF -- "${rel##*/}" <<< "$SCOPE_N"
 }
 
 # ---------------------------------------------------------------------------
@@ -637,6 +641,7 @@ done <<DESTS
 $DEST_SKILLS
 DESTS
 
+if [ "$INSTRUCTIONS" = yes ] || { [ "$INSTRUCTIONS" = auto ] && [ "$SKILLS_SPECIFIED" = 0 ]; }; then
 # ---- instruction files: verbatim or mdc (US2 files) ----
 while IFS= read -r fdir; do
   [ -n "$fdir" ] || continue
@@ -726,6 +731,7 @@ while IFS= read -r bf; do
 done <<BLKS
 $BLOCK_FILES
 BLKS
+fi
 
 
 # ---------------------------------------------------------------------------
@@ -747,13 +753,38 @@ if [ -f "$LOCK_FILE" ]; then
     typ="$(lock_field_str "$line" type)"
     src="$(lock_field_str "$line" source)"
     # rules-block sources are arrays; type check makes scope deterministic
-    if printf '%s\n' "$DESIRED_PATHS" | grep -qxF -- "$pth"; then
+    if grep -qxF -- "$pth" <<< "$DESIRED_PATHS"; then
       continue                       # desired loop writes its lock line
+    fi
+    if [ "$typ" != skill ] && [ "$INSTRUCTIONS" = auto ] && [ "$SKILLS_SPECIFIED" = 1 ]; then
+      printf '%s\n' "$line" >> "$LOCK_NEW"
+      continue
+    fi
+    if [ "$INSTRUCTIONS" = no ] && [ "$typ" != skill ]; then
+      selected=0
+      case "$typ" in
+        rules-block) grep -qxF -- "$pth" <<< "$BLOCK_FILES" && selected=1 ;;
+        instruction-file) grep -qxF -- "$(dirname "$pth")" <<< "$FILE_DIRS" && selected=1 ;;
+      esac
+      if [ "$selected" = 1 ]; then
+        left=""
+        selected_csv=",$(printf '%s' "$AGENT_IDS" | paste -sd, -),"
+        for owner in $(printf '%s' "$(agents_csv_of "$line")" | tr ',' ' '); do
+          case "$selected_csv" in *",$owner,"*) : ;; *) left="$(csv_add "$left" "$owner")" ;; esac
+        done
+        if [ -n "$left" ]; then
+          reagents "$line" "$left" >> "$LOCK_NEW"
+        else
+          remove_entry "$line" || fail_apply "failed to remove managed content $pth"
+          sum_note "$pth" removed 1
+        fi
+        continue
+      fi
     fi
     if [ "$typ" = instruction-file ]; then
       # Only prune stale files for instruction adapters selected in this run.
       # Other agents' destinations stay recorded and untouched.
-      if printf '%s\n' "$FILE_DIRS" | grep -qxF -- "$(dirname "$pth")"; then
+      if grep -qxF -- "$(dirname "$pth")" <<< "$FILE_DIRS"; then
         if remove_entry "$line"; then
           sum_note "$pth" removed 1
         else

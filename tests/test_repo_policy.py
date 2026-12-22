@@ -90,6 +90,8 @@ def _write_valid_fixture(root: Path) -> None:
 
     write_skill(root / "skills" / "git-commit", description="Git commit message skill")
 
+    write_text(root / "docs" / "skill-catalog.md", "### slurm\n### pbs\n### literature-search\n### git-commit\n")
+
     tree = "\n".join(build_readme_tree_lines(root))
     contributors = "\n".join(f"- {name}" for name in build_readme_contributor_names(root))
     write_text(
@@ -116,7 +118,7 @@ def _write_valid_fixture(root: Path) -> None:
                 "The repository-level summary of individual skill and third-party licensing details is in [NOTICE](NOTICE); see the attribution file in each identified subtree for the licensing information supplied with that content.",
                 "",
                 "## Acknowledgment",
-                "This work was supported by the National Oceanic and Atmospheric Administration (NOAA), Ocean Modeling Division.",
+                "This work was supported by the NOAA/NWS Office of Modeling and Development (OMD).",
                 "",
             ]
         ),
@@ -124,6 +126,26 @@ def _write_valid_fixture(root: Path) -> None:
 
 
 class RepoPolicyValidatorTests(unittest.TestCase):
+    def test_rejects_old_name_and_missing_catalog_entry(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            _write_valid_fixture(root)
+            write_text(root / "docs" / "bad.md", "ocean modeling " + "division")
+            write_skill(root / "skills" / "new-skill", description="New skill")
+            result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(root)], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("banned organization name", result.stdout)
+            self.assertIn("missing skill: new-skill", result.stdout)
+
+    def test_requires_correct_organization(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            _write_valid_fixture(root)
+            readme = root / "README.md"
+            readme.write_text(readme.read_text().replace("Office of Modeling and Development", "Other Office"))
+            result = subprocess.run([sys.executable, str(SCRIPT), "--root", str(root)], capture_output=True, text=True)
+            self.assertIn("Office of Modeling and Development", result.stdout)
+
     def test_tree_inventory_discovers_new_skill_family(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)

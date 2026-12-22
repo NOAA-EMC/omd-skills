@@ -1,8 +1,10 @@
 ---
 name: nsight
-description: Use when profiling CPU and GPU HPC workloads with NVIDIA Nsight Systems (nsys) and Nsight Compute (ncu), or executing ChiefPort-mcp gated Fortran-to-Modern (Kokkos CPU + GPU) IEEE 754 porting workflows alongside read-only OMD-mcp API documentation.
+description: Use for interactive seven-stage developer-guided Fortran/C to Kokkos porting with nsys profiling and chiefport-mcp verification gates.
 ---
 
+
+For automated multi-flavor workspace rounds and kernel variants, use `nsight-port-cpu-to-gpu`.
 # Nsight Profiling & ChiefPort Porting Workflow
 
 Use NVIDIA Nsight Systems (`nsys`) and Nsight Compute (`ncu`) to collect deterministic performance profiles, and orchestrate **Fortran -> Modern (C++/Kokkos)** ports through **`chiefport-mcp`** and **`omd-mcp`**.

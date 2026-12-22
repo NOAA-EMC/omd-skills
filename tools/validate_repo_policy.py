@@ -5,6 +5,8 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import re
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -40,8 +42,7 @@ CONTENT_CHECKS = (
     ("README.md", "## Acknowledgment"),
     (
         "README.md",
-        "This work was supported by the National Oceanic and Atmospheric Administration (NOAA), "
-        "Ocean Modeling Division.",
+        "Office of Modeling and Development",
     ),
     (
         "README.md",
@@ -182,6 +183,38 @@ def validate(root: Path) -> list[Finding]:
             [f"- {name}" for name in build_readme_contributor_names(root)],
             "contributors",
         )
+
+    # Use the index for real checkouts, and filesystem discovery for fixture roots.
+    try:
+        paths = subprocess.check_output(
+            ["git", "ls-files", "-z"], cwd=root, stderr=subprocess.DEVNULL
+        ).decode().split("\0")
+    except (OSError, subprocess.CalledProcessError):
+        paths = [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file()]
+    banned = "Ocean Modeling Division"
+    extensions = {".md", ".html", ".py", ".toml", ".yml", ".yaml", ".sh"}
+    for relpath in paths:
+        path = root / relpath
+        if not relpath or ".git" in path.relative_to(root).parts or path.suffix not in extensions:
+            continue
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        # The definition is the sole exception; scan the rest of this file too.
+        if relpath == "tools/validate_repo_policy.py":
+            text = text.replace('banned = "' + banned + '"', "")
+        if banned.casefold() in text.casefold():
+            findings.append(Finding(relpath, "contains banned organization name"))
+
+    catalog = root / "docs/skill-catalog.md"
+    if not catalog.is_file():
+        findings.append(Finding("docs/skill-catalog.md", "missing skill catalog"))
+    else:
+        headings = set(re.findall(r"^###\s+(.+?)\s*$", catalog.read_text(encoding="utf-8"), re.MULTILINE))
+        for skill in sorted((root / "skills").rglob("SKILL.md")):
+            match = re.search(r"^name:\s*['\"]?([^\s'\"]+)", skill.read_text(encoding="utf-8"), re.MULTILINE)
+            if match and match.group(1) not in headings:
+                findings.append(Finding("docs/skill-catalog.md", f"missing skill: {match.group(1)}"))
 
     return findings
 

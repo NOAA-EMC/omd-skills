@@ -31,7 +31,7 @@ The demo defaults to:
 - `--model-endpoint http://localhost:1234/v1`
 - `--central-root ../../skills`
 
-That points directly at this repository's 25-skill catalog.
+That points directly at this repository's skill catalog.
 
 ## What The Demo Does
 
@@ -39,16 +39,18 @@ That points directly at this repository's 25-skill catalog.
 
 - calls `../scripts/skill_search.py --load-all --include-prompt`
 - prints the merged catalog roots
-- prints all 25 discovered skills with each skill's name, description, and `SKILL.md` path
+- prints all discovered skills with each skill's name, description, and `SKILL.md` path
 
 ### Phase 2: Iterative Discovery
 
 - wraps the same `skill_search.py` script as a search tool
 - creates a small LangGraph flow around that tool
-- runs three sample tasks by default:
-  - `search scientific literature and organize bibliography citations`
-  - `draft a Slurm script for a four-GPU job`
-  - `validate Croissant metadata for an ML dataset`
+- runs five sample tasks by default:
+  - `check NCO EE2 J-job and ex-script compliance`
+  - `draft an RDHPCS Ursa H100 Slurm job`
+  - `prevent silent CMake ecbuild test skips when fixtures are missing`
+  - `archive model output to HPSS with hsi`
+  - `port Fortran to Kokkos using nsys GPU profiling`
 - loads a preview of the selected skill's instructions without executing skill-specific actions
 
 ## Model Behavior
@@ -86,7 +88,7 @@ Replace the built-in sample tasks:
 
 ```bash
 python run_demo.py \
-  --sample-task "write a Gkeyll plasma simulation input file" \
-  --sample-task "design an Academy multi-agent scientific workflow" \
+  --sample-task "archive model output to HPSS with hsi" \
+  --sample-task "port Fortran to Kokkos using nsys" \
   --sample-task "evaluate uncertainty calibration from CSV data"
 ```

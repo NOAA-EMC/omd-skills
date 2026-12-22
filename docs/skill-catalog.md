@@ -142,6 +142,18 @@ NOAA RDHPCS Ursa system at NESCC in Fairmont West Virginia, covering both CPU an
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-skills/rdhpcs-ursa/SKILL.md).
 
+### nsight
+
+Use the interactive seven-stage Fortran/C to Kokkos porting workflow with nsys profiling and chiefport-mcp verification gates.
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/nsight/SKILL.md).
+
+### nsight-port-cpu-to-gpu
+
+Use the automated multi-flavor GPU porting workspace to orchestrate kernel variants, numerical checks, and speedup benchmarks.
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/nsight-port-cpu-to-gpu/SKILL.md).
+
 ## Code review
 
 ### pr-review

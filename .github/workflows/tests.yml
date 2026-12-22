@@ -3,6 +3,12 @@ name: Tests
 on:
   pull_request:
     paths:
+      - 'src/**'
+      - 'skills/**'
+      - 'docs/**'
+      - 'install.sh'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
       - 'Makefile'
       - '.github/workflows/**'
       - '.pre-commit-config.yaml'
@@ -21,6 +27,12 @@ on:
       - main
       - develop
     paths:
+      - 'src/**'
+      - 'skills/**'
+      - 'docs/**'
+      - 'install.sh'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
       - 'Makefile'
       - '.github/workflows/**'
       - '.pre-commit-config.yaml'
@@ -60,40 +72,21 @@ jobs:
           - '3.12'
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python-version }}
 
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: stable
-
-      - name: Install test and lint dependencies
-        run: python3 -m pip install pre-commit ruff defusedxml
-
-      - name: Install shellcheck
-        run: sudo apt-get update && sudo apt-get install -y shellcheck
-
-      - name: Install actionlint
-        run: |
-          mkdir -p "$HOME/.local/bin"
-          GOBIN="$HOME/.local/bin" go install github.com/rhysd/actionlint/cmd/actionlint@latest
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: Install markdownlint
-        run: npm install -g markdownlint-cli
-
-      - name: Run lint
-        run: make lint
+      - name: Install test dependencies
+        run: python3 -m pip install pytest pyyaml defusedxml
 
       - name: Run the test suite
-        run: make test
+        run: python3 -m pytest -q
 
       - name: Run the trace-based coverage summary
         if: matrix.python-version == '3.12'
@@ -111,7 +104,9 @@ jobs:
           - macos-latest
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Syntax check every shell script
         run: |

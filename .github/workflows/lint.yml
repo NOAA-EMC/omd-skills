@@ -3,6 +3,12 @@ name: Lint
 on:
   pull_request:
     paths:
+      - 'src/**'
+      - 'skills/**'
+      - 'docs/**'
+      - 'install.sh'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
       - 'Makefile'
       - '.github/workflows/**'
       - '.pre-commit-config.yaml'
@@ -19,6 +25,12 @@ on:
       - main
       - develop
     paths:
+      - 'src/**'
+      - 'skills/**'
+      - 'docs/**'
+      - 'install.sh'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
       - 'Makefile'
       - '.github/workflows/**'
       - '.pre-commit-config.yaml'
@@ -50,19 +62,15 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Check out the repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          persist-credentials: false
           fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
-
-      - name: Set up Go
-        uses: actions/setup-go@v5
-        with:
-          go-version: stable
 
       - name: Install pre-commit
         run: python3 -m pip install pre-commit ruff
@@ -73,11 +81,13 @@ jobs:
       - name: Install actionlint
         run: |
           mkdir -p "$HOME/.local/bin"
-          GOBIN="$HOME/.local/bin" go install github.com/rhysd/actionlint/cmd/actionlint@latest
+          curl -fsSL https://github.com/rhysd/actionlint/releases/download/v1.7.7/actionlint_1.7.7_linux_amd64.tar.gz -o "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "023070a287cd8cccd71515fedc843f1985bf96c436b7effaecce67290e7e0757  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$HOME/.local/bin" actionlint
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Install markdownlint
-        run: npm install -g markdownlint-cli
+        run: npm install -g markdownlint-cli@0.45.0
 
       - name: Run lint
         run: make lint

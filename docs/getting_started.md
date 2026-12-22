@@ -75,3 +75,15 @@ Then ask your agent for a task in the [skill catalog](skill-catalog.md), such as
 - See `.github/instructions/` for the VS Code Copilot code-review and Makefile instructions.
 - See `Makefile` for the local lint and test commands (`make lint`, `make test`, and `make test-cov`).
 - See `skill-search/search_example/requirements.txt` if you want to run the demo example.
+
+## Global instructions
+
+A full catalog install includes global review instructions by default. An
+install using `--skills` skips them unless `--instructions` is supplied.
+Use `--no-instructions` to remove managed instructions for the selected agents.
+A selective install that omits both flags preserves any existing managed
+instructions. For example:
+
+```bash
+./install.sh --agents codex --skills slurm --instructions --no-interactive
+```

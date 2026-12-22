@@ -3,7 +3,7 @@
 **Portable AI-agent workflows for science and engineering**
 
 OMD Skills is a collection of reusable [Agent Skills](https://agentskills.io) for ocean and atmosphere modeling and
-broader scientific and engineering workflows, maintained by the NOAA Ocean Modeling Division (OMD).
+broader scientific and engineering workflows, maintained by the NOAA/NWS Office of Modeling and Development (OMD).
 The catalog can be used with Claude Code, Codex, Cursor, OpenCode, Gemini CLI, and LangChain Deep
 Agents. Individual skills may still depend on client-specific features or external tools.
 
@@ -168,7 +168,7 @@ Each skill is a directory containing:
 
 ## About OMD
 
-The NOAA Ocean Modeling Division (OMD) develops and sustains operational and research
+The NOAA/NWS Office of Modeling and Development (OMD) develops and sustains operational and research
 ocean, wave, and coupled Earth-system models used by the National Weather Service and the
 global forecasting community. This catalog collects the AI-agent workflows OMD uses day to
 day, with goals that mirror how the division works:
@@ -223,7 +223,7 @@ details is in [NOTICE](NOTICE); see the attribution file in each identified
 subtree for the licensing information supplied with that content.
 
 ## Acknowledgment
-This work was supported by the National Oceanic and Atmospheric Administration (NOAA), Ocean Modeling Division.
+This work was supported by the NOAA/NWS Office of Modeling and Development (OMD).
 
 ## Disclaimer
 The United States Department of Commerce (DOC) GitHub project code is provided

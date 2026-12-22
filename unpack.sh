@@ -215,7 +215,7 @@ main() {
       if [[ "$MODE" == "symlink" ]]; then
         ln -s "$dir" "$out"
       else
-        cp -R "$dir" "$out"
+        cp -pR "$dir" "$out"
         # byte-compiled caches and Finder droppings are not part of a skill
         find "$out" \( -name '__pycache__' -o -name '.DS_Store' \) -prune -exec rm -rf {} + 2>/dev/null || true
         find "$out" -type f -name '*.py[cod]' -delete 2>/dev/null || true
