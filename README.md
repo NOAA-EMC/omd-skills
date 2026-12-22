@@ -182,7 +182,8 @@ omd-skills/
 │   ├── omd-standards/  # cmake-hpc, ee2-standards (2)
 │   ├── prompt-optimizer/SKILL.md
 │   ├── python-guidance/SKILL.md
-│   └── scientific-libraries/SKILL.md
+│   ├── scientific-libraries/SKILL.md
+│   └── test-engineering/SKILL.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── NOTICE                     # third-party licensing and attribution inventory

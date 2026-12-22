@@ -226,6 +226,19 @@ NOAA RDHPCS Ursa system at NESCC in Fairmont West Virginia, covering both CPU an
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-skills/rdhpcs-ursa/SKILL.md).
 
+## Test engineering
+
+### test-engineering
+
+Design, write, or debug pytest, GoogleTest, and CTest suites. Load guides for
+property-based tests, scientific tolerances, MPI, and Fortran interop as needed.
+Use the bundled templates when the project needs a test harness.
+
+**Try asking:** “Add a pytest regression for this boundary case, then verify
+that our required CTest and GoogleTest cases register and run.”
+
+**Details:** [Test engineering skill](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/test-engineering/SKILL.md).
+
 ## Code review
 
 ### pr-review
