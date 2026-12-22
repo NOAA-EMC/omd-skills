@@ -60,6 +60,42 @@ Author, style, validate, and export production-quality Mermaid diagrams for Zens
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/documentation-skills/mermaid-diagrams/SKILL.md).
 
+## Scientific Python
+
+### dask
+
+Diagnose and optimize Dask-backed Xarray, arrays, DataFrames and distributed scientific workflows. Uses an evidence-driven performance workflow that reruns after each verified change until a complete pass finds no new actionable optimization, optionally delegating independent evidence areas to subagents, with targeted patterns for chunking, task graphs, Python hotspots, I/O, regridding, memory, and HPC worker configuration. Preserve the project’s supported dependencies and validate performance and scientific results.
+
+**Try asking:** “Diagnose the memory and task graph bottlenecks in my Dask-backed Xarray workflow.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/dask/SKILL.md).
+
+## Performance and GPU porting
+
+### nsight
+
+Collect CPU and NVIDIA GPU profiles with Nsight Systems and Nsight Compute, or use the ChiefPort-gated Fortran-to-C++/Kokkos workflow. Standalone profiling does not require MCP servers. Gated porting needs compatible ChiefPort tools and evidence; use authoritative Kokkos documentation if OMD documentation is unavailable.
+
+**Try asking:** “Profile this Fortran routine with Nsight and identify the hotspots to investigate.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/nsight/SKILL.md).
+
+### hpc-cpp-perf
+
+Diagnose and optimize existing or new C++, Kokkos, and MPI code using GPU, CPU, or MPI profiles or source inspection. The skill routes to relevant patterns for portability, communication, CPU optimization, and floating-point checks; profiling collection is covered by `nsight` or another appropriate profiler.
+
+**Try asking:** “Review this Kokkos halo exchange and its MPI profile for performance bottlenecks; preserve numerical correctness.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-cpp-perf/SKILL.md).
+
+### nsight-port-cpu-to-gpu
+
+Guide an iterative application-level GPU port using Nsight Systems and a flavor for Fortran OpenACC, Fortran OpenMP, C++ CUDA, or C++ Kokkos. Requires an NVIDIA GPU, `nsys`, Git, and a suitable toolchain. This workflow is not intended for tuning a single already-ported kernel.
+
+**Try asking:** “Help me plan a profile-guided GPU port of this Fortran application using OpenACC.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/nsight-port-cpu-to-gpu/SKILL.md).
+
 ## HPC and schedulers
 
 ### slurm

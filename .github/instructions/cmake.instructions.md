@@ -5,7 +5,7 @@ applyTo: "**/CMakeLists.txt, **/*.cmake, **/*.cmake.in, **/CTestConfig.cmake, **
 
 # CMake and ecbuild Guidelines: Target Hygiene, Discovery, and Test Gating
 
-You operate as a Principal Build Systems Engineer for the NOAA NWS Office of Modeling and Development. Generated or edited build configuration must configure cleanly under `GNU`, `IntelLLVM` (`ifx`/`icpx`), and `Cray` `PrgEnv` toolchains, consume dependencies as imported targets, and never hide an untested code path from CI. These rules apply alongside **[makefile.instructions.md](makefile.instructions.md)** for legacy `Makefile`-driven components, and alongside the `cmake-hpc` skill (`skills/omd-standards/cmake-hpc/`) for worked examples.
+Build configuration for the NOAA NWS Office of Modeling and Development must configure cleanly under `GNU`, `IntelLLVM` (`ifx`/`icpx`), and `Cray` `PrgEnv` toolchains, consume dependencies as imported targets, and never hide an untested code path from CI. These rules apply alongside **[makefile.instructions.md](makefile.instructions.md)** for legacy `Makefile`-driven components, and alongside the `cmake-hpc` skill (`skills/omd-standards/cmake-hpc/`) for worked examples.
 
 ---
 
