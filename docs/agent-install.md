@@ -42,13 +42,14 @@ development of the skills themselves.
 
 | Flag | Meaning |
 | --- | --- |
-| `--agents <ids>` | Comma list of `claude`, `codex`, `opencode`, `gemini`, `cursor`, `copilot`, or `all`. Required with `--no-interactive`. |
+| `--agents <ids>` | Comma list of `claude`, `codex`, `opencode`, `gemini`, `cursor`, `copilot`, `kiro`, or `all`. Required with `--no-interactive`. |
 | `--project <dir>` | Target project (default: current directory). |
 | `--scope user` | Install globally under `$HOME` instead of a project (cannot be combined with `--project`). Same selection, refresh, and uninstall rules. |
 | `--mode copy` | Snapshot the content into the project (safe if you will move or delete the clone later). |
 | `--mode symlink` | Link into the catalog clone (default; live-updates as you `git pull`, but the clone must stay in place). |
 | `--domains <csv>` / positional | Install only named domains (`hpc-skills`, `omd-standards`, …) or individual flat skills. `--list` shows names. |
 | `--skills <csv>` | Install only the named individual skills, including skills within a domain. |
+| `--skills-only` | Skip instruction delivery during install or refresh. With `--uninstall`, remove only skills. Existing instruction files, blocks, and ownership records are preserved. |
 | `--no-interactive` | Never prompt; refuse anything ambiguous instead. |
 | `--uninstall` | Remove (or de-tag) everything previously installed for the selected agents. |
 | `--list` | Print the installable catalog and exit. |
@@ -71,6 +72,7 @@ confirmation before writing anything.
 | Gemini CLI | `.agents/skills/<skill>/` (shared) | Managed block in `GEMINI.md` |
 | Cursor | `.agents/skills/<skill>/` (shared) | `.cursor/rules/*.mdc` (translated `applyTo:` → `globs:`, `alwaysApply` set false) |
 | Copilot | `.github/skills/<name>/` (verbatim catalog tree) | `.github/instructions/*.instructions.md` (byte-identical to the catalog) |
+| Kiro | `.kiro/skills/<skill>/` | `.kiro/steering/omd-*.md` (translated to Kiro steering) |
 
 Skills from several clients share one path when the agent documentation agrees
 on it (e.g. Codex, OpenCode, Gemini CLI, and Cursor all read
@@ -80,6 +82,25 @@ uninstall for one client only strips that tag while the others still use it.
 Domain-level license and attribution material (`LICENSE`, `NOTICE`,
 `ATTRIBUTION.md`) is installed next to each skill in `copy` mode, so flattened
 skills keep their provenance even inside your project.
+
+### Keep a small global skill set
+
+Start with the skills you reuse across repositories. Use `--skills-only` to skip managed instructions. Each installed skill still adds a discovery entry in clients that expose skills to the model.
+
+```bash
+omd-skills --scope user --agents codex --mode copy \
+  --skills-only --skills git-commit,pr-review --no-interactive
+```
+
+Add language, build, and domain skills in the projects where you use them. For example, from a Fortran model checkout:
+
+```bash
+omd-skills --agents codex --mode copy \
+  --skills fortran-guidance,hpc-fortran-perf,cmake-hpc,scientific-libraries \
+  --no-interactive
+```
+
+A scoped global install preserves skills outside the selection. To trim an existing global setup, use `--scope user --skills-only --uninstall --skills NAME[,NAME...]` with your agent selection to remove the skills you no longer need. A regular refresh in the original scope replaces unedited managed instructions with shorter versions and preserves local edits.
 
 ### User scope (`--scope user`)
 
@@ -94,6 +115,7 @@ record lives at `~/.omd/omd-skills.lock`:
 | Gemini CLI | `~/.agents/skills/<skill>/` (shared) | Managed block in `~/.gemini/GEMINI.md` |
 | Cursor | `~/.agents/skills/<skill>/` (shared) | Skipped: user rules are managed in the Cursor settings UI (User Rules), not in a file |
 | Copilot | `~/.copilot/skills/<name>/` | `~/.copilot/instructions/*.instructions.md` (byte-identical; read by Copilot CLI and VS Code) |
+| Kiro | `~/.kiro/skills/<skill>/` | `~/.kiro/steering/omd-*.md` |
 
 Notes:
 
@@ -115,7 +137,10 @@ Installed projects get a small bookkeeping directory:
 └── omd-skills.lock.d/    # staged copies used for drift detection
 ```
 
-Existing projects with a `.ompd/` install record can uninstall using their previous installer before reinstalling. The current installer writes new records under `.omd/`.
+On the next install, refresh, or uninstall, a recognized `.ompd/` install
+record and its staged files are migrated to `.omd/`. Other files, including
+session reports, are preserved. If both directories contain install records,
+the installer refuses the migration until the conflict is resolved.
 
 An install record named `genesis.lock` under `.omd/` can still have
 `genesis-skills` managed-block markers. The next `install.sh` run adopts them:
@@ -206,4 +231,5 @@ against the catalog individually.
   copied unchanged to `.github/instructions/`.
 - Cursor rules are generated with `alwaysApply: false` so they act as
   suggested instructions on matching files, not forced context.
+- Kiro receives universal instructions as `inclusion: always` and scoped instructions as `inclusion: fileMatch`. Use `--scope user --agents kiro --skills-only --skills git-commit,pr-review` for a small global install. See Kiro's [skills](https://kiro.dev/docs/skills/) and [steering](https://kiro.dev/docs/steering/) documentation.
 - The tool is offline by design: it reads only the catalog clone.

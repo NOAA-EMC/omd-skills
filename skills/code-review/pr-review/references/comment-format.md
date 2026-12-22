@@ -75,6 +75,14 @@ comment in the same file.
    can detect the failed read" rather than "you forgot to handle the error".
    Acknowledge deliberate design when it is visible; do not pad praise.
 
+## Concise presentation on request
+
+In the review response, give straightforward findings as compact bullets. Start with the file and line, state the observable consequence, and end with the smallest useful change. Include the verification step when the reader needs it to assess the finding.
+
+For example: `tests/CMakeLists.txt:42` Missing fixtures can leave CI green with zero registered tests. Register a required test with a small fixture and check its execution result in CI.
+
+Use a fuller explanation when the evidence, impact, or fix needs context, such as a security boundary, MPI ordering, or a scientific tolerance change. If preparing a GitHub draft, use the structured template above so evidence, anchors, and the test stay in the payload.
+
 ## Review body (summary)
 
 The optional `body` of the review is a short paragraph plus a list of what was

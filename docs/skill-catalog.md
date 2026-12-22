@@ -2,6 +2,46 @@
 
 Choose a skill by task. The examples are starting points; adapt them to your project and agent. Some workflows need external tools, access, or a supported client. Review the linked instructions and verify outputs. For installation, see [Getting Started](getting_started.md). Each result is a proposed answer, review, or change appropriate to the request; inspect the linked instructions for exact outputs and tool requirements. Skills that operate on external systems require access and the appropriate authorization. HPC and scientific outputs require verification against current operator guidance and project evidence.
 
+## Language guidance
+
+### bash-guidance
+
+Use when writing, editing, or reviewing Bash and POSIX shell scripts, command-line helpers, or job wrappers. Covers shell compatibility, quoting, status propagation, temporary files, and validation.
+
+**Details:** [Bash and shell guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/bash-guidance/SKILL.md).
+
+### cpp-guidance
+
+Use when writing, editing, or reviewing C and C++ code. Covers project toolchains, ownership, interfaces, Fortran interoperability, parallel code, and build and test checks.
+
+**Details:** [C and C++ guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/cpp-guidance/SKILL.md).
+
+### fortran-guidance
+
+Use when writing, editing, or reviewing Fortran modules, kernels, or model code. Covers modern Fortran, interfaces, precision, OpenMP and OpenACC, numerical validation, and project build conventions.
+
+**Details:** [Fortran guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/fortran-guidance/SKILL.md).
+
+### python-guidance
+
+Use when writing, editing, or reviewing Python tools, scientific workflows, or model code. Covers project environments, eager and lazy data, array contracts, ML backends, and tests.
+
+**Details:** [Python guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/python-guidance/SKILL.md).
+
+## Build and scientific libraries
+
+### make-guidance
+
+Use when writing or reviewing GNU Makefiles and .mk files. Covers dependencies, recipes, variable overrides, parallel builds, portability, and verification.
+
+**Details:** [Make guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/make-guidance/SKILL.md).
+
+### scientific-libraries
+
+Use when working with ESMF coupling, PIO, parallel NetCDF, Zarr, or NCEPLIBS. Covers API and version checks, parallel I/O, chunk ownership, and operational integration.
+
+**Details:** [Scientific library guidance](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/scientific-libraries/SKILL.md).
+
 ## Documentation
 
 ### doc-maintenance
@@ -87,6 +127,14 @@ Diagnose and optimize existing or new C++, Kokkos, and MPI code using GPU, CPU, 
 **Try asking:** “Review this Kokkos halo exchange and its MPI profile for performance bottlenecks; preserve numerical correctness.”
 
 **Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-cpp-perf/SKILL.md).
+
+### hpc-fortran-perf
+
+Diagnose and optimize existing or new Fortran code — host CPU kernels (column-major layout, array temporaries, intrinsics), OpenACC/OpenMP-target GPU offload (data clauses, launch overhead), and distributed MPI (`mpi_f08` halos, collectives, parallel NetCDF-4 I/O) — using GPU, CPU, or MPI profiles or source inspection. The skill follows the `hpc-cpp-perf` workflow to match evidence to Fortran optimization patterns, verify numerical results, and measure changes against a baseline.
+
+**Try asking:** “Review this OpenACC physics kernel and its `nsys` profile for performance bottlenecks; preserve numerical correctness.”
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/hpc-fortran-perf/SKILL.md).
 
 ### nsight-port-cpu-to-gpu
 

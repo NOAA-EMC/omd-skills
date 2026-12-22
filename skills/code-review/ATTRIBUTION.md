@@ -7,7 +7,7 @@
 ## Pull request review workflow
 
 The `pr-review` skill is original OMD authoring. It contains no vendored text;
-its factual claims were checked against the references below at the time of
+the concise review format also uses original OMD wording and has no plugin dependency. Its factual claims were checked against the references below at the time of
 writing, and the scripts re-verify the mechanical parts at run time.
 
 - GitHub REST - pull request reviews:
@@ -22,8 +22,7 @@ writing, and the scripts re-verify the mechanical parts at run time.
 - CTest manual (how tests are registered and filtered):
   <https://cmake.org/cmake/help/latest/manual/ctest.1.html>
 - This repository's review conventions:
-  [../../.github/instructions/code-review-generic.instructions.md](../../.github/instructions/code-review-generic.instructions.md)
-  and [../omd-standards/ee2-standards](../omd-standards/ee2-standards/)
+  `pr-review/references/review-checks.md` and the `ee2-standards` skill.
 
 ### What is this repository's own position
 

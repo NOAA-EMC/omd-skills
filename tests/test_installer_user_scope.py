@@ -56,7 +56,7 @@ class UserScopeTestCase(InstallerTestCase):
         root = Path(home)
         self.assertIn("install: scope=user (global under", p.stdout)
         # skills dirs per the global adapter table
-        for sdir in (".claude/skills", ".agents/skills", ".copilot/skills"):
+        for sdir in (".claude/skills", ".agents/skills", ".copilot/skills", ".kiro/skills"):
             self.assertTrue((root / sdir).is_dir(), sdir)
         self.assertTrue(any((root / ".claude/skills").glob("*/SKILL.md")))
         # managed blocks per agent
@@ -70,11 +70,21 @@ class UserScopeTestCase(InstallerTestCase):
         src = CATALOG / ".github" / "instructions" / "ee2-standards.instructions.md"
         dst = root / ".copilot/instructions/ee2-standards.instructions.md"
         self.assertEqual(dst.read_bytes(), src.read_bytes())
+        self.assertIn("inclusion: always",
+                      (root / ".kiro/steering/omd-base.md").read_text())
         # cursor: skills only, instructions skipped with guidance
         self.assertFalse((root / ".cursor/rules").exists())
         self.assertIn("cursor: user rules live in the Cursor settings UI", p.stdout)
         # record lives under HOME
         self.assertTrue((root / ".omd/omd-skills.lock").is_file())
+
+    def test_kiro_user_skills_only(self) -> None:
+        home = self.make_home()
+        self.run_user(home, "--agents", "kiro", "--mode", "copy",
+                      "--skills-only", "--skills", "literature-search")
+        root = Path(home)
+        self.assertTrue((root / ".kiro/skills/literature-search/SKILL.md").is_file())
+        self.assertFalse((root / ".kiro/steering").exists())
 
     def test_scope_user_rejects_project_flag(self) -> None:
         home = self.make_home()
@@ -103,6 +113,70 @@ class UserScopeTestCase(InstallerTestCase):
 
 
 class UserScopeLifecycleTestCase(UserScopeTestCase):
+    def test_skills_only_install_refresh_and_uninstall_preserve_instructions(self) -> None:
+        home = self.make_home()
+        root = Path(home)
+        args = ("--agents", "codex,copilot", "--mode", "copy", "--skills",
+                "literature-search")
+        self.run_user(home, *args, "--skills-only")
+        block = root / ".codex" / "AGENTS.md"
+        instructions = root / ".copilot" / "instructions"
+        skill = root / ".agents" / "skills" / "literature-search" / "SKILL.md"
+        self.assertTrue(skill.is_file())
+        self.assertFalse(block.exists())
+        self.assertFalse(instructions.exists())
+        self.assertTrue(all(entry["type"] == "skill" for entry in self.lock_entries(home)))
+
+        self.run_user(home, *args)
+        rule = instructions / "ee2-standards.instructions.md"
+        rule.write_text(rule.read_text() + "\nLocal instruction edit.\n")
+        before_block, before_rule = block.read_bytes(), rule.read_bytes()
+        before_records = [entry for entry in self.lock_entries(home)
+                          if entry["type"] != "skill"]
+        self.run_user(home, *args, "--skills-only")
+        self.run_user(home, *args, "--skills-only", "--uninstall")
+
+        self.assertEqual(block.read_bytes(), before_block)
+        self.assertEqual(rule.read_bytes(), before_rule)
+        self.assertEqual(self.lock_entries(home), before_records)
+        self.assertFalse(skill.exists())
+        self.assertFalse((root / ".copilot" / "skills" / "literature-search").exists())
+
+
+    def test_refresh_moves_global_language_guidance_into_skills(self) -> None:
+        home = self.make_home()
+        catalog = self.make_catalog_copy()
+        old_rules = ("bash", "cpp", "fortran", "python")
+        new_skills = tuple(f"{name}-guidance" for name in old_rules)
+        sources = catalog / ".github" / "instructions"
+        for name in old_rules:
+            (sources / f"{name}.instructions.md").write_text(
+                "---\ndescription: Old language guidance\napplyTo: '**/*'\n---\n"
+                "Old passive language guidance\n",
+            )
+        args = ("--agents", "codex,copilot", "--mode", "copy", "--skills",
+                ",".join(new_skills))
+        self.run_user(home, *args, install_sh=catalog / "install.sh")
+        root = Path(home)
+        installed = root / ".copilot" / "instructions"
+        for name in old_rules:
+            self.assertTrue((installed / f"{name}.instructions.md").is_file())
+            (sources / f"{name}.instructions.md").unlink()
+        edited = installed / "python.instructions.md"
+        edited.write_text("User-owned Python guidance\n")
+
+        self.run_user(home, *args, install_sh=catalog / "install.sh")
+
+        for name in old_rules[:-1]:
+            self.assertFalse((installed / f"{name}.instructions.md").exists())
+        self.assertEqual(edited.read_text(), "User-owned Python guidance\n")
+        block = (root / ".codex" / "AGENTS.md").read_text()
+        self.assertNotIn("Old passive language guidance", block)
+        self.assertIn("ee2-standards.instructions.md", block)
+        for name in new_skills:
+            for dest in (".agents", ".copilot"):
+                self.assertTrue((root / dest / "skills" / name / "SKILL.md").is_file())
+
     def test_refresh_after_catalog_change(self) -> None:
         home = self.make_home()
         cat = self.make_catalog_copy()

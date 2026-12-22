@@ -28,9 +28,9 @@ class TestAdapterPlacement(InstallerTestCase):
         self.run_installer(proj, "--agents", "all", "--mode", "copy", *self.DOM)
         root = Path(proj)
         markers = {
-            "ee2-standards": "NCEP",
+            "ee2-standards": "Operational checks",
             "hpc-libraries": "ESMF",
-            "ee2-review-gate": "FATAL ERROR:",
+            "ee2-review-gate": "Performance advice",
             "pre-commit": "pre-commit run --all-files",
             "github-actions": "pull_request_target",
             "rdhpcs-hpc": "HPSS",
@@ -84,12 +84,36 @@ class TestAdapterPlacement(InstallerTestCase):
                             f"copilot skills must be byte-identical: {name}")
 
 
+    def test_kiro_skill_and_steering_delivery(self) -> None:
+        proj = self.make_project(files={".kiro/steering/product.md": "User steering\n"})
+        self.run_installer(proj, "--agents", "kiro", "--mode", "copy",
+                           "--skills", "literature-search")
+        root = Path(proj)
+        skill = root / ".kiro" / "skills" / "literature-search" / "SKILL.md"
+        self.assertEqual(skill.read_bytes(),
+                         (CATALOG / "skills/literature-search/SKILL.md").read_bytes())
+        steering = root / ".kiro" / "steering"
+        base = (steering / "omd-base.md").read_text()
+        self.assertIn("inclusion: always", base)
+        self.assertNotIn("fileMatchPattern:", base)
+        make = (steering / "omd-makefile.md").read_text()
+        self.assertIn("inclusion: fileMatch", make)
+        self.assertIn("fileMatchPattern: '**/Makefile,**/makefile,**/*.mk,**/GNUmakefile'", make)
+        self.assertNotIn("applyTo:", make)
+        self.assertEqual(make.split("\n---\n", 1)[1],
+                         (CATALOG / ".github/instructions/makefile.instructions.md")
+                         .read_text().split("\n---\n", 1)[1])
+        self.run_installer(proj, "--agents", "kiro", "--uninstall")
+        self.assertFalse(skill.exists())
+        self.assertFalse((steering / "omd-base.md").exists())
+        self.assertEqual((steering / "product.md").read_text(), "User steering\n")
+
     def test_cursor_mdc_conversion(self) -> None:
         proj = self.make_project()
         self.run_installer(proj, "--agents", "cursor", "--mode", "copy",
                            *self.DOM)
         rules = Path(proj) / ".cursor" / "rules"
-        mdc = rules / "python.mdc"
+        mdc = rules / "rdhpcs-hpc.mdc"
         self.assertTrue(mdc.is_file())
         self.assertEqual(sorted(x.name for x in rules.glob("*.mdc")),
                          sorted(x.name[:-len(".instructions.md")] + ".mdc"
@@ -104,7 +128,7 @@ class TestAdapterPlacement(InstallerTestCase):
         self.assertNotIn("applyTo:", head)
         self.assertIn("alwaysApply: false", head)
         # body bytes pass through untouched relative to source body
-        src = (CATALOG / ".github" / "instructions" / "python.instructions.md").read_text()
+        src = (CATALOG / ".github" / "instructions" / "rdhpcs-hpc.instructions.md").read_text()
         srclines = src.splitlines()
         src_body = "\n".join(srclines[srclines.index("---", 1) + 1:])
         self.assertEqual(body.rstrip("\n"), src_body.rstrip("\n"))
@@ -140,8 +164,8 @@ class TestAdapterPlacement(InstallerTestCase):
         self.assertEqual(sorted(ag["agents"]), ["codex", "opencode"])
         leaves = self.catalog_leaf_count()
         skill_paths = self.paths_in(proj, "skill")
-        self.assertEqual(len(skill_paths), 3 * leaves,
-                         "one tree each under .agents/, .claude/, .github/skills")
+        self.assertEqual(len(skill_paths), 4 * leaves,
+                         "one tree each under .agents/, .claude/, .github/, and .kiro/")
 
 
 class TestParityAndCompat(InstallerTestCase):

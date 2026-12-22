@@ -22,11 +22,9 @@ Skills are markdown files (`SKILL.md`) with YAML frontmatter that teach an AI ag
 
 Agents can select a skill from a natural-language request. Client-specific menus and explicit invocation shortcuts vary by agent.
 
-> **Code review guidance.** OMD's language-aware review checklist for C, C++, Fortran, Python,
-> and Bash lives in [.github/instructions/code-review-generic.instructions.md](.github/instructions/code-review-generic.instructions.md),
-> and VS Code loads it automatically for matching files. To run a full structured review of a
-> pull request — pinned revisions, comment triage, CI false-confidence checks, and a draft
-> (pending) review — use the [pr-review](skills/code-review/pr-review/SKILL.md) skill.
+> **Code review guidance.** Use the [pr-review skill](skills/code-review/pr-review/SKILL.md)
+> for language and topic checklists, pinned PR revisions, and CI verification. It loads
+> the relevant checklists during review.
 
 ---
 
@@ -58,14 +56,20 @@ instructions for your agents:
 /path/to/omd-skills/install.sh --agents all --mode copy
 # or target one client:
 /path/to/omd-skills/install.sh --agents claude --domains hpc-skills
+# or install project skills and steering for Kiro:
+/path/to/omd-skills/install.sh --agents kiro --skills fortran-guidance,pr-review
 ```
 
-Install globally for every agent on the machine (user-level instructions and
-skills under `$HOME`; record at `~/.omd/`):
+For a small global setup, install only the skills you use across repositories.
+For example, install review and commit skills for Codex:
 
 ```bash
-/path/to/omd-skills/install.sh --scope user --agents all --mode copy
+/path/to/omd-skills/install.sh --scope user --agents codex --mode copy \
+  --skills-only --skills git-commit,pr-review
 ```
+
+Install language, build, and HPC skills in the projects that need them. See
+[installation patterns](docs/agent-install.md#keep-a-small-global-skill-set).
 
 Or install the same command as a CLI (it bundles the catalog; no clone needed):
 
@@ -130,7 +134,8 @@ refresh behavior.
 ### Performance and scientific Python
 
 Choose `nsight` to collect CPU or NVIDIA GPU profiles, `hpc-cpp-perf` to
-diagnose and optimize C++/Kokkos/MPI, `nsight-port-cpu-to-gpu` for an
+diagnose and optimize C++/Kokkos/MPI, `hpc-fortran-perf` for Fortran,
+OpenACC/OpenMP-target, and MPI-Fortran code, `nsight-port-cpu-to-gpu` for an
 application-level GPU port, or `dask` for Dask/Xarray performance. The
 [performance workflow guide](docs/using-skills.md#choose-a-performance-workflow)
 describes the inputs and tool requirements for each.
@@ -152,11 +157,14 @@ omd-skills/
 │   ├── SKILL.md
 │   └── scripts/skill_search.py
 ├── skills/
+│   ├── bash-guidance/SKILL.md
 │   ├── chiefport/SKILL.md
 │   ├── code-review/  # pr-review (1)
+│   ├── cpp-guidance/SKILL.md
 │   ├── dask/SKILL.md
 │   ├── doc-maintenance/SKILL.md
 │   ├── documentation-skills/  # diataxis-docs, doxygen-zensical, mermaid-diagrams, sphinx-to-zensical, zensical, zensical-ci-pages (6)
+│   ├── fortran-guidance/SKILL.md
 │   ├── git-commit/SKILL.md
 │   ├── git-flow-branch-creator/SKILL.md
 │   ├── github-actions-efficiency/SKILL.md
@@ -165,12 +173,16 @@ omd-skills/
 │   ├── github-issues/SKILL.md
 │   ├── github-release/SKILL.md
 │   ├── hpc-cpp-perf/SKILL.md
+│   ├── hpc-fortran-perf/SKILL.md
 │   ├── hpc-skills/  # pbs, rdhpcs-cloud, rdhpcs-gaea, rdhpcs-hera, rdhpcs-hercules, rdhpcs-mercury, rdhpcs-orion, rdhpcs-ppan, rdhpcs-ursa, slurm (10)
 │   ├── literature-search/SKILL.md
+│   ├── make-guidance/SKILL.md
 │   ├── nsight/SKILL.md
 │   ├── nsight-port-cpu-to-gpu/SKILL.md
 │   ├── omd-standards/  # cmake-hpc, ee2-standards (2)
-│   └── prompt-optimizer/SKILL.md
+│   ├── prompt-optimizer/SKILL.md
+│   ├── python-guidance/SKILL.md
+│   └── scientific-libraries/SKILL.md
 ├── CONTRIBUTING.md
 ├── LICENSE
 ├── NOTICE                     # third-party licensing and attribution inventory

@@ -36,6 +36,10 @@ class TestCLIFrontend(InstallerTestCase):
             # bundled templates/ in a build tree, repo root in a bare checkout
             self.assertTrue((root / "install.sh").is_file())
             self.assertTrue((root / "skills").is_dir())
+            # Regression: from a checkout the live repo catalog must win over
+            # any stale templates/ snapshot a previous wheel build left
+            # behind, or CLI installs diverge from install.sh in a clone.
+            self.assertEqual(root.resolve(), REPO.resolve())
         finally:
             sys.path.remove(str(SRC))
 

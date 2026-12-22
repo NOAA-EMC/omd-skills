@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 # Data functions only; sourced by install.sh.
 
-ADAPTER_IDS="claude codex opencode gemini cursor copilot"
+ADAPTER_IDS="claude codex opencode gemini cursor copilot kiro"
 
 adapter_valid() {
   local id a
@@ -21,6 +21,7 @@ adapter_skills_dir_project() {
     claude)                    printf '.claude/skills' ;;
     codex|opencode|gemini|cursor) printf '.agents/skills' ;;
     copilot)                   printf '.github/skills' ;;
+    kiro)                      printf '.kiro/skills' ;;
     *) return 1 ;;
   esac
 }
@@ -33,6 +34,7 @@ adapter_instruction_project() {
     gemini)          printf 'block|GEMINI.md' ;;
     cursor)          printf 'files|.cursor/rules|mdc' ;;
     copilot)         printf 'files|.github/instructions|verbatim' ;;
+    kiro)            printf 'files|.kiro/steering|kiro' ;;
     *)               printf 'none|' ;;
   esac
 }
@@ -47,6 +49,7 @@ adapter_fingerprints_project() {
     gemini)   printf 'GEMINI.md .gemini' ;;
     cursor)   printf '.cursor' ;;
     copilot)  printf '.github/copilot-instructions.md .github/instructions .github/skills' ;;
+    kiro)     printf '.kiro' ;;
     *)        printf '' ;;
   esac
 }
@@ -72,6 +75,7 @@ adapter_skills_dir_user() {
     claude)                      printf '.claude/skills' ;;
     codex|opencode|gemini|cursor) printf '.agents/skills' ;;
     copilot)                     printf '.copilot/skills' ;;
+    kiro)                        printf '.kiro/skills' ;;
     *) return 1 ;;
   esac
 }
@@ -83,6 +87,7 @@ adapter_instruction_user() {
     opencode) printf 'block|.config/opencode/AGENTS.md' ;;
     gemini)   printf 'block|.gemini/GEMINI.md' ;;
     copilot)  printf 'files|.copilot/instructions|verbatim' ;;
+    kiro)     printf 'files|.kiro/steering|kiro' ;;
     *)        printf 'none|' ;;
   esac
 }
@@ -95,6 +100,7 @@ adapter_fingerprints_user() {
     gemini)   printf '.gemini' ;;
     cursor)   printf '.cursor' ;;
     copilot)  printf '.copilot' ;;
+    kiro)     printf '.kiro' ;;
     *)        printf '' ;;
   esac
 }
