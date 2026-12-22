@@ -135,6 +135,13 @@ Always register:
 
 Set `PROCESSORS <N>` so CTest accounts for MPI ranks. Use `ALLOW_MPI_OVERSUBSCRIBE=ON` only on a dedicated CI runner where Open MPI oversubscription is intentional. On clusters, use launcher and rank settings that fit the allocation.
 
+The template sets the Open MPI 4 and Open MPI 5/PRRTE oversubscription controls
+when that option is enabled. For ASan builds it also disables Open MPI's memory
+patcher for the MPI test processes, avoiding the documented
+[MPI initialization conflict](https://github.com/open-mpi/ompi/issues/13069).
+This is a diagnostic setting; do not carry it into performance runs without
+checking the target MPI configuration.
+
 ### Rule 2: Collective Exit Reduction and Safe Collectives
 
 1. **Never use `ASSERT_*` (early `return`) before an `MPI_Barrier` or collective call** unless *all* ranks are guaranteed to take the exact same return branch; otherwise surviving ranks deadlock waiting on the collective. Use `EXPECT_*` locally and synchronize failure status across `MPI_COMM_WORLD`.

@@ -9,8 +9,8 @@ templates against both passing baselines and injected defects:
 1. Relative resource link check (`references/*`, `templates/*`, `scripts/*`).
 2. `CMakePresets.json` + `TestingAndMPI.cmake` build across C++, Fortran, and
    MPI (`np=1, 3, 4` on a 2-vCPU runner), plus `ScopedMpiScratchDir` cleanup.
-3. Negative MPI Rank-2 failure canary (`MPI_Allreduce` non-zero exit propagation)
-   and negative library-level `AddressSanitizer` heap-OOB canary.
+3. Negative MPI Rank-2 failure canary (`MPI_Allreduce` non-zero exit propagation),
+   MPI ASan heap-OOB canary, and library-level ASan heap-OOB canary.
 4. Negative Fortran uninitialized `real(c_double)` signaling-NaN `SIGFPE` canary.
 5. Sanitized `pybind11` + `Hypothesis` differential oracle positive pass and
    negative `1e-10` trace-scale dead-zero-kernel canary.
@@ -225,6 +225,7 @@ TEST(CanarySerialSuite, FortranRuntimeTrapCanary) {
         r"""#include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <vector>
 #include <gtest/gtest.h>
 #include <mpi.h>
 
@@ -235,6 +236,12 @@ TEST(CanaryMpiSuite, ScratchIsolationAndRankFailurePropagation) {
   int size = 1;
   MPI_Comm_rank(MPI_COMM_WORLD, &rank);
   MPI_Comm_size(MPI_COMM_WORLD, &size);
+
+  if (std::getenv("CANARY_TRIGGER_MPI_OOB") != nullptr && rank == 0) {
+    std::vector<int> values = {1, 2};
+    volatile int invalid = values[values.size()];
+    (void)invalid;
+  }
 
   std::filesystem::path dir_path;
   {
@@ -287,7 +294,7 @@ add_mpi_gtest(
     print("  PASS: CMakePresets + serial/MPI (np=1,3,4) positive run")
 
     print(
-        "[3/4] Running negative MPI Rank-2, library ASan, and Fortran sNaN canaries..."
+        "[3/4] Running negative MPI Rank-2, MPI/library ASan, and Fortran sNaN canaries..."
     )
     rank2_fail = run_cmd(
         ["ctest", "--preset", "mpi-parallel", "-R", "np3"],
@@ -297,6 +304,15 @@ add_mpi_gtest(
     )
     rank2_output = rank2_fail.stdout + rank2_fail.stderr
     assert "MPI Rank 2 FAILURE" in rank2_output, rank2_output
+
+    mpi_oob = run_cmd(
+        ["ctest", "--preset", "mpi-parallel", "-R", "np1"],
+        cwd=proj,
+        env={"CANARY_TRIGGER_MPI_OOB": "1"},
+        expect_success=False,
+    )
+    mpi_oob_output = mpi_oob.stdout + mpi_oob.stderr
+    assert "AddressSanitizer: heap-buffer-overflow" in mpi_oob_output, mpi_oob_output
 
     oob_fail = run_cmd(
         ["ctest", "--preset", "unit-fast", "-R", "CppLibraryCleanAndOobCanary"],
@@ -320,7 +336,7 @@ add_mpi_gtest(
     )
     asan_fpe = "AddressSanitizer: FPE" in combined_fpe and "f_traced_sum" in combined_fpe
     assert native_fpe or asan_fpe, combined_fpe
-    print("  PASS: all three negative compiled canaries failed CTest as required")
+    print("  PASS: all four negative compiled canaries failed CTest as required")
 
     run_cmd(["cmake", "--preset", "coverage"], cwd=proj)
     run_cmd(["cmake", "--build", "--preset", "coverage"], cwd=proj)

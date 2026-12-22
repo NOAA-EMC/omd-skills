@@ -25,9 +25,14 @@ on a cross-language port — Stage A/B handle the target language.
 
 1. Read task and source.
 2. Structural change only (no accelerator directives / CUDA / Kokkos).
-3. Run the configured `build_correctness` then `run_correctness`
+3. Keep Doxygen blocks true: update `\param` lists for changed
+   signatures and give every newly extracted routine a complete block
+   (`\brief`, every `\param`, `\return` when applicable). Never delete
+   an upstream block. See the
+   [documentation gate](../../references/verification-guide.md#documentation-gate-doxygen).
+4. Run the configured `build_correctness` then `run_correctness`
    (from `config.json`) — both must pass.
-4. Git commit; update plan if `new_functions` created.
+5. Git commit; update plan if `new_functions` created.
    After the last task in this round's `refactor_tasks[]`,
    set `refactor_complete: true`.
 

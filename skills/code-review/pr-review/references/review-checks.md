@@ -1,10 +1,16 @@
 # Review Checks and Finding Categories
 
 This is the checklist applied in stage 3, and the source of the `category` values
-used by `references/comment-format.md`. The per-language detail lives in
-[.github/instructions/code-review-generic.instructions.md](../../../../.github/instructions/code-review-generic.instructions.md)
-(installed as an editor rule); this file is what a reviewer applies to a whole
-pull request, in order.
+used by `comment-format.md`. Use this checklist for each changed group. Open only the additional guides whose triggers match that group.
+
+| Changed area | Read |
+|---|---|
+| C or C++ ownership, memory, interfaces, or tests | [C and C++](review-c-cpp.md) |
+| Fortran interfaces, numerics, MPI, or accelerator code | [Fortran](review-fortran.md) |
+| Python APIs, numerical and data workflows, or tests | [Python](review-python.md) |
+| Shell commands, job scripts, or failure handling | [Shell](review-shell.md) |
+| Input trust, permissions, secrets, or external commands | [Security](review-security.md) |
+| Test coverage, API behavior, design, or performance evidence | [Quality and verification](review-quality.md) |
 
 ## Order of work
 
@@ -39,7 +45,7 @@ pull request, in order.
 | `Docs` | whether claims still match behaviour | README option list missing the new flag, stale default |
 | `Style` | readability and convention only | naming, nesting depth, dead code |
 
-`Data loss` and `Breaking changes` from the passive instructions are covered by
+Data loss and breaking changes are covered by
 `Correctness` plus `API break`; do not invent a fifth severity level.
 
 ## Domain gates worth loading inside this catalog
@@ -55,26 +61,6 @@ from memory:
 - NCO EE2 production standards (paths, restart behaviour, background jobs,
   naming): `skills/omd-standards/ee2-standards/`;
 - PR or issue text and templates: `skills/github-issues/`, `skills/github-release/`.
-
-## Numeric and parallel review rules that catch most defects
-
-- **Guard the denominators.** Any division by a computed value, including inside
-  a diagnostic, needs an explicit zero or near-zero test and a documented result.
-- **No exact float equality**, and no float equality hidden inside a `where` or a
-  mask.
-- **Collectives are control flow.** A collective inside a conditional must have a
-  condition that is identical on every rank of the communicator; otherwise
-  document and test the sub-communicator.
-- **Non-blocking pairs must complete.** Every `MPI_Isend`/`MPI_Irecv` has a
-  matching wait, on all exits including the error path.
-- **Never gather a full field to rank 0** for processing or output; a rank-0
-  aggregation of a distributed state in a PR is a design finding, not a style one.
-- **Reduce order is part of the result.** Any change that alters the order or the
-  algorithm of a reduction must be justified by a reproducibility test, not only
-  by a performance number.
-- **I/O is checked or it did not happen.** NetCDF/PIO calls return status; a call
-  whose status is discarded is `Silent failure`.
-- **Random state is seeded, recorded, and reproducible** across rank counts.
 
 ## What not to raise
 

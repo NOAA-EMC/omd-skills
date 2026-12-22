@@ -72,8 +72,7 @@ The repository includes [.pre-commit-config.yaml](.pre-commit-config.yaml) for w
 
 VS Code Copilot instruction files live in [.github/instructions/](.github/instructions/) and are picked up automatically for matching files:
 
-- [code-review-generic.instructions.md](.github/instructions/code-review-generic.instructions.md) — language-aware review checks for C, C++, Fortran, Python, and Bash, plus testing expectations. Its `applyTo` globs limit it to those file types so it does not load on unrelated requests. These are the passive checks a VS Code request sees; to conduct a full review of a
-  pull request as a workflow, see the [`pr-review` skill](skills/code-review/pr-review/SKILL.md).
+- Use the [pr-review skill](skills/code-review/pr-review/SKILL.md) for code reviews. Its language and topic checklists load on demand.
 - [makefile.instructions.md](.github/instructions/makefile.instructions.md) — GNU Make conventions for the root `Makefile` and any skill makefiles.
 - [cmake.instructions.md](.github/instructions/cmake.instructions.md) — CMake/ecbuild/CTest rules for `CMakeLists.txt` and `.cmake` files, including the rule that a test may never be gated on `if( EXISTS ... )` without a visible skip.
 

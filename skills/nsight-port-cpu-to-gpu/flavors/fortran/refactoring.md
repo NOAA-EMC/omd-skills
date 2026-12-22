@@ -71,6 +71,11 @@ tangled with code that cannot run on a GPU:
 - Use standard Fortran (no GPU directives)
 - Update all callers when changing function signatures
 - Update `USE` / `INCLUDE` statements for moved code
+- Keep Doxygen blocks accurate: update `\param` entries for changed
+  signatures, add a complete block (`\brief`, every `\param`,
+  `\return` if applicable) to each extracted routine, and never delete
+  an upstream block. See the
+  [documentation gate](../../references/verification-guide.md#documentation-gate-doxygen)
 
 **DO NOT:**
 - Add any GPU directives or framework code

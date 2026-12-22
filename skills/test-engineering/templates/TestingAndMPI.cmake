@@ -179,8 +179,18 @@ function(add_mpi_gtest)
     "UBSAN_OPTIONS=halt_on_error=1:print_stacktrace=1"
     "ASAN_OPTIONS=detect_leaks=0:halt_on_error=1:abort_on_error=1"
   )
+  if(ENABLE_SANITIZERS)
+    # Open MPI's memory patcher can conflict with ASan during MPI_Init.
+    # Scope this workaround to diagnostic tests, not performance runs.
+    # https://github.com/open-mpi/ompi/issues/13069
+    list(APPEND _mpi_env "OMPI_MCA_memory=^patcher")
+  endif()
   if(ALLOW_MPI_OVERSUBSCRIBE)
-    list(APPEND _mpi_env "OMPI_MCA_rmaps_base_oversubscribe=1")
+    # Open MPI 4 uses OMPI's MCA parameter; Open MPI 5 uses PRRTE's.
+    list(APPEND _mpi_env
+      "OMPI_MCA_rmaps_base_oversubscribe=1"
+      "PRTE_MCA_rmaps_default_mapping_policy=:oversubscribe"
+    )
   endif()
   if(ALLOW_MPI_AS_ROOT)
     list(APPEND _mpi_env
