@@ -30,10 +30,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install 'zensical==0.1.4'
       - run: zensical build --strict
+      - name: Map the Pages base path for offline link checking
+        run: |
+          mkdir -p "$RUNNER_TEMP/omd-site-root"
+          ln -s "$GITHUB_WORKSPACE/site" "$RUNNER_TEMP/omd-site-root/omd-skills"
       - name: Check internal links
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --offline --root-dir "${{ github.workspace }}/site" 'site/**/*.html'
+          args: --offline --root-dir "${{ runner.temp }}/omd-site-root" 'site/**/*.html'
           fail: true
       - name: Upload review artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
