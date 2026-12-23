@@ -11,7 +11,7 @@ from tests.installer_fixtures import InstallerTestCase
 
 class InstallerHardeningTests(InstallerTestCase):
     def set_legacy_skill_hash(self, project, target):
-        lock = self.ompd(project) / self.LOCK_NAME
+        lock = self.omd(project) / self.LOCK_NAME
         records = [json.loads(line) for line in lock.read_text().splitlines()]
         record = next(row for row in records if row['type'] == 'skill')
         rows = []
@@ -209,7 +209,7 @@ class InstallerHardeningTests(InstallerTestCase):
                 target = Path(project) / '.agents/skills/slurm'
                 self.set_legacy_skill_hash(project, target)
                 if change == 'missing-stage':
-                    shutil.rmtree(self.ompd(project) / (self.LOCK_NAME + '.d') / 'skills/slurm')
+                    shutil.rmtree(self.omd(project) / (self.LOCK_NAME + '.d') / 'skills/slurm')
                 else:
                     (target / 'integrity-script').chmod(0o644)
                 self.run_installer(project, *args, install_sh=cat / 'install.sh', check_rc=3)

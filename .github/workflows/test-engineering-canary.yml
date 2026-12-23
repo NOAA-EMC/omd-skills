@@ -1,0 +1,78 @@
+# Runtime compilation and positive/negative mutation canary for the
+# test-engineering skill's bundled CMake, MPI/GTest, Fortran, and pybind11
+# templates.
+#
+# Static frontmatter/profile checks (`validate_skills.py`, `agentskills`,
+# `skillevaluator`) live in `validate-skills.yml`, and static linters
+# (`ruff`, `shellcheck`, `markdownlint-cli`, `actionlint`) live in `lint.yml`.
+# This workflow runs ONLY when `test-engineering` files or its canary change.
+
+name: Test-engineering template canary
+
+on:
+  pull_request:
+    paths:
+      - 'skills/test-engineering/**'
+      - 'tools/verify_test_engineering_templates.py'
+      - '.github/workflows/test-engineering-canary.yml'
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'skills/test-engineering/**'
+      - 'tools/verify_test_engineering_templates.py'
+      - '.github/workflows/test-engineering-canary.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  PYTHONUNBUFFERED: '1'
+  PIP_DISABLE_PIP_VERSION_CHECK: '1'
+
+jobs:
+  template-canary:
+    name: C++/MPI/ASan, Fortran sNaN, and pybind11/Hypothesis canary
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install C++, MPI, and Fortran toolchains
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            gfortran \
+            openmpi-bin \
+            libopenmpi-dev \
+            libgtest-dev
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install scientific test packages
+        run: python3 -m pip install pytest==9.1.1 hypothesis numpy pybind11
+
+      - name: Run positive and negative template canaries
+        env:
+          OMP_NUM_THREADS: '1'
+          CTEST_PARALLEL_LEVEL: '2'
+        run: python3 tools/verify_test_engineering_templates.py

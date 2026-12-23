@@ -36,6 +36,10 @@ class TestCLIFrontend(InstallerTestCase):
             # bundled templates/ in a build tree, repo root in a bare checkout
             self.assertTrue((root / "install.sh").is_file())
             self.assertTrue((root / "skills").is_dir())
+            # Regression: from a checkout the live repo catalog must win over
+            # any stale templates/ snapshot a previous wheel build left
+            # behind, or CLI installs diverge from install.sh in a clone.
+            self.assertEqual(root.resolve(), REPO.resolve())
         finally:
             sys.path.remove(str(SRC))
 
@@ -62,7 +66,7 @@ class TestCLIFrontend(InstallerTestCase):
                      "--domains", "omd-standards", "--no-interactive",
                      cwd=proj)
         self.assertEqual(p.returncode, 0)
-        lock = Path(proj) / ".ompd" / "omd-skills.lock"
+        lock = Path(proj) / ".omd" / "omd-skills.lock"
         self.assertTrue(lock.is_file())
         # same destination tree as running install.sh directly for this scope
         proj2 = self.make_project()

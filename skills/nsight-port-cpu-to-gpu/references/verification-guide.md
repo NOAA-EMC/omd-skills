@@ -247,6 +247,71 @@ Step 5: Standalone Test (sanitized)
 - Step 5 catches **GPU memory errors** that don't cause
   visible test failures but indicate correctness problems.
 
+## Documentation Gate (Doxygen)
+
+**When:** before the integrate phase records a function as translated, and
+again in the round's final review. Documentation is a review gate, not a
+substitute for the numerical gates.
+
+**Required for every routine the port adds or changes:**
+
+| Artifact | Required |
+|----------|----------|
+| Translated CPU body / reference copy | Original block preserved; language markup adapted only when Stage A changes language |
+| GPU routine or dispatcher | Complete block: `\brief`, every `\param`, `\return` when applicable |
+| Extracted kernel or compute entry point | Complete block; state the work partitioning |
+| Device utility (`*_device`, Kokkos functor, `__device__`) | Complete block; state device-residency requirements |
+| Refactored routine (Phase 2) | Existing block still accurate after signature/body changes; new routine gets one |
+
+**Rules:**
+
+1. Never delete, blank, or reword upstream Doxygen blocks on documented
+   CPU routines. Add missing fields in the project's existing style.
+2. Comment every dummy argument, including array extents, strides,
+   leading dimensions, and device pointers. An undocumented argument
+   fails the gate.
+3. Record GPU-only semantics inside the block rather than as stray
+   comments: device residency, assumed shape/stride/contiguity,
+   thread/team/block ownership, and whether a routine may be called from
+   device code.
+4. Match the project's Doxygen dialect. CCPP physics modules and other
+   `!>`-style Fortran use `\brief`, `\param[in]`, `\param[out]`,
+   `\param[inout]`, and `\return`; C/C++ uses `/** ... */` with `@brief`
+   and `@param`.
+5. A routine with no Doxygen block in the original is not exempt: write
+   one from the code you just verified, not from the accelerator
+   directives.
+
+**Fortran example (CCPP style):**
+
+```fortran
+!>\brief Advance one NoahMP glacier timestep on the host or device.
+!!\param[in]    im      Number of grid points in the column
+!!\param[in]    ivegtyp Land-cover classification per column
+!!\param[inout] smc     Soil moisture, device-resident when USE_KOKKOS=1
+!!\param[out]   sice    Ice fraction, same shape as smc
+!! Assumed shape: (im), contiguous; no halo in either dimension.
+subroutine glacier_step(im, ivegtyp, smc, sice)
+```
+
+**C++ example:**
+
+```cpp
+/**
+ * @brief Advance one column step on the default execution space.
+ * @param[in]    n     Number of columns
+ * @param[in]    type  Land-cover classification, device-resident
+ * @param[inout] temp  Temperature view, LayoutLeft, no halo
+ * @return        0 on success, nonzero on invalid input
+ */
+int glacier_step(int n, Kokkos::View<const int*> type,
+                 Kokkos::View<double*> temp);
+```
+
+**Review check before commit:** `git diff` shows a block for every new
+routine, no block was removed, and every changed signature has matching
+`\param` entries.
+
 ## Standalone Test Harness
 
 ### Test `main` must be in the original language

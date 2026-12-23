@@ -1312,9 +1312,10 @@ cp .nsight-ai-port/progress.json .nsight-ai-port/history/$TS/progress.json
 **What resets for new work (add-problem / start-over):** the *active*
 pointers — `current_problem`, `current_round`,
 `plan_complete` / `refactor_complete` / `device_utils_complete`, and
-`functions[]` (the active problem's per-function progress). Resetting
-these is what prevents a stale `current_*` from confusing the agent on
-the next run. `status` returns to `"in_progress"`.
+`functions[]` (the active problem's per-function progress). After archiving,
+reset `session_artifact_dir` and `acceptance_results` for the new run. Keep the
+prior `.omd/sessions/` folder and allocate a new one before selecting kernels.
+Set `status` to `"in_progress"` for the new run.
 
 Binary artifacts under `history/` are gitignored (see the gitignore
 template); commit the text snapshots if you want them tracked.

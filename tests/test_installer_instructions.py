@@ -34,3 +34,31 @@ class InstructionSelectionTests(InstallerTestCase):
         entries = self.lock_entries(project)
         block = next(e for e in entries if e['path'] == 'AGENTS.md')
         self.assertEqual(block['agents'], ['opencode'])
+
+    def test_skills_only_and_instruction_flags_conflict(self):
+        project = self.make_project()
+        for flag in ('--instructions', '--no-instructions'):
+            with self.subTest(flag=flag):
+                result = self.run_installer(
+                    project, '--agents', 'codex', '--skills-only', flag, check_rc=2
+                )
+                self.assertIn('cannot be combined', result.stderr)
+
+    def test_user_scope_selective_instruction_lifecycle(self):
+        home = self.make_project()
+        env = {'HOME': str(home)}
+        # Use the user-scope fixture to exercise global adapter destinations.
+        import subprocess
+        from tests.installer_fixtures import INSTALL_SH
+        import os
+
+        run_env = os.environ.copy()
+        run_env.update(env)
+        run_env.pop('CODEX_HOME', None)
+        base = ['bash', str(INSTALL_SH), '--scope', 'user', '--agents', 'codex',
+                '--skills', 'slurm', '--no-interactive']
+        target = Path(home) / '.codex' / 'AGENTS.md'
+        for extra, expected in (([], False), (['--instructions'], True),
+                                ([], True), (['--no-instructions'], False)):
+            subprocess.run(base + extra, env=run_env, check=True, capture_output=True)
+            self.assertEqual(target.exists(), expected)

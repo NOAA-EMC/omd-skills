@@ -3,19 +3,16 @@ name: Tests
 on:
   pull_request:
     paths:
-      - 'src/**'
-      - 'skills/**'
-      - 'docs/**'
-      - 'install.sh'
-      - 'pyproject.toml'
-      - 'hatch_build.py'
       - 'Makefile'
       - '.github/workflows/**'
       - '.pre-commit-config.yaml'
       - '.markdownlint.json'
       - 'CONTRIBUTING.md'
       - 'README.md'
-      - 'docs/getting_started.md'
+      - 'docs/**'
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
       - 'skill-search/**'
       - 'tests/**'
       - 'tools/**'
@@ -27,19 +24,16 @@ on:
       - main
       - develop
     paths:
-      - 'src/**'
-      - 'skills/**'
-      - 'docs/**'
-      - 'install.sh'
-      - 'pyproject.toml'
-      - 'hatch_build.py'
       - 'Makefile'
       - '.github/workflows/**'
       - '.pre-commit-config.yaml'
       - '.markdownlint.json'
       - 'CONTRIBUTING.md'
       - 'README.md'
-      - 'docs/getting_started.md'
+      - 'docs/**'
+      - 'src/**'
+      - 'pyproject.toml'
+      - 'hatch_build.py'
       - 'skill-search/**'
       - 'tests/**'
       - 'tools/**'
@@ -83,12 +77,15 @@ jobs:
           python-version: ${{ matrix.python-version }}
 
       - name: Install test dependencies
-        run: python3 -m pip install pytest pyyaml defusedxml
+        run: python3 -m pip install defusedxml pyyaml==6.0.2
 
       - name: Run the test suite
-        run: python3 -m pytest -q
+        if: matrix.python-version != '3.12'
+        run: make test
 
-      - name: Run the trace-based coverage summary
+      # test-cov executes the same suites; running make test first would run
+      # every test twice on 3.12 and can exhaust the job timeout.
+      - name: Run the test suite with trace-based coverage
         if: matrix.python-version == '3.12'
         run: make test-cov
 
