@@ -3,12 +3,17 @@
 OMD Skills is a collection of reusable Agent Skills for ocean and atmosphere modeling and broader scientific workflows.
 There is nothing to compile at the repository root.
 
-## Clone The Repo
+## Install the CLI
+
+With Python and `pipx` available, install the CLI and its bundled catalog:
 
 ```bash
-git clone https://github.com/NOAA-EMC/omd-skills.git
-cd omd-skills
+pipx install git+https://github.com/NOAA-EMC/omd-skills.git
 ```
+
+Installation downloads the package; subsequent use of the installed CLI is
+offline. See the [installer reference](agent-install.md) for alternatives and
+runtime requirements.
 
 ## Use The Skills Catalog
 
@@ -17,23 +22,26 @@ Most agent clients expect each skill to be a direct child of a configured skills
 
 ### Option 1: Install Into Your Project (recommended)
 
-Run `install.sh` from the project you want to equip. It flattens skills into
+Run `omd-skills` from the project you want to equip. It flattens skills into
 the location each agent reads, adapts the `.github/instructions/` files, and
 keeps a record in `.omd/omd-skills.lock` so re-runs, updates, and uninstalls stay
 safe:
 
 ```bash
-/path/to/omd-skills/install.sh --agents all --mode copy
-/path/to/omd-skills/install.sh --list          # preview the catalog
-/path/to/omd-skills/install.sh --uninstall     # remove what was installed
+omd-skills --agents all --mode copy
+omd-skills --list          # preview the catalog
+omd-skills --uninstall     # remove what was installed
 ```
+
+Alternatively, clone the repository and invoke its installer from the target
+project using `/path/to/omd-skills/install.sh` in place of `omd-skills`.
 
 See [agent-install.md](agent-install.md) for per-agent paths, modes, and how
 refresh/uninstall handle local edits.
 
 ### Option 2: Flatten Skills Manually
 
-For a single directory without an install record, the `unpack.sh` helper
+From a repository clone, for a single directory without an install record, the `unpack.sh` helper
 copies or symlinks skills into your agent's skills directory.
 
 ```bash
@@ -85,5 +93,5 @@ A selective install that omits both flags preserves any existing managed
 instructions. For example:
 
 ```bash
-./install.sh --agents codex --skills slurm --instructions --no-interactive
+omd-skills --agents codex --skills slurm --instructions --no-interactive
 ```

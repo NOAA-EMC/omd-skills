@@ -30,8 +30,8 @@ Agents can select a skill from a natural-language request. Client-specific menus
 
 ## Quick Start
 
-There's nothing to compile: clone the repo, then install the skills into the
-projects your agent works in. The repository groups skills by domain
+Install the packaged CLI, then use it in the projects your agent works in.
+The repository groups skills by domain
 (`skills/<domain>/<skill>/`), while agent clients generally expect each skill
 to be a direct child of a configured skills directory; `install.sh` flattens
 that layout, also adapts the `.github/instructions/` files to each agent, and
@@ -39,51 +39,51 @@ records what it placed so it can update or remove it later. LangChain Deep
 Agents receive a catalog path in code instead of discovering a user-level
 directory automatically.
 
-```bash
-git clone https://github.com/NOAA-EMC/omd-skills.git
-cd omd-skills
-```
-
 > Parts of this catalog are upstream-derived works shipped under Apache-2.0; see
 > [NOTICE](NOTICE) for the provenance of the retained subtrees.
 
-### Method 1 — Install into a project (`install.sh`)
+### Method 1 — Install into a project (`omd-skills`)
+
+Install the CLI with Python and `pipx`. This downloads the package and its
+catalog; using the installed command afterward does not require network access.
+
+```bash
+pipx install git+https://github.com/NOAA-EMC/omd-skills.git
+```
 
 From inside any project (or with `--project`), place the skills and
 instructions for your agents:
 
 ```bash
-/path/to/omd-skills/install.sh --agents all --mode copy
+omd-skills --agents all --mode copy
 # or target one client:
-/path/to/omd-skills/install.sh --agents claude --domains hpc-skills
+omd-skills --agents claude --domains hpc-skills
 # or install project skills and steering for Kiro:
-/path/to/omd-skills/install.sh --agents kiro --skills fortran-guidance,pr-review
+omd-skills --agents kiro --skills fortran-guidance,pr-review --instructions
 ```
 
 For a small global setup, install only the skills you use across repositories.
 For example, install review and commit skills for Codex:
 
 ```bash
-/path/to/omd-skills/install.sh --scope user --agents codex --mode copy \
+omd-skills --scope user --agents codex --mode copy \
   --skills-only --skills git-commit,pr-review
 ```
 
 Install language, build, and HPC skills in the projects that need them. See
 [installation patterns](docs/agent-install.md#keep-a-small-global-skill-set).
 
-Or install the same command as a CLI (it bundles the catalog; no clone needed):
+As an alternative, clone the repository and run its installer directly. From
+the project you want to equip, use the path to that clone:
 
 ```bash
-pipx install git+https://github.com/NOAA-EMC/omd-skills.git
-# or one-off without installing:
-uvx --from git+https://github.com/NOAA-EMC/omd-skills.git omd-skills --list
-# then, from inside your project:
-omd-skills --agents all --mode copy
+git clone https://github.com/NOAA-EMC/omd-skills.git /path/to/omd-skills
+/path/to/omd-skills/install.sh --agents all --mode copy
 ```
 
 Interactive runs detect which agents a project uses and ask before placing
 anything; `--agents`, `--domains`, and `--no-interactive` cover scripting.
-`install.sh --list` previews the catalog. Installs are recorded in the
+`omd-skills --list` previews the catalog. Installs are recorded in the
 project's `.omd/omd-skills.lock`, so a later re-run refreshes only changed
 material, protects files you edited locally, and `--uninstall` removes (or
 partially removes) exactly what was installed. See
@@ -93,7 +93,7 @@ partially removes) exactly what was installed. See
 ### Method 2 — Flatten manually for one directory (`unpack.sh`)
 
 For a quick manual placement without an install record, `unpack.sh` remains
-the advanced path: choose the skills directory documented by your client and
+the advanced path: from a repository clone, choose the skills directory documented by your client and
 flatten every skill into it:
 
 ```bash

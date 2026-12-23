@@ -1,16 +1,15 @@
 # Agent Install Reference
 
-`install.sh` places this catalog's skills **and** instruction files into a
+`omd-skills` places this catalog's skills and, when selected, instruction files into a
 project so local AI agents read them from the paths they already watch, and
 records what it placed so a later run can refresh, protect your edits, or
 remove it cleanly.
 
-Run it from anywhere; it finds the catalog next to itself, so a single clone
-can serve every project on the machine. No network access is used or needed
-(the catalog travels with the tool once installed).
+Run it from the target project or specify `--project`. The catalog travels with
+the package, so the installed command needs no network access.
 
-Without a clone, install the packaged CLI (self-contained wheel bundling the
-same `install.sh` engine and catalog):
+Install the packaged CLI (a self-contained wheel bundling the installer and
+catalog):
 
 ```bash
 pipx install git+https://github.com/NOAA-EMC/omd-skills.git
@@ -27,17 +26,22 @@ catalog means re-installing the package (`pipx upgrade omd-skills`), unlike
 the clone workflow where `git pull` suffices — prefer a clone for active
 development of the skills themselves.
 
+Alternatively, use `/path/to/omd-skills/install.sh` from a repository clone in
+place of `omd-skills`. The clone can serve multiple projects without a package
+installation and without network access after cloning.
+
 ## Requirements
 
 - Bash 3.2 or newer (macOS default and AFT RHEL bash are both fine).
 - Standard POSIX tools: `find`, `sed`, `awk`, `cp`, `ln`, `shasum` **or**
   `sha256sum`.
-- Nothing else — no Python, no package installs, no agent CLI required.
+- The packaged CLI also needs Python 3.8 or newer and a package installer. The
+  clone's `install.sh` does not need Python for install, list, or uninstall.
 
 ## Usage
 
 ```bash
-/path/to/omd-skills/install.sh [operations and flags]
+omd-skills [operations and flags]
 ```
 
 | Flag | Meaning |
@@ -200,8 +204,8 @@ Re-run the same command any time (e.g. after `git pull` in the clone):
 ## Uninstall
 
 ```bash
-install.sh --agents codex --uninstall        # just Codex's claim
-install.sh --agents all --uninstall          # everything
+omd-skills --agents codex --uninstall        # just Codex's claim
+omd-skills --agents all --uninstall          # everything
 ```
 
 - `copy` mode deletes skill directories only when the directory still matches
