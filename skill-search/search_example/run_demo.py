@@ -37,9 +37,11 @@ if str(SKILL_SEARCH_PACKAGE) not in sys.path:
 
 from skill_search import load_skill_body  # noqa: E402
 DEFAULT_TASKS = (
-    "search scientific literature and organize bibliography citations",
-    "draft a Slurm script for a four-GPU job",
-    "validate Croissant metadata for an ML dataset",
+    "check NCO EE2 J-job and ex-script compliance",
+    "draft an RDHPCS Ursa H100 Slurm job",
+    "prevent silent CMake ecbuild test skips when fixtures are missing",
+    "archive model output to HPSS with hsi",
+    "port Fortran to Kokkos using nsys GPU profiling",
 )
 
 
@@ -173,7 +175,7 @@ def invoke_skill_search(
 
         from skill_search import search_payload, load_all_payload
         payload = search_payload(
-            "validate Croissant metadata for an ML dataset",
+            "check NCO EE2 J-job and ex-script compliance",
             central_root="/path/to/skills",
         )
 

@@ -29,7 +29,7 @@ With a user-provided skills path and a custom result limit:
 
 ```bash
 python scripts/skill_search.py \
-  --query "validate Croissant metadata for an ML dataset" \
+  --query "check NCO EE2 J-job and ex-script compliance" \
   --top-k 3 \
   --my-skills-path /path/to/my/skills
 ```

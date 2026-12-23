@@ -27,6 +27,8 @@
 #   --domains LIST       comma list of domain dirs to limit skills (same
 #                        vocabulary as unpack.sh); default: everything.
 #   --skills LIST        comma list of individual skill names.
+#   --instructions       install global instructions even with --skills.
+#   --no-instructions    remove managed global instructions for selected agents.
 #   --skills-only        leave instruction files and managed blocks alone.
 #   --no-interactive     never prompt; --agents is then mandatory.
 #   --uninstall          synonym for the uninstall command.
@@ -71,7 +73,7 @@ SUPPORTED_MSG="(supported: $(printf '%s' "$ADAPTER_IDS" | sed 's/ /, /g'))"
 # ---------------------------------------------------------------------------
 OP="install"; MODE="symlink"; PROJECT="$PWD"; SCOPE=project; PROJECT_SET=0
 AGENTS_IN=""; DOMAINS_IN=""; SKILLS_IN=""; NO_INTERACTIVE=0; SKILLS_ONLY=0
-POSITIONS=""
+POSITIONS=""; INSTRUCTIONS="auto"; SKILLS_SPECIFIED=0
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -88,8 +90,10 @@ while [ $# -gt 0 ]; do
     --project=*) PROJECT="${1#*=}"; PROJECT_SET=1; shift ;;
     --domains)   [ $# -ge 2 ] || die "--domains requires a value" 2; DOMAINS_IN="$2"; shift 2 ;;
     --domains=*) DOMAINS_IN="${1#*=}"; shift ;;
-    --skills)    [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
-    --skills=*)  SKILLS_IN="${1#*=}"; shift ;;
+    --skills)    SKILLS_SPECIFIED=1; [ $# -ge 2 ] || die "--skills requires a value" 2; SKILLS_IN="$2"; shift 2 ;;
+    --skills=*)  SKILLS_SPECIFIED=1; SKILLS_IN="${1#*=}"; shift ;;
+    --instructions) [ "$INSTRUCTIONS" != no ] || die "conflicting instruction flags" 2; INSTRUCTIONS=yes; shift ;;
+    --no-instructions) [ "$INSTRUCTIONS" != yes ] || die "conflicting instruction flags" 2; INSTRUCTIONS=no; shift ;;
     --skills-only) SKILLS_ONLY=1; shift ;;
     --no-interactive) NO_INTERACTIVE=1; shift ;;
     --force-collisions) die "--force-collisions is reserved, not implemented; collisions always refuse" 2 ;;
@@ -101,6 +105,7 @@ while [ $# -gt 0 ]; do
   esac
 done
 
+[ "$SKILLS_ONLY" -eq 0 ] || [ "$INSTRUCTIONS" = auto ] || die "--skills-only cannot be combined with instruction flags" 2
 [ "$SCOPE" = project ] || [ "$SCOPE" = user ] || die "--scope must be project or user" 2
 if [ "$SCOPE" = user ]; then
   [ "$PROJECT_SET" -eq 0 ] || die "--scope user installs under \$HOME; it cannot be combined with --project" 2
@@ -163,8 +168,8 @@ source_in_scope() { # lock entry source (skills/... form); instruction sources a
   [ "$UNFILTERED" -eq 1 ] && return 0
   case "$1" in skills/*) : ;; *) return 0 ;; esac
   rel="${1#skills/}"
-  printf '%s\n' "$SCOPE_D" | grep -qxF -- "${rel%%/*}" || \
-    printf '%s\n' "$SCOPE_N" | grep -qxF -- "${rel##*/}"
+  grep -qxF -- "${rel%%/*}" <<< "$SCOPE_D" || \
+    grep -qxF -- "${rel##*/}" <<< "$SCOPE_N"
 }
 
 # ---------------------------------------------------------------------------
@@ -449,24 +454,36 @@ rollback() {
 # desired. Out-of-scope entries (invariant 4) and other-selection entries are
 # kept verbatim.
 # ---------------------------------------------------------------------------
-stale_skill() { # $1 = path, $2 = recorded agents csv, $3 = recorded mode, $4 = content_hash
+skill_link_matches() { # $1 = installed link, $2 = recorded catalog-relative source
+  [ -L "$1" ] && [ -n "$2" ] && \
+    [ "$(resolve_path "$1")" = "$(resolve_path "$CATALOG_ROOT/$2")" ]
+}
+stale_skill() { # $1 = path, $2 = source, $3 = recorded mode, $4 = content_hash
   local abs="$PROJECT_CANON/$1" nm leaf
   nm="$(basename "$1")"
   leaf="$STAGE_DIR/skills/$nm"
   if [ -L "$abs" ]; then
-    rm -f -- "$abs" || return 1
+    if [ "$3" = symlink ] && skill_link_matches "$abs" "$2"; then
+      rm -f -- "$abs" || return 1
+    else
+      warn "$1 was replaced locally; leaving it in place, removed from the install record"
+    fi
   elif [ -d "$abs" ]; then
-    if [ -d "$leaf" ] && [ "$(tree_hash "$abs")" = "$(tree_hash "$leaf")" ]; then
+    if [ "$3" = copy ] && tree_matches_record "$abs" "$4" "$leaf"; then
       rm -Rf -- "$abs" || return 1
     else
       warn "$1 has files this installer did not create; leaving it in place, removed from the install record"
     fi
   fi
-  rm -Rf -- "$leaf" 2>/dev/null || true
+  # Other agent destinations can still need this snapshot for legacy hashes.
   return 0
 }
 stale_file() { # $1 = path, $2 = content_hash
   local abs="$PROJECT_CANON/$1" cur
+  if [ -L "$abs" ]; then
+    warn "$1 was replaced locally; leaving it in place, removed from the install record"
+    return 0
+  fi
   if [ ! -e "$abs" ]; then return 0; fi
   cur="$(file_hash "$abs")"
   if [ "$cur" = "$2" ]; then
@@ -487,12 +504,13 @@ stale_block() { # $1 = path, $2 = created(true|false)
 }
 
 remove_entry() { # $1 = lock line
-  local typ pth md hsh crt
+  local typ pth md hsh crt src
   typ="$(lock_field_str "$1" type)"; pth="$(lock_field_str "$1" path)"
   md="$(lock_field_str "$1" mode)";  hsh="$(lock_field_str "$1" content_hash)"
   crt="$(lock_field_bool "$1" created)"
+  src="$(lock_field_str "$1" source)"
   case "$typ" in
-    skill) stale_skill "$pth" "" "$md" "$hsh" ;;
+    skill) stale_skill "$pth" "$src" "$md" "$hsh" ;;
     instruction-file) stale_file "$pth" "$hsh" ;;
     rules-block) stale_block "$pth" "$crt" ;;
     *) die "unknown entry type in install record: $typ" 4 ;;
@@ -527,7 +545,7 @@ do_uninstall() {
   fi
   record_load
   local AGENT_IDS_CSV line pth typ a left keepit
-  local KEPT="$TMPB/lock.kept" p f nm leaf ours cur
+  local KEPT="$TMPB/lock.kept" p nm leaf cur
   local CLEARED="$TMPB/skills.uninstall"
   local nremoved=0 nuntagged=0
   : > "$CLEARED"
@@ -565,27 +583,18 @@ do_uninstall() {
       skill)
         nm="$(basename "$pth")"; leaf="$STAGE_DIR/skills/$nm"
         if [ -L "$p" ]; then
-          rm -f -- "$p" || fail_apply "failed to remove $pth"
-        elif [ -d "$p" ]; then
-          ours=1
-          if [ -d "$leaf" ]; then
-            while IFS= read -r f; do
-              [ -e "${p}/${f#"$leaf"/}" ] || ours=0
-            done <<FEOF
-$(find "$leaf" -type f | LC_ALL=C sort)
-FEOF
-            while IFS= read -r f; do
-              [ -e "$leaf/${f#"$p"/}" ] || { ours=0; break; }
-            done <<PFEF
-$(find "$p" -mindepth 1 | LC_ALL=C sort)
-PFEF
+          if [ "$(lock_field_str "$line" mode)" = symlink ] && \
+             skill_link_matches "$p" "$(lock_field_str "$line" source)"; then
+            rm -f -- "$p" || fail_apply "failed to remove $pth"
           else
-            ours=0
+            warn "$pth was replaced locally; install-record entry dropped, files kept"
           fi
-          if [ "$ours" = 1 ]; then
+        elif [ -d "$p" ]; then
+          if [ "$(lock_field_str "$line" mode)" = copy ] && \
+             tree_matches_record "$p" "$(lock_field_str "$line" content_hash)" "$leaf"; then
             rm -Rf -- "$p" || fail_apply "failed to remove $pth"
           else
-            warn "$pth contains files this installer did not create; install-record entry dropped, files kept"
+            warn "$pth was modified after install; install-record entry dropped, files kept"
           fi
         fi
         # The staging copy is the reference every agent dir holding this skill
@@ -594,7 +603,9 @@ PFEF
         # "foreign" and be left behind.
         printf '%s\n' "$nm" >> "$CLEARED" ;;
       instruction-file)
-        if [ -f "$p" ]; then
+        if [ -L "$p" ]; then
+          warn "$pth was replaced locally; left in place, install-record entry dropped"
+        elif [ -f "$p" ]; then
           cur="$(file_hash "$p")"
           if [ "$cur" = "$(lock_field_str "$line" content_hash)" ]; then
             rm -f -- "$p" || fail_apply "failed to remove $pth"
@@ -614,7 +625,11 @@ PFEF
   done
   LC_ALL=C sort -u "$CLEARED" -o "$CLEARED.u"
   while IFS= read -r nm; do
-    [ -n "$nm" ] && stage_clear_skill "$nm"
+    # Keep the shared stage while any remaining skill record references it.
+    [ -n "$nm" ] || continue
+    if ! awk -v needle="/$nm\"" 'index($0, "\"type\":\"skill\"") && index($0, needle) { found=1 } END { exit !found }' "$KEPT"; then
+      stage_clear_skill "$nm"
+    fi
   done < "$CLEARED.u"
   lock_commit "$KEPT"
   [ -s "$LOCK_FILE" ] || lock_teardown
@@ -656,7 +671,7 @@ while IFS= read -r dsk; do
       tstage="$STG/skills/$nm"
       rm -rf -- "$tstage"
       mkdir -p "$tstage" || die "cannot build temp staging" 4
-      cp -R "$leafdir/." "$tstage/" || die "cannot stage skill $nm" 4
+      cp -pR "$leafdir/." "$tstage/" || die "cannot stage skill $nm" 4
       prune_caches "$tstage"
       while IFS= read -r extra; do
         [ -n "$extra" ] || continue
@@ -683,27 +698,16 @@ EXEOF
     a2="$(csv_union "$(agents_csv_of "$rec")" "$ag")"
     abs="$PROJECT_CANON/$p"; ok=0
     if [ "$recmode" = symlink ]; then
-      if [ -L "$abs" ]; then tgt="$(resolve_path "$abs")"; case "$tgt/" in "$CATALOG_ROOT/"*) ok=1 ;; esac; fi
+      skill_link_matches "$abs" "$(lock_field_str "$rec" source)" && ok=1
     else
-      [ -d "$abs" ] && ! [ -L "$abs" ] && [ "$(tree_hash "$abs")" = "$rechash" ] && ok=1
+      tree_matches_record "$abs" "$rechash" "$STAGE_DIR/skills/$nm" && ok=1
     fi
-    if [ "$rechash" != "$newhash" ] || [ "$recmode" != "$MODE" ]; then
-      if [ "$ok" = 1 ] && [ "$recmode" = "$MODE" ]; then
-        : # source changed vs recorded -> catalog refresh, not a local edit
-      fi
+    if [ "$ok" != 1 ] && { [ -e "$abs" ] || [ -L "$abs" ]; }; then
+      add_row local "$p" skill "$rel" "$MODE" "$a2" "$newhash" "$stage_dst" "$recreate" "pre:-"
+    elif [ "$ok" != 1 ] || [ "$rechash" != "$newhash" ] || [ "$recmode" != "$MODE" ]; then
       add_row refresh "$p" skill "$rel" "$MODE" "$a2" "$newhash" "$stage_dst" "$recreate" "pre:-"
-    elif [ "$ok" = 1 ]; then
-      if [ "$MODE" != "$recmode" ]; then
-        add_row refresh "$p" skill "$rel" "$MODE" "$a2" "$newhash" "$stage_dst" "$recreate" "pre:-"
-      else
-        add_row unchanged "$p" skill "$rel" "$recmode" "$a2" "$rechash" "$stage_dst" "$recreate" "pre:-"
-      fi
     else
-      if [ -e "$abs" ] || [ -L "$abs" ]; then
-        add_row local "$p" skill "$rel" "$recmode" "$a2" "$rechash" "$stage_dst" "$recreate" "pre:-"
-      else
-        add_row refresh "$p" skill "$rel" "$MODE" "$a2" "$newhash" "$stage_dst" "$recreate" "pre:-"
-      fi
+      add_row unchanged "$p" skill "$rel" "$recmode" "$a2" "$rechash" "$stage_dst" "$recreate" "pre:-"
     fi
   done <<ROWS
 $ROWSEL
@@ -712,6 +716,7 @@ done <<DESTS
 $DEST_SKILLS
 DESTS
 
+if [ "$SKILLS_ONLY" -eq 0 ] && { [ "$INSTRUCTIONS" = yes ] || { [ "$INSTRUCTIONS" = auto ] && [ "$SKILLS_SPECIFIED" = 0 ]; }; }; then
 # ---- instruction files: Copilot, Cursor, or Kiro (US2 files) ----
 while IFS= read -r fdir; do
   [ -n "$fdir" ] || continue
@@ -737,7 +742,7 @@ while IFS= read -r fdir; do
     newhash="$(file_hash "$staged_src")"
     rec="$(record_find_line "$dst" || true)"
     if [ -z "$rec" ]; then
-      if [ -e "$PROJECT_CANON/$dst" ]; then
+      if [ -e "$PROJECT_CANON/$dst" ] || [ -L "$PROJECT_CANON/$dst" ]; then
         printf 'install.sh: refusing: %s exists in the project and was not installed by this tool\n' "$dst" >&2
         exit 3
       fi
@@ -746,10 +751,10 @@ while IFS= read -r fdir; do
       rechash="$(lock_field_str "$rec" content_hash)"; recreate="$(lock_field_bool "$rec" created)"
       a2="$(csv_union "$(agents_csv_of "$rec")" "$ag")"
       cur_hash=""; [ -f "$PROJECT_CANON/$dst" ] && cur_hash="$(file_hash "$PROJECT_CANON/$dst")"
-      if [ "$rechash" != "$newhash" ]; then
+      if [ -L "$PROJECT_CANON/$dst" ] || { [ -e "$PROJECT_CANON/$dst" ] && [ "$cur_hash" != "$rechash" ]; }; then
+        add_row local "$dst" instruction-file "$rel" copy "$a2" "$newhash" "$staged_src" "$recreate" "pre:-"
+      elif [ ! -f "$PROJECT_CANON/$dst" ] || [ "$rechash" != "$newhash" ]; then
         add_row refresh "$dst" instruction-file "$rel" copy "$a2" "$newhash" "$staged_src" "$recreate" "pre:-"
-      elif [ ! -f "$PROJECT_CANON/$dst" ] || [ "$cur_hash" != "$rechash" ]; then
-        add_row local "$dst" instruction-file "$rel" copy "$a2" "$rechash" "$staged_src" "$recreate" "pre:-"
       else
         add_row unchanged "$dst" instruction-file "$rel" copy "$a2" "$rechash" "$staged_src" "$recreate" "pre:-"
       fi
@@ -810,6 +815,7 @@ while IFS= read -r bf; do
 done <<BLKS
 $BLOCK_FILES
 BLKS
+fi
 
 
 # ---------------------------------------------------------------------------
@@ -831,13 +837,38 @@ if [ -f "$LOCK_FILE" ]; then
     typ="$(lock_field_str "$line" type)"
     src="$(lock_field_str "$line" source)"
     # rules-block sources are arrays; type check makes scope deterministic
-    if printf '%s\n' "$DESIRED_PATHS" | grep -qxF -- "$pth"; then
+    if grep -qxF -- "$pth" <<< "$DESIRED_PATHS"; then
       continue                       # desired loop writes its lock line
+    fi
+    if [ "$typ" != skill ] && { [ "$SKILLS_ONLY" -eq 1 ] || { [ "$INSTRUCTIONS" = auto ] && [ "$SKILLS_SPECIFIED" = 1 ]; }; }; then
+      printf '%s\n' "$line" >> "$LOCK_NEW"
+      continue
+    fi
+    if [ "$INSTRUCTIONS" = no ] && [ "$typ" != skill ]; then
+      selected=0
+      case "$typ" in
+        rules-block) grep -qxF -- "$pth" <<< "$BLOCK_FILES" && selected=1 ;;
+        instruction-file) grep -qxF -- "$(dirname "$pth")" <<< "$FILE_DIRS" && selected=1 ;;
+      esac
+      if [ "$selected" = 1 ]; then
+        left=""
+        selected_csv=",$(printf '%s' "$AGENT_IDS" | paste -sd, -),"
+        for owner in $(printf '%s' "$(agents_csv_of "$line")" | tr ',' ' '); do
+          case "$selected_csv" in *",$owner,"*) : ;; *) left="$(csv_add "$left" "$owner")" ;; esac
+        done
+        if [ -n "$left" ]; then
+          reagents "$line" "$left" >> "$LOCK_NEW"
+        else
+          remove_entry "$line" || fail_apply "failed to remove managed content $pth"
+          sum_note "$pth" removed 1
+        fi
+        continue
+      fi
     fi
     if [ "$typ" = instruction-file ]; then
       # Only prune stale files for instruction adapters selected in this run.
       # Other agents' destinations stay recorded and untouched.
-      if printf '%s\n' "$FILE_DIRS" | grep -qxF -- "$(dirname "$pth")"; then
+      if grep -qxF -- "$(dirname "$pth")" <<< "$FILE_DIRS"; then
         if remove_entry "$line"; then
           sum_note "$pth" removed 1
         else
@@ -854,6 +885,24 @@ if [ -f "$LOCK_FILE" ]; then
     fi
     if ! source_in_scope "$src"; then
       printf '%s\n' "$line" >> "$LOCK_NEW"
+      continue
+    fi
+    # A selected skill scope must not prune destinations belonging to other
+    # agents. Shared paths retain the remaining owners when one is selected.
+    selected=0; left=""
+    selected_csv=",$(printf '%s' "$AGENT_IDS" | paste -sd, -),"
+    for owner in $(printf '%s' "$(agents_csv_of "$line")" | tr ',' ' '); do
+      case "$selected_csv" in
+        *",$owner,"*) selected=1 ;;
+        *) left="$(csv_add "$left" "$owner")" ;;
+      esac
+    done
+    if [ "$selected" = 0 ]; then
+      printf '%s\n' "$line" >> "$LOCK_NEW"
+      continue
+    fi
+    if [ -n "$left" ]; then
+      reagents "$line" "$left" >> "$LOCK_NEW"
       continue
     fi
     if remove_entry "$line"; then
@@ -930,11 +979,13 @@ apply_row() { # one DESIRED row
         ln -s "$staged" "$abs" || fail_apply "failed to link $pth"
       else
         if ! mkdir -p "$abs"; then fail_apply "failed to copy $pth"; fi
-        if ! cp -R "$staged/." "$abs/"; then fail_apply "failed to copy $pth"; fi
+        if ! cp -pR "$staged/." "$abs/"; then fail_apply "failed to copy $pth"; fi
       fi ;;
     instruction-file)
       mkdir -p "$(dirname "$abs")"
       if [ "$act" = new ]; then track_rm "$pth"; fi
+      # An approved replacement must replace the link itself, not its target.
+      if [ -L "$abs" ]; then rm -f -- "$abs" || fail_apply "failed to replace $pth"; fi
       cp "$staged" "$abs" || fail_apply "failed to write $pth"
       stage_promote "$pth" "$staged" ;;
     rules-block)

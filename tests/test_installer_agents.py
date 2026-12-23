@@ -87,7 +87,7 @@ class TestAdapterPlacement(InstallerTestCase):
     def test_kiro_skill_and_steering_delivery(self) -> None:
         proj = self.make_project(files={".kiro/steering/product.md": "User steering\n"})
         self.run_installer(proj, "--agents", "kiro", "--mode", "copy",
-                           "--skills", "literature-search")
+                           "--skills", "literature-search", "--instructions")
         root = Path(proj)
         skill = root / ".kiro" / "skills" / "literature-search" / "SKILL.md"
         self.assertEqual(skill.read_bytes(),

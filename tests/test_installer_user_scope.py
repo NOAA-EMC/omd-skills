@@ -127,7 +127,7 @@ class UserScopeLifecycleTestCase(UserScopeTestCase):
         self.assertFalse(instructions.exists())
         self.assertTrue(all(entry["type"] == "skill" for entry in self.lock_entries(home)))
 
-        self.run_user(home, *args)
+        self.run_user(home, *args, "--instructions")
         rule = instructions / "ee2-standards.instructions.md"
         rule.write_text(rule.read_text() + "\nLocal instruction edit.\n")
         before_block, before_rule = block.read_bytes(), rule.read_bytes()
@@ -155,7 +155,7 @@ class UserScopeLifecycleTestCase(UserScopeTestCase):
                 "Old passive language guidance\n",
             )
         args = ("--agents", "codex,copilot", "--mode", "copy", "--skills",
-                ",".join(new_skills))
+                ",".join(new_skills), "--instructions")
         self.run_user(home, *args, install_sh=catalog / "install.sh")
         root = Path(home)
         installed = root / ".copilot" / "instructions"

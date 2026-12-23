@@ -2,10 +2,10 @@
 
 ## Choose a capability
 
-Browse the [skill catalog](skill-catalog.md), or list names from the repository checkout:
+Browse the [skill catalog](skill-catalog.md), or list names with the installed CLI:
 
 ```bash
-./install.sh --list
+omd-skills --list
 ```
 
 For search by description, use the separate [skill-search helper](https://github.com/NOAA-EMC/omd-skills/tree/develop/skill-search). Skill selection and explicit invocation vary by agent client. A skill is guidance for the agent, not a guarantee that the client has the tools or permissions it needs.

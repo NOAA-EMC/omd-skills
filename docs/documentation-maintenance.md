@@ -7,9 +7,9 @@ Use this guide to install the skill in an ocean or atmosphere modeling project, 
 From your project directory, use the catalog installer to install only this skill for the agent client you use:
 
 ```bash
-/path/to/omd-skills/install.sh \
+omd-skills \
   --agents codex \
-  --domains doc-maintenance \
+  --skills doc-maintenance \
   --project . \
   --mode copy \
   --no-interactive

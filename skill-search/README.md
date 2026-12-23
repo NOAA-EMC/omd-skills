@@ -67,7 +67,7 @@ With explicit roots:
 python scripts/skill_search.py \
   --central-root /opt/omd/skills \
   --my-skills-path ~/my-team-skills \
-  --query "validate Croissant metadata for an ML dataset" \
+  --query "check NCO EE2 J-job and ex-script compliance" \
   --top-k 5
 ```
 
@@ -118,6 +118,6 @@ The frontmatter parser handles single-line scalars, quoted values, YAML folded/l
 
 See [`search_example`](search_example) for a runnable end-to-end example that:
 
-- prints the full merged 25-skill catalog
+- prints the full merged skill catalog
 - loads the iterative search tool into a LangGraph flow
-- runs sample requests for scientific literature, Slurm, and Croissant metadata
+- runs sample requests for NCO EE2, Ursa H100 Slurm, CMake/ecbuild, HPSS, and Fortran GPU porting

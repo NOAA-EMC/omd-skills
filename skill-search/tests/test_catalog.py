@@ -30,6 +30,19 @@ def _write_missing_name_skill(parent: Path, directory_name: str) -> Path:
 
 
 class CatalogTests(unittest.TestCase):
+    def test_metadata_and_rare_terms_improve_rank(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp_dir:
+            root = Path(tmp_dir)
+            rare = _write_skill(root, "rare", "generic workflow") / "SKILL.md"
+            rare.write_text(rare.read_text().replace("---\n#", "metadata:\n  tags: ursa h100\n---\n#"))
+            _write_skill(root, "common", "generic workflow code")
+            _write_skill(root, "other", "generic workflow")
+            skills = discover_skills(root)
+            matches = rank_skills("workflow ursa h100", skills)
+            self.assertEqual(matches[0].skill.name, "rare")
+            self.assertIn("ursa", matches[0].matched_terms)
+            self.assertGreater(matches[0].score, matches[1].score)
+
     def test_discover_skills_reports_and_skips_invalid_entry(self) -> None:
         with tempfile.TemporaryDirectory() as tmp_dir:
             root = Path(tmp_dir)

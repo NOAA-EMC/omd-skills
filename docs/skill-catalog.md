@@ -112,6 +112,12 @@ Diagnose and optimize Dask-backed Xarray, arrays, DataFrames and distributed sci
 
 ## Performance and GPU porting
 
+### chiefport
+
+Plan and carry out ChiefPort-gated Fortran-to-C++/Kokkos ports, with CPU and GPU validation and session reports.
+
+**Details:** [Skill instructions](https://github.com/NOAA-EMC/omd-skills/blob/develop/skills/chiefport/SKILL.md).
+
 ### nsight
 
 Collect CPU and NVIDIA GPU profiles with Nsight Systems and Nsight Compute, or use the ChiefPort-gated Fortran-to-C++/Kokkos workflow. Standalone profiling does not require MCP servers. Gated porting needs compatible ChiefPort tools and evidence; use authoritative Kokkos documentation if OMD documentation is unavailable.

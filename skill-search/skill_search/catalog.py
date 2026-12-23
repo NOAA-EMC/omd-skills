@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from collections.abc import Callable, Iterable, Iterator, Sequence
 from pathlib import Path
@@ -212,27 +213,52 @@ def _prepare_query(query: str) -> tuple[set[str], str]:
     return _tokenize(query), query.casefold().strip()
 
 
+def _metadata_tokens(skill: DiscoveredSkill) -> set[str]:
+    fields = ("domain", "system", "scheduler", "category", "tags", "keywords")
+    return _tokenize(" ".join(skill.metadata.get(key, "") for key in fields))
+
+
+def _idf(skills: Sequence[DiscoveredSkill]) -> dict[str, float]:
+    counts: dict[str, int] = {}
+    for skill in skills:
+        tokens = _tokenize(skill.name) | _tokenize(skill.description) | _metadata_tokens(skill)
+        for token in tokens:
+            counts[token] = counts.get(token, 0) + 1
+    return {
+        token: math.log((1.0 + len(skills)) / (1.0 + count)) + 1.0
+        for token, count in counts.items()
+    }
+
+
 def _score_skill(
     *,
     query_tokens: set[str],
     normalized_query: str,
     skill: DiscoveredSkill,
     min_score: int,
+    idf: dict[str, float],
 ) -> SkillSearchResult | None:
     name_tokens = _tokenize(skill.name)
     description_tokens = _tokenize(skill.description)
     matched_name = query_tokens.intersection(name_tokens)
     matched_description = query_tokens.intersection(description_tokens)
-    matched_terms = tuple(sorted(matched_name.union(matched_description)))
+    metadata_tokens = _metadata_tokens(skill)
+    matched_metadata = query_tokens.intersection(metadata_tokens)
+    matched_terms = tuple(sorted(matched_name | matched_metadata | matched_description))
 
-    score = (2 * len(matched_name)) + len(matched_description)
+    score = round(
+        sum(
+            idf.get(t, 1.0) * (3 if t in matched_name else 2 if t in matched_metadata else 1)
+            for t in matched_terms
+        ) * 10
+    )
     if normalized_query:
         if normalized_query == skill.name.casefold():
-            score += 6
+            score += 100
         elif normalized_query in skill.name.casefold():
-            score += 4
+            score += 40
         elif normalized_query in skill.description.casefold():
-            score += 2
+            score += 20
 
     if score < min_score:
         return None
@@ -253,6 +279,7 @@ def rank_skills(
     if not query_tokens and not normalized_query:
         return []
 
+    idf = _idf(skills)
     ranked = [
         result
         for skill in skills
@@ -262,6 +289,7 @@ def rank_skills(
                 normalized_query=normalized_query,
                 skill=skill,
                 min_score=min_score,
+                idf=idf,
             )
         )
         is not None
@@ -285,36 +313,8 @@ def search_skills(
     if not query_tokens and not normalized_query:
         return []
 
-    ranked: list[SkillSearchResult] = []
-    seen_names: set[str] = set()
-
-    # Iterate in reverse so that later roots (user overrides) are encountered
-    # first.  When a name repeats, the earlier (central) duplicate is skipped
-    # via ``seen_names``, producing the same winner as ``merge_skills`` which
-    # processes forward and lets the last occurrence replace earlier ones.
-    for source_root, skill_dir in reversed(list(_iter_resolved_skill_dirs(paths))):
-        skill = _discover_or_skip(
-            skill_dir,
-            source_root=source_root,
-            on_skip=on_skip,
-        )
-        if skill is None:
-            continue
-        if skill.name in seen_names:
-            continue
-        seen_names.add(skill.name)
-
-        result = _score_skill(
-            query_tokens=query_tokens,
-            normalized_query=normalized_query,
-            skill=skill,
-            min_score=min_score,
-        )
-        if result is not None:
-            ranked.append(result)
-
-    ranked.sort(key=lambda result: (-result.score, result.skill.name))
-    return ranked[:top_k] if top_k is not None else ranked
+    skills = discover_skills(paths, on_skip=on_skip)
+    return rank_skills(query, skills, top_k=top_k, min_score=min_score)
 
 
 def load_skill_body(skill: DiscoveredSkill | str | Path) -> str:

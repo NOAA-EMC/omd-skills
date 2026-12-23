@@ -9,7 +9,7 @@ description = "NOAA OMD AI-agent skill catalog with a multi-agent installer CLI 
 readme = "README.md"
 requires-python = ">=3.8"
 authors = [
-  { name = "NOAA Ocean Modeling Division", email = "barry.baker@noaa.gov" },
+  { name = "NOAA/NWS Office of Modeling and Development", email = "barry.baker@noaa.gov" },
 ]
 keywords = ["ai-agents", "skills", "claude", "codex", "cursor", "gemini", "copilot", "noaa", "installer"]
 classifiers = [
@@ -64,3 +64,7 @@ extend-exclude = [
 # Explicit rule set keeps CI deterministic across ruff releases; new default
 # rules from newer versions must be adopted deliberately, not implicitly.
 select = ["E4", "E7", "E9", "F"]
+
+[tool.pytest.ini_options]
+pythonpath = [".", "tests", "skill-search"]
+testpaths = ["tests", "skill-search/tests", "tools/tests"]
